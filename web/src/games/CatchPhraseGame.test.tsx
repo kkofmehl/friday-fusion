@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import type { SessionState } from "../../../shared/contracts";
+import type { CatchPhraseState, SessionState } from "../../../shared/contracts";
 import { CatchPhraseGame } from "./CatchPhraseGame";
+import { catchPhraseDeviceFaceDeg } from "./catchphrase/catchPhraseRole";
+import { seatRing } from "./uno/seating";
 
 const catchPhraseSession = (overrides: Partial<SessionState> = {}): SessionState => ({
   sessionId: "s1",
@@ -173,4 +174,105 @@ describe("CatchPhraseGame", () => {
     expect(screen.queryByRole("button", { name: /new clue/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /skip used/i })).toBeNull();
   });
+
+  it("shows the holder the clue on a device that faces them, and the circle of players", () => {
+    const send = vi.fn();
+    render(<CatchPhraseGame session={liveSession("moon")} currentParticipantId="a" isHost send={send} />);
+
+    expect(screen.getByRole("status").textContent).toMatch(/Don't say the word/i);
+    expect(screen.getByText("moon")).toBeTruthy();
+    const device = screen.getByRole("group", { name: "Catch Phrase device with Ann" });
+    expect(device.getAttribute("style")).toContain("rotate(0deg)");
+    expect(screen.getByRole("list", { name: "Players around the table" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Ann, you, Team A, Device" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Bob, Team A, Guess" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Cara, Team B, Quiet" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Dan, Team B, Quiet" })).toBeTruthy();
+    expect(screen.getByLabelText("Catch Phrase table — you have the device").className).toContain(
+      "game-area-turn--active"
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Got it — pass" }));
+    expect(send).toHaveBeenCalledWith({ type: "catchPhrase:guessed", payload: {} });
+  });
+
+  it("tells a teammate to guess and hides the clue and the device controls", () => {
+    render(<CatchPhraseGame session={liveSession("moon")} currentParticipantId="b" isHost={false} send={vi.fn()} />);
+
+    expect(screen.getByRole("status").textContent).toMatch(/Guess/);
+    expect(screen.getByRole("status").textContent).toMatch(/Shout it out/);
+    expect(screen.queryByText("moon")).toBeNull();
+    expect(screen.queryByRole("button", { name: /got it/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /new clue|skip used|start round/i })).toBeNull();
+    expect(screen.getByRole("listitem", { name: "Bob, you, Team A, Guess" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Ann, Team A, Device" })).toBeTruthy();
+    expect(screen.getByLabelText("Catch Phrase table — guess").className).toContain("game-area-turn--active");
+
+    const holder = seatRing(["a", "b", "c", "d"], "b").find((seat) => seat.participantId === "a");
+    const face = catchPhraseDeviceFaceDeg(holder?.angle ?? 0);
+    const device = screen.getByRole("group", { name: "Catch Phrase device with Ann" });
+    expect(device.getAttribute("style")).toContain(`rotate(${face}deg)`);
+    expect(device.getAttribute("style")).not.toContain("rotate(0deg)");
+  });
+
+  it("tells the other team to stay quiet", () => {
+    render(<CatchPhraseGame session={liveSession("moon")} currentParticipantId="c" isHost={false} send={vi.fn()} />);
+
+    expect(screen.getByRole("status").textContent).toMatch(/Stay quiet/);
+    expect(screen.getByRole("status").textContent).toMatch(/Not your team's turn/);
+    expect(screen.queryByText("moon")).toBeNull();
+    expect(screen.queryByRole("button", { name: /got it|new clue|start round/i })).toBeNull();
+    expect(screen.getByRole("listitem", { name: "Cara, you, Team B, Quiet" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Dan, Team B, Quiet" })).toBeTruthy();
+    expect(screen.getByLabelText("Catch Phrase table — stay quiet").className).not.toContain("game-area-turn--active");
+  });
+
+  it("lets only the holder start the round from the device", () => {
+    const send = vi.fn();
+    const waiting = catchPhraseSession({
+      gameState: {
+        type: "catchPhrase",
+        state: {
+          status: "playing",
+          roundPhase: "awaitingRoundStart",
+          teamAIds: ["a", "b"],
+          teamBIds: ["c", "d"],
+          teamScores: { A: 1, B: 2 },
+          holderId: "a",
+          passOrder: ["a", "b", "c", "d"]
+        }
+      }
+    });
+    const { rerender } = render(
+      <CatchPhraseGame session={waiting} currentParticipantId="a" isHost send={send} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start round" }));
+    expect(send).toHaveBeenCalledWith({ type: "catchPhrase:startRound", payload: {} });
+
+    rerender(<CatchPhraseGame session={waiting} currentParticipantId="c" isHost={false} send={send} />);
+    expect(screen.queryByRole("button", { name: "Start round" })).toBeNull();
+    expect(screen.getByRole("status").textContent).toMatch(/Stay quiet/);
+  });
 });
+
+function liveSession(myPhrase: string | null): SessionState {
+  const t0 = Date.now();
+  const state: Extract<CatchPhraseState, { status: "playing" }> = {
+    status: "playing",
+    roundPhase: "live",
+    teamAIds: ["a", "b"],
+    teamBIds: ["c", "d"],
+    teamScores: { A: 0, B: 0 },
+    holderId: "a",
+    passOrder: ["a", "b", "c", "d"],
+    roundStartedAt: t0 - 5_000,
+    slowPhaseEndsAt: t0 + 15_000,
+    mediumPhaseEndsAt: t0 + 35_000,
+    roundEndsAt: t0 + 60_000,
+    myPhrase,
+    clueSkipsRemaining: 1
+  };
+  return catchPhraseSession({
+    gameState: { type: "catchPhrase", state }
+  });
+}

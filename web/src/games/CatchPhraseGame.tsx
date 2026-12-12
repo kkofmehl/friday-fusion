@@ -3,6 +3,7 @@ import type { ClientEvent, SessionState } from "../../../shared/contracts";
 import { activeParticipants } from "../utils/participants";
 import { AvatarShower } from "../components/AvatarShower";
 import { PlayerName } from "../components/PlayerName";
+import { CatchPhraseTable } from "./catchphrase/CatchPhraseTable";
 import {
   CATCH_PHRASE_SIGNAL_INTERVAL_MS,
   catchPhraseSignalStage,
@@ -297,12 +298,6 @@ export function CatchPhraseGame({
     );
   }
 
-  const isHolder = currentParticipantId === state.holderId;
-  const teamAIds = state.teamAIds;
-  const teamBIds = state.teamBIds;
-  const canStartRound = state.roundPhase === "awaitingRoundStart" && isHolder;
-  const phrase = state.roundPhase === "live" ? state.myPhrase : null;
-
   const handleStartRound = (): void => {
     unlockAudio();
     send({ type: "catchPhrase:startRound", payload: {} });
@@ -315,8 +310,6 @@ export function CatchPhraseGame({
     unlockAudio();
     send({ type: "catchPhrase:skipClue", payload: {} });
   };
-  const clueSkipsRemaining = state.roundPhase === "live" ? state.clueSkipsRemaining : 0;
-  const canSkipClue = isHolder && state.roundPhase === "live" && clueSkipsRemaining > 0;
 
   return (
     <section className="card catchphrase-card catchphrase-card--playing">
@@ -324,8 +317,8 @@ export function CatchPhraseGame({
         <h2>Catch Phrase</h2>
         <div className="catchphrase-card-head-right">
           <div className="catchphrase-score">
-            <span>Team A: {state.teamScores.A}</span>
-            <span>Team B: {state.teamScores.B}</span>
+            <span className="catchphrase-score-team catchphrase-score-team--a">Team A: {state.teamScores.A}</span>
+            <span className="catchphrase-score-team catchphrase-score-team--b">Team B: {state.teamScores.B}</span>
           </div>
           <label className="catchphrase-sound-toggle">
             <input
@@ -338,88 +331,15 @@ export function CatchPhraseGame({
         </div>
       </header>
 
-      <div
-        className={`catchphrase-play-surface game-area-turn${isHolder ? " game-area-turn--active" : ""}`}
-        aria-label={isHolder ? "Catch Phrase — your turn with the device" : "Catch Phrase"}
-      >
-        <p className="catchphrase-meta">
-          Device holder:{" "}
-          <strong>
-            <PlayerName participantId={state.holderId} participants={session.participants} size="md" inline />
-          </strong>
-        </p>
-        <p className="catchphrase-meta catchphrase-meta-subtle">
-          Team A: {teamAIds.length ? teamAIds.map((id) => <PlayerName key={id} participantId={id} participants={session.participants} size="xs" inline />) : "none"}
-          {" | "}
-          Team B: {teamBIds.length ? teamBIds.map((id) => <PlayerName key={id} participantId={id} participants={session.participants} size="xs" inline />) : "none"}
-        </p>
-
-        <div className="catchphrase-signal-row" aria-live="polite">
-          <span className={`catchphrase-signal catchphrase-signal--${signalStage}`} aria-hidden />
-          <span className="catchphrase-signal-label">
-            {state.roundPhase === "live"
-              ? signalStage === "slow"
-                ? "Phase 1 — slow beeps"
-                : signalStage === "medium"
-                  ? "Phase 2 — medium beeps"
-                  : "Phase 3 — fast beeps"
-              : "waiting for holder tap"}
-          </span>
-        </div>
-
-        {state.roundPhase === "awaitingRoundStart" ? (
-          <p className="catchphrase-help">
-            {isHolder
-              ? "Your turn. Tap start to reveal the next word and begin the hidden timer."
-              : "Waiting for the device holder to tap start."}
-          </p>
-        ) : (
-          <div className="catchphrase-phrase-wrap">
-            <p className="catchphrase-help">
-              {isHolder
-                ? "Give clues to your team. When they get it, pass immediately. Too hard? Use your one new-clue skip."
-                : "Listen for clues. Another player is currently holding the device."}
-            </p>
-            <p className={`catchphrase-phrase${phrase ? "" : " is-hidden"}`}>
-              {phrase ?? "Word hidden"}
-            </p>
-          </div>
-        )}
-
-        <div className="catchphrase-actions">
-          {state.roundPhase === "awaitingRoundStart" ? (
-            <button type="button" className="btn btn-primary" disabled={!canStartRound} onClick={handleStartRound}>
-              Start round
-            </button>
-          ) : (
-            isHolder && (
-              <>
-                <button type="button" className="btn btn-primary catchphrase-pass-wide" onClick={handlePass}>
-                  Got it — pass
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={!canSkipClue}
-                  onClick={handleSkipClue}
-                  title={
-                    canSkipClue
-                      ? "Replace this clue once this turn without passing"
-                      : "You already used your clue skip this turn"
-                  }
-                >
-                  {canSkipClue ? "New clue (1 skip left)" : "Skip used this turn"}
-                </button>
-              </>
-            )
-          )}
-        </div>
-        <p className="mode-option-hint">
-          Each buzz is three random-length phases (slow, then medium, then fast beeps). Passing keeps the same phase
-          clock; only a buzz starts a new three-phase timer. You get one new-clue skip per hold (turn stays yours). On
-          buzz, each player on the non-holding team gets +1 point and that team gets +1 team score.
-        </p>
-      </div>
+      <CatchPhraseTable
+        session={session}
+        state={state}
+        currentParticipantId={currentParticipantId}
+        signalStage={signalStage}
+        onStartRound={handleStartRound}
+        onPass={handlePass}
+        onSkipClue={handleSkipClue}
+      />
     </section>
   );
 }
