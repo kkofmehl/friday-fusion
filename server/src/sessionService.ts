@@ -151,6 +151,20 @@ import {
   toPublicFriendlyFeudState,
   type FriendlyFeudGameInternal
 } from "./friendlyFeudGame";
+import {
+  codenamesBeginPlay,
+  codenamesEndTurn,
+  codenamesGiveClue,
+  codenamesGuess,
+  codenamesSelect,
+  codenamesNewBoard,
+  codenamesSetRoster,
+  createCodenamesGame,
+  hydrateCodenamesGame,
+  toPublicCodenamesState,
+  type CodenamesGameInternal
+} from "./codenamesGame";
+import { CODENAMES_MIN_PLAYERS } from "../../shared/codenamesLogic";
 import { pickFriendlyFeudWinners } from "../../shared/friendlyFeudLogic";
 import {
   applyWheelOfFortuneScores,
@@ -776,7 +790,8 @@ type GameInternal =
   | FriendlyFeudGameInternal
   | BadAdviceGameInternal
   | WheelOfFortuneGameInternal
-  | TrivialPursuitGameInternal;
+  | TrivialPursuitGameInternal
+  | CodenamesGameInternal;
 
 // NOTE: Stored as an array even though the UI currently only allows one active
 // game at a time. This keeps the room open for true multi-game-per-session
@@ -1656,6 +1671,9 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
   }
   if (game.type === "trivialPursuit") {
     return hydrateTrivialPursuitGame(game as TrivialPursuitGameInternal);
+  }
+  if (game.type === "codenames") {
+    return hydrateCodenamesGame(game as CodenamesGameInternal);
   }
   if (game.type === "badAdvice") {
     const g = game as BadAdviceGameInternal;
@@ -3165,6 +3183,12 @@ export class SessionService {
         awardedPointsByPrompt: {},
         roundScoreDelta: {}
       };
+    } else if (game === "codenames") {
+      const actives = activeParticipants(session);
+      if (actives.length < CODENAMES_MIN_PLAYERS) {
+        throw new Error("Codenames needs at least four active players.");
+      }
+      next = createCodenamesGame();
     } else {
       throw new Error(`Unknown game type: ${String(game)}`);
     }
@@ -10141,6 +10165,18 @@ export class SessionService {
       };
     }
 
+    if (game.type === "codenames") {
+      this.applyCodenamesScores(session, game);
+      return {
+        ...base,
+        activeGame: "codenames",
+        gameState: {
+          type: "codenames",
+          state: toPublicCodenamesState(game, viewerParticipantId ?? null)
+        }
+      };
+    }
+
     const _never: never = game;
     throw new Error(`Unknown game type: ${(_never as GameInternal).type}`);
   }
@@ -11055,6 +11091,135 @@ export class SessionService {
     }
     tpRetryQuestion(game, participantId);
     await this.trivialPursuitPersist(session);
+  }
+
+  private applyCodenamesScores(session: SessionInternal, game: CodenamesGameInternal): void {
+    if (game.status !== "finished" || game.scoresApplied || !game.winner) {
+      return;
+    }
+    const teamIds = game.winner === "red" ? game.redIds : game.blueIds;
+    for (const pid of teamIds) {
+      const participant = session.participants.find((p) => p.id === pid);
+      if (participant) {
+        participant.score += game.winnerPoints;
+      }
+    }
+    game.scoresApplied = true;
+  }
+
+  private async codenamesPersist(session: SessionInternal): Promise<void> {
+    const game = session.games[0];
+    if (game?.type === "codenames") {
+      this.applyCodenamesScores(session, game);
+    }
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async codenamesSetRoster(
+    sessionId: string,
+    participantId: string,
+    redIds: string[],
+    blueIds: string[],
+    redCodeMasterId: string,
+    blueCodeMasterId: string
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertHost(session, participantId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames" || game.status !== "teamSetup") {
+      throw new Error("Teams can only be set during Codenames setup.");
+    }
+    codenamesSetRoster(game, {
+      activeIds: activeParticipants(session).map((p) => p.id),
+      redIds,
+      blueIds,
+      redCodeMasterId,
+      blueCodeMasterId
+    });
+    await this.codenamesPersist(session);
+  }
+
+  public async codenamesBeginPlay(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertHost(session, participantId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames" || game.status !== "teamSetup") {
+      throw new Error("Codenames can only be started from team setup.");
+    }
+    codenamesBeginPlay(
+      game,
+      activeParticipants(session).map((p) => p.id)
+    );
+    await this.codenamesPersist(session);
+  }
+
+  public async codenamesGiveClue(
+    sessionId: string,
+    participantId: string,
+    word: string,
+    count: number | "unlimited"
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames") {
+      throw new Error("Codenames is not active.");
+    }
+    codenamesGiveClue(game, participantId, word, count);
+    await this.codenamesPersist(session);
+  }
+
+  public async codenamesSelect(
+    sessionId: string,
+    participantId: string,
+    cardId: string | null
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames") {
+      throw new Error("Codenames is not active.");
+    }
+    codenamesSelect(game, participantId, cardId);
+    await this.codenamesPersist(session);
+  }
+
+  public async codenamesGuess(sessionId: string, participantId: string, cardId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames") {
+      throw new Error("Codenames is not active.");
+    }
+    codenamesGuess(game, participantId, cardId);
+    await this.codenamesPersist(session);
+  }
+
+  public async codenamesEndTurn(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames") {
+      throw new Error("Codenames is not active.");
+    }
+    codenamesEndTurn(game, participantId);
+    await this.codenamesPersist(session);
+  }
+
+  public async codenamesNewBoard(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertHost(session, participantId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "codenames") {
+      throw new Error("Codenames is not active.");
+    }
+    this.applyCodenamesScores(session, game);
+    codenamesNewBoard(game);
+    await this.codenamesPersist(session);
   }
 }
 

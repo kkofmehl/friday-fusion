@@ -34,6 +34,7 @@ import { FriendlyFeudGame } from "../games/FriendlyFeudGame";
 import { BadAdviceGame } from "../games/BadAdviceGame";
 import { WheelOfFortuneGame } from "../games/WheelOfFortuneGame";
 import { TrivialPursuitGame } from "../games/TrivialPursuitGame";
+import { CodenamesGame } from "../games/CodenamesGame";
 
 const GAME_ICON_BY_ID: Record<string, string> = {
   hangman: "/game_icons/hangman.png",
@@ -62,7 +63,8 @@ const GAME_ICON_BY_ID: Record<string, string> = {
   splendor: "/game_icons/splendor.png",
   friendlyFeud: "/game_icons/friendly_feud.png",
   wheelOfFortune: "/game_icons/wheel_of_fortune.png",
-  trivialPursuit: "/game_icons/trivial_pursuit.png"
+  trivialPursuit: "/game_icons/trivial_pursuit.png",
+  codenames: "/game_icons/codenames.png"
 };
 
 const GAME_TITLES_BY_ID: Record<GameType, string> = {
@@ -92,7 +94,8 @@ const GAME_TITLES_BY_ID: Record<GameType, string> = {
   splendor: "Splendor",
   friendlyFeud: "Friendly Feud",
   wheelOfFortune: "Wheel of Fortune",
-  trivialPursuit: "Trivial Pursuit"
+  trivialPursuit: "Trivial Pursuit",
+  codenames: "Codenames"
 };
 
 export function GameScreen({
@@ -519,6 +522,17 @@ export function GameScreen({
           session={session}
           currentParticipantId={currentParticipantId}
           isHost={isHost}
+          send={send}
+        />
+      );
+    }
+    if (session.gameState?.type === "codenames") {
+      return (
+        <CodenamesGame
+          session={session}
+          currentParticipantId={currentParticipantId}
+          isHost={isHost}
+          canPlay={canPlay}
           send={send}
         />
       );

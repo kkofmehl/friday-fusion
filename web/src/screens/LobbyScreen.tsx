@@ -170,6 +170,14 @@ const GAMES: GameOption[] = [
     iconSrc: "/game_icons/catchphrase.png"
   },
   {
+    id: "codenames",
+    title: "Codenames",
+    description:
+      "Two teams each have a code master and at least one guesser. Give a one-word clue, then open the matching words. Needs at least four players.",
+    iconSrc: "/game_icons/codenames.png",
+    beta: true
+  },
+  {
     id: "yahtzee",
     title: "Yahtzee",
     description:

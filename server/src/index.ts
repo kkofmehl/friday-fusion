@@ -1437,6 +1437,36 @@ export const buildApp = async (options: BuildAppOptions = {}): Promise<{
           );
         } else if (event.type === "typeRace:endRace") {
           await sessionService.typeRaceEndRace(context.sessionId, context.participantId);
+        } else if (event.type === "codenames:setRoster") {
+          await sessionService.codenamesSetRoster(
+            context.sessionId,
+            context.participantId,
+            event.payload.redIds,
+            event.payload.blueIds,
+            event.payload.redCodeMasterId,
+            event.payload.blueCodeMasterId
+          );
+        } else if (event.type === "codenames:beginPlay") {
+          await sessionService.codenamesBeginPlay(context.sessionId, context.participantId);
+        } else if (event.type === "codenames:giveClue") {
+          await sessionService.codenamesGiveClue(
+            context.sessionId,
+            context.participantId,
+            event.payload.word,
+            event.payload.count
+          );
+        } else if (event.type === "codenames:select") {
+          await sessionService.codenamesSelect(
+            context.sessionId,
+            context.participantId,
+            event.payload.cardId
+          );
+        } else if (event.type === "codenames:guess") {
+          await sessionService.codenamesGuess(context.sessionId, context.participantId, event.payload.cardId);
+        } else if (event.type === "codenames:endTurn") {
+          await sessionService.codenamesEndTurn(context.sessionId, context.participantId);
+        } else if (event.type === "codenames:newBoard") {
+          await sessionService.codenamesNewBoard(context.sessionId, context.participantId);
         } else if (event.type === "monopolyDeal:setWager") {
           await sessionService.monopolyDealSetWager(
             context.sessionId,

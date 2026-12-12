@@ -2152,6 +2152,17 @@ describe("SessionService", () => {
     expect(fin.participants.every((p) => p.score === 0)).toBe(true);
   });
 
+  it("Codenames: requires four active players to start", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    await setup.service.joinSession(host.joinCode, "Guest 1");
+    await setup.service.joinSession(host.joinCode, "Guest 2");
+    await expect(setup.service.startGame(host.sessionId, "codenames")).rejects.toThrow(
+      "Codenames needs at least four active players."
+    );
+  });
+
   it("Catch Phrase: requires four active players to start", async () => {
     const setup = await createService();
     tempDir = setup.tempDir;

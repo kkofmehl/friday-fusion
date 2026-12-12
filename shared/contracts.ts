@@ -27,7 +27,8 @@ export const gameTypeSchema = z.enum([
   "badAdvice",
   "wheelOfFortune",
   "trivialPursuit",
-  "typeRace"
+  "typeRace",
+  "codenames"
 ]);
 export type GameType = z.infer<typeof gameTypeSchema>;
 
@@ -1957,6 +1958,112 @@ export const splendorStateSchema = z.discriminatedUnion("status", [
 ]);
 export type SplendorState = z.infer<typeof splendorStateSchema>;
 
+export const codenamesTeamSchema = z.enum(["red", "blue"]);
+export type CodenamesTeam = z.infer<typeof codenamesTeamSchema>;
+
+export const codenamesColorSchema = z.enum(["red", "blue", "neutral", "assassin"]);
+export type CodenamesColor = z.infer<typeof codenamesColorSchema>;
+
+export const codenamesClueCountSchema = z.union([z.number().int().min(0).max(9), z.literal("unlimited")]);
+export type CodenamesClueCount = z.infer<typeof codenamesClueCountSchema>;
+
+export const codenamesCardSchema = z.object({
+  id: z.string(),
+  word: z.string(),
+  revealed: z.boolean(),
+  /** Null while the card is covered and the viewer is not a code master. */
+  color: codenamesColorSchema.nullable()
+});
+export type CodenamesCardPublic = z.infer<typeof codenamesCardSchema>;
+
+export const codenamesActivitySchema = z.discriminatedUnion("kind", [
+  z.object({
+    id: z.string(),
+    kind: z.literal("clue"),
+    team: codenamesTeamSchema,
+    participantId: z.string(),
+    word: z.string(),
+    count: codenamesClueCountSchema,
+    createdAt: z.number().int()
+  }),
+  z.object({
+    id: z.string(),
+    kind: z.literal("guess"),
+    team: codenamesTeamSchema,
+    participantId: z.string(),
+    word: z.string(),
+    color: codenamesColorSchema,
+    createdAt: z.number().int()
+  }),
+  z.object({
+    id: z.string(),
+    kind: z.literal("turnEnd"),
+    team: codenamesTeamSchema,
+    reason: z.enum(["pass", "limit", "miss"]),
+    createdAt: z.number().int()
+  }),
+  z.object({
+    id: z.string(),
+    kind: z.literal("gameOver"),
+    winner: codenamesTeamSchema,
+    reason: z.enum(["agents", "assassin"]),
+    createdAt: z.number().int()
+  })
+]);
+export type CodenamesActivity = z.infer<typeof codenamesActivitySchema>;
+
+const codenamesRosterFields = {
+  redIds: z.array(z.string()),
+  blueIds: z.array(z.string()),
+  redCodeMasterId: z.string().nullable(),
+  blueCodeMasterId: z.string().nullable()
+};
+
+const codenamesPlayFields = {
+  ...codenamesRosterFields,
+  cards: z.array(codenamesCardSchema),
+  startingTeam: codenamesTeamSchema,
+  activeTeam: codenamesTeamSchema,
+  currentClue: z
+    .object({
+      word: z.string(),
+      count: codenamesClueCountSchema
+    })
+    .nullable(),
+  guessesRemaining: z.union([z.number().int().nonnegative(), z.literal("unlimited")]).nullable(),
+  guessesMade: z.number().int().nonnegative(),
+  /** Card the guessing team is considering. Visible to every player. */
+  selectedCardId: z.string().nullable(),
+  activityLog: z.array(codenamesActivitySchema)
+};
+
+export const codenamesStateSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("teamSetup"),
+    ...codenamesRosterFields
+  }),
+  z.object({
+    status: z.literal("givingClue"),
+    ...codenamesPlayFields
+  }),
+  z.object({
+    status: z.literal("guessing"),
+    ...codenamesPlayFields
+  }),
+  z.object({
+    status: z.literal("finished"),
+    ...codenamesRosterFields,
+    cards: z.array(codenamesCardSchema),
+    startingTeam: codenamesTeamSchema,
+    winner: codenamesTeamSchema,
+    winReason: z.enum(["agents", "assassin"]),
+    /** Friday Fusion points for each player on the winning team. */
+    winnerPoints: z.number().int().nonnegative(),
+    activityLog: z.array(codenamesActivitySchema)
+  })
+]);
+export type CodenamesState = z.infer<typeof codenamesStateSchema>;
+
 export const gameStateSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("hangman"),
@@ -2065,6 +2172,10 @@ export const gameStateSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("typeRace"),
     state: typeRaceStateSchema
+  }),
+  z.object({
+    type: z.literal("codenames"),
+    state: codenamesStateSchema
   })
 ]);
 export type GameState = z.infer<typeof gameStateSchema>;
@@ -2831,7 +2942,34 @@ export const clientEventSchema = z.discriminatedUnion("type", [
     type: z.literal("typeRace:finish"),
     payload: z.object({ text: z.string().max(TYPE_RACE_SUBMISSION_MAX_CHARS) })
   }),
-  z.object({ type: z.literal("typeRace:endRace"), payload: z.object({}) })
+  z.object({ type: z.literal("typeRace:endRace"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("codenames:setRoster"),
+    payload: z.object({
+      redIds: z.array(z.string()),
+      blueIds: z.array(z.string()),
+      redCodeMasterId: z.string().min(1),
+      blueCodeMasterId: z.string().min(1)
+    })
+  }),
+  z.object({ type: z.literal("codenames:beginPlay"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("codenames:giveClue"),
+    payload: z.object({
+      word: z.string().min(1).max(40),
+      count: codenamesClueCountSchema
+    })
+  }),
+  z.object({
+    type: z.literal("codenames:select"),
+    payload: z.object({ cardId: z.string().min(1).nullable() })
+  }),
+  z.object({
+    type: z.literal("codenames:guess"),
+    payload: z.object({ cardId: z.string().min(1) })
+  }),
+  z.object({ type: z.literal("codenames:endTurn"), payload: z.object({}) }),
+  z.object({ type: z.literal("codenames:newBoard"), payload: z.object({}) })
 ]);
 export type ClientEvent = z.infer<typeof clientEventSchema>;
 

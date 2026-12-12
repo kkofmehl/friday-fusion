@@ -338,3 +338,27 @@ Return: files changed, brief summary of behavior, test commands run and results,
 ---
 
 **2026-11-25:** Just noticed the "Short" label is washed out in the UI
+
+---
+
+**2026-12-12:** I would like to attempt to add the game Codenames to Friday Fusion. This game does require at least four players because each team needs to have a code master and then a guesser. The user interface needs to take into consideration that the code master has a different view than the guesser, but I think with the UI space provided, we should be able to create this game. Make sure, like other games, there's an activity feed for the game. I'll let you give it a solid go to find the rules, understand the flow, etc. We can iterate on anything we need. Feel free to ask clarification questions or let me know if you need any additional info that you can't find.
+
+---
+
+**2026-12-12:** Pretty solid first implementation. Couple of items: 1) When it's the guesser's action to click buttons, the bottoms are all different sizes based on the words. They look good before it's their turn, but look odd when it is their turn. 2) I'd like to make the guesser require two clicks to lock in their guess. The first click will highlight the card and then a green check or a red x will appear within the card to either confirm or unselect. Once a card is selected, everyone in the game should be able to see it's selected so they can see what the guesser is thinking about answering. 3) Polish up the UI a bit. Make it more clear what the clue was and what the number of related cards are to the guesser.
+
+---
+
+**2026-12-12:** I don't know if we specified friday fusion points for this game. The winning team should get the number of points they won by. If they complete their cards and the other team has 4 left, each player on the winning team gets 4 points.
+
+---
+
+**2026-12-12:** Let's add a pulsing highlight to the end turn button once a guesser has made guesses equal to the number of related words given.
+
+---
+
+**2026-12-12:** Let's add a banner at the top of screen for when it's that person's action. For the code master, make sure the banner is the color of the team their on. Also, let's add a help button in this manner. If they click that open a modal with some advice on how to be a good code master. They should guide their team to only their color words, basic strategy, etc. For the guesser, the banner can be neutral colored but can include the same help button and provide basic instructions/strategy for the guesser. Let them know they can always make an extra guess if they think they figured out a previous prompt or just want to try to get lucky.
+
+---
+
+**2026-12-12:** Let's polish up the end-game. Let's move to a different view that shows which team won and how many points they got. If the game ends with the assassin being selected, be sure to call that out.
