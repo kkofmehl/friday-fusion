@@ -5,6 +5,12 @@ import {
   PICTORY_ROUND_DURATION_DEFAULT_MS,
   PICTORY_ROUND_DURATION_MAX_MS,
   PICTORY_ROUND_DURATION_MIN_MS,
+  TABOO_TARGET_DEFAULT,
+  TABOO_TARGET_MAX,
+  TABOO_TARGET_MIN,
+  TABOO_TURN_DEFAULT_MS,
+  TABOO_TURN_MAX_MS,
+  TABOO_TURN_MIN_MS,
   type ClientEvent,
   type GameType,
   type HangmanMode,
@@ -170,6 +176,13 @@ const GAMES: GameOption[] = [
     iconSrc: "/game_icons/catchphrase.png"
   },
   {
+    id: "taboo",
+    title: "Taboo",
+    description:
+      "Two teams. Get your team to say the word without saying any forbidden word. One opponent holds the buzzer. Needs at least four players.",
+    iconSrc: "/game_icons/taboo.png"
+  },
+  {
     id: "codenames",
     title: "Codenames",
     description:
@@ -263,6 +276,8 @@ export function LobbyScreen({
   });
   const [twentyQMaxQuestions, setTwentyQMaxQuestions] = useState(20);
   const [pictionaryDrawSecs, setPictionaryDrawSecs] = useState(PICTORY_ROUND_DURATION_DEFAULT_MS / 1000);
+  const [tabooTurnSecs, setTabooTurnSecs] = useState(TABOO_TURN_DEFAULT_MS / 1000);
+  const [tabooTargetScore, setTabooTargetScore] = useState(TABOO_TARGET_DEFAULT);
   const [applesMode, setApplesMode] = useState<ApplesToApplesMode>("standard");
   const [yahtzeeMode, setYahtzeeMode] = useState<YahtzeeMode>("turns");
   const [wouldYouRatherQuestions, setWouldYouRatherQuestions] = useState(10);
@@ -335,6 +350,8 @@ export function LobbyScreen({
     twentyQMaxQuestions,
     captionThisProviderId,
     pictionaryDrawSecs,
+    tabooTurnSecs,
+    tabooTargetScore,
     applesMode,
     yahtzeeMode,
     wouldYouRatherQuestions,
@@ -722,6 +739,39 @@ export function LobbyScreen({
                     ))}
                   </select>
                   <p className="mode-option-hint">They upload the photo for the first round (needs at least two players).</p>
+                </fieldset>
+              )}
+              {game.id === "taboo" && (
+                <fieldset className="mode-picker">
+                  <legend className="mode-picker-label">Turn</legend>
+                  <label className="mode-picker-label" htmlFor="taboo-turn-seconds">
+                    Seconds per turn
+                  </label>
+                  <input
+                    id="taboo-turn-seconds"
+                    type="number"
+                    min={TABOO_TURN_MIN_MS / 1000}
+                    max={TABOO_TURN_MAX_MS / 1000}
+                    step={15}
+                    value={tabooTurnSecs}
+                    onChange={(event) => setTabooTurnSecs(Number(event.target.value))}
+                  />
+                  <label className="mode-picker-label" htmlFor="taboo-target-score">
+                    Points to win
+                  </label>
+                  <input
+                    id="taboo-target-score"
+                    type="number"
+                    min={TABOO_TARGET_MIN}
+                    max={TABOO_TARGET_MAX}
+                    step={1}
+                    value={tabooTargetScore}
+                    onChange={(event) => setTabooTargetScore(Number(event.target.value))}
+                  />
+                  <p className="mode-option-hint">
+                    {TABOO_TURN_MIN_MS / 1000}–{TABOO_TURN_MAX_MS / 1000} seconds, first team to {TABOO_TARGET_MIN}–
+                    {TABOO_TARGET_MAX}. Host assigns teams after starting.
+                  </p>
                 </fieldset>
               )}
               {game.id === "pictionary" && (

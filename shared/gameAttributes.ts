@@ -67,6 +67,7 @@ export const GAME_ATTRIBUTES_BY_TYPE: Record<GameType, readonly GameAttribute[]>
   bs: ["scorable", "game", "long"],
   madlibs: ["activity", "short"],
   catchPhrase: ["scorable", "game", "team", "long"],
+  taboo: ["scorable", "game", "team", "long"],
   yahtzee: ["scorable", "game", "short"],
   scattergories: ["scorable", "game", "long"],
   storyBuilder: ["activity", "long"],

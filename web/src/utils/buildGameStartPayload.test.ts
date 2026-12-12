@@ -9,6 +9,8 @@ const baseOptions = {
   twentyQMaxQuestions: 20,
   captionThisProviderId: "p1",
   pictionaryDrawSecs: 60,
+  tabooTurnSecs: 60,
+  tabooTargetScore: 10,
   applesMode: "standard" as const,
   yahtzeeMode: "turns" as const,
   wouldYouRatherQuestions: 10,

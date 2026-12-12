@@ -1758,6 +1758,23 @@ export const buildApp = async (options: BuildAppOptions = {}): Promise<{
           await sessionService.catchPhraseGuessed(context.sessionId, context.participantId);
         } else if (event.type === "catchPhrase:skipClue") {
           await sessionService.catchPhraseSkipClue(context.sessionId, context.participantId);
+        } else if (event.type === "taboo:setTeams") {
+          await sessionService.tabooSetTeams(
+            context.sessionId,
+            context.participantId,
+            event.payload.teamAIds,
+            event.payload.teamBIds
+          );
+        } else if (event.type === "taboo:beginPlay") {
+          await sessionService.tabooBeginPlay(context.sessionId, context.participantId);
+        } else if (event.type === "taboo:startTurn") {
+          await sessionService.tabooStartTurn(context.sessionId, context.participantId);
+        } else if (event.type === "taboo:guessed") {
+          await sessionService.tabooGuessed(context.sessionId, context.participantId);
+        } else if (event.type === "taboo:skip") {
+          await sessionService.tabooSkip(context.sessionId, context.participantId);
+        } else if (event.type === "taboo:buzz") {
+          await sessionService.tabooBuzz(context.sessionId, context.participantId);
         } else if (event.type === "yahtzee:toggleHold") {
           await sessionService.yahtzeeToggleHold(
             context.sessionId,

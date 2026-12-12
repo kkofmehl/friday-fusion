@@ -2276,6 +2276,190 @@ describe("SessionService", () => {
     );
   });
 
+  it("Taboo: hides the card from guessers, lets only the buzzer buzz, and rotates on timeout", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const g1 = await setup.service.joinSession(host.joinCode, "Guest 1");
+    await setup.service.joinSession(host.joinCode, "Guest 2");
+    await expect(setup.service.startGame(host.sessionId, "taboo")).rejects.toThrow(
+      "Taboo needs at least four active players."
+    );
+    const g3 = await setup.service.joinSession(host.joinCode, "Guest 3");
+    await setup.service.startGame(host.sessionId, "taboo", { tabooTargetScore: 10, tabooTurnDurationMs: 60_000 });
+    await expect(
+      setup.service.tabooSetTeams(host.sessionId, host.participantId, [host.participantId], [
+        g1.participantId,
+        g3.participantId
+      ])
+    ).rejects.toThrow("Taboo needs at least two players on each team.");
+
+    const ids = setup.service.getState(host.sessionId).participants.map((p) => p.id);
+    const teamA = [ids[0]!, ids[2]!];
+    const teamB = [ids[1]!, ids[3]!];
+    await setup.service.tabooSetTeams(host.sessionId, host.participantId, teamA, teamB);
+    await setup.service.tabooBeginPlay(host.sessionId, host.participantId);
+
+    const waiting = setup.service.getState(host.sessionId, teamA[0]);
+    if (waiting.gameState?.type !== "taboo" || waiting.gameState.state.status !== "playing") {
+      throw new Error("expected taboo playing");
+    }
+    if (waiting.gameState.state.roundPhase !== "awaitingTurnStart") {
+      throw new Error("expected awaiting turn");
+    }
+    const giverId = waiting.gameState.state.clueGiverId;
+    const buzzerId = waiting.gameState.state.buzzerId;
+    const guesserId = teamA.find((id) => id !== giverId);
+    const sidelineId = teamB.find((id) => id !== buzzerId);
+    if (!guesserId || !sidelineId) {
+      throw new Error("expected guesser and sideline");
+    }
+    expect(giverId).toBe(teamA[0]);
+    expect(buzzerId).toBe(teamB[0]);
+    await expect(setup.service.tabooStartTurn(host.sessionId, guesserId)).rejects.toThrow(
+      "Only the clue giver can start this turn."
+    );
+    await setup.service.tabooStartTurn(host.sessionId, giverId);
+
+    const giverView = setup.service.getState(host.sessionId, giverId);
+    const guesserView = setup.service.getState(host.sessionId, guesserId);
+    const buzzerView = setup.service.getState(host.sessionId, buzzerId);
+    const sidelineView = setup.service.getState(host.sessionId, sidelineId);
+    const hiddenView = setup.service.getState(host.sessionId);
+    for (const view of [giverView, guesserView, buzzerView, sidelineView, hiddenView]) {
+      if (view.gameState?.type !== "taboo" || view.gameState.state.status !== "playing") {
+        throw new Error("expected live taboo");
+      }
+      if (view.gameState.state.roundPhase !== "live") {
+        throw new Error("expected live phase");
+      }
+    }
+    if (giverView.gameState?.type !== "taboo" || giverView.gameState.state.status !== "playing" || giverView.gameState.state.roundPhase !== "live") {
+      throw new Error("giver");
+    }
+    if (guesserView.gameState?.type !== "taboo" || guesserView.gameState.state.status !== "playing" || guesserView.gameState.state.roundPhase !== "live") {
+      throw new Error("guesser");
+    }
+    if (buzzerView.gameState?.type !== "taboo" || buzzerView.gameState.state.status !== "playing" || buzzerView.gameState.state.roundPhase !== "live") {
+      throw new Error("buzzer");
+    }
+    if (sidelineView.gameState?.type !== "taboo" || sidelineView.gameState.state.status !== "playing" || sidelineView.gameState.state.roundPhase !== "live") {
+      throw new Error("sideline");
+    }
+    if (hiddenView.gameState?.type !== "taboo" || hiddenView.gameState.state.status !== "playing" || hiddenView.gameState.state.roundPhase !== "live") {
+      throw new Error("hidden");
+    }
+    expect(giverView.gameState.state.myRole).toBe("clueGiver");
+    expect(giverView.gameState.state.myCard?.target).toBeTruthy();
+    expect(giverView.gameState.state.myCard?.forbidden).toHaveLength(5);
+    expect(guesserView.gameState.state.myRole).toBe("guesser");
+    expect(guesserView.gameState.state.myCard).toBeNull();
+    expect(buzzerView.gameState.state.myRole).toBe("buzzer");
+    expect(buzzerView.gameState.state.myCard?.target).toBe(giverView.gameState.state.myCard?.target);
+    expect(sidelineView.gameState.state.myRole).toBe("sideline");
+    expect(sidelineView.gameState.state.myCard).toBeNull();
+    expect(hiddenView.gameState.state.myCard).toBeNull();
+
+    const firstTarget = giverView.gameState.state.myCard?.target;
+    await expect(setup.service.tabooGuessed(host.sessionId, guesserId)).rejects.toThrow(
+      "Only the clue giver can do that."
+    );
+    await expect(setup.service.tabooBuzz(host.sessionId, sidelineId)).rejects.toThrow("Only the buzzer can buzz.");
+    await setup.service.tabooBuzz(host.sessionId, buzzerId);
+    const afterBuzz = setup.service.getState(host.sessionId, giverId);
+    if (afterBuzz.gameState?.type !== "taboo" || afterBuzz.gameState.state.status !== "playing" || afterBuzz.gameState.state.roundPhase !== "live") {
+      throw new Error("expected still live after buzz");
+    }
+    expect(afterBuzz.gameState.state.teamScores.B).toBe(1);
+    expect(afterBuzz.gameState.state.teamScores.A).toBe(0);
+    expect(afterBuzz.gameState.state.lastResult).toEqual({
+      target: firstTarget,
+      reason: "buzz",
+      scoringTeam: "B"
+    });
+    expect(afterBuzz.gameState.state.myCard?.target).not.toBe(firstTarget);
+    const scores = setup.service.getState(host.sessionId).participants;
+    expect(scores.find((p) => p.id === teamB[0])?.score).toBe(1);
+    expect(scores.find((p) => p.id === teamB[1])?.score).toBe(1);
+    expect(scores.find((p) => p.id === teamA[0])?.score).toBe(0);
+
+    const skipped = afterBuzz.gameState.state.myCard?.target;
+    await setup.service.tabooSkip(host.sessionId, giverId);
+    const afterSkip = setup.service.getState(host.sessionId, giverId);
+    if (afterSkip.gameState?.type !== "taboo" || afterSkip.gameState.state.status !== "playing" || afterSkip.gameState.state.roundPhase !== "live") {
+      throw new Error("expected live after skip");
+    }
+    expect(afterSkip.gameState.state.teamScores).toEqual({ A: 0, B: 1 });
+    expect(afterSkip.gameState.state.myCard?.target).not.toBe(skipped);
+
+    await setup.service.tabooGuessed(host.sessionId, giverId);
+    const afterGuess = setup.service.getState(host.sessionId, giverId);
+    if (afterGuess.gameState?.type !== "taboo" || afterGuess.gameState.state.status !== "playing" || afterGuess.gameState.state.roundPhase !== "live") {
+      throw new Error("expected live after guess");
+    }
+    expect(afterGuess.gameState.state.teamScores.A).toBe(1);
+
+    const internal = (
+      setup.service as unknown as {
+        sessions: Map<string, { games: Array<{ type: string; turnEndsAt: number | null; teamScores: { A: number; B: number } }> }>;
+        tabooTimedOut: (sessionId: string) => Promise<void>;
+      }
+    );
+    const game = internal.sessions.get(host.sessionId)!.games[0]!;
+    const scoresBeforeTimeout = { ...game.teamScores };
+    game.turnEndsAt = Date.now() - 1;
+    await internal.tabooTimedOut(host.sessionId);
+    const afterTime = setup.service.getState(host.sessionId, teamB[0]);
+    if (afterTime.gameState?.type !== "taboo" || afterTime.gameState.state.status !== "playing") {
+      throw new Error("expected playing after timeout");
+    }
+    expect(afterTime.gameState.state.roundPhase).toBe("awaitingTurnStart");
+    expect(afterTime.gameState.state.teamScores).toEqual(scoresBeforeTimeout);
+    expect(afterTime.gameState.state.clueGiverId).toBe(teamB[0]);
+    expect(afterTime.gameState.state.buzzerId).toBe(teamA[0]);
+    expect(afterTime.gameState.state.myRole).toBe("clueGiver");
+  });
+
+  it("Taboo: reaching the target finishes the match", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const g1 = await setup.service.joinSession(host.joinCode, "Guest 1");
+    const g2 = await setup.service.joinSession(host.joinCode, "Guest 2");
+    const g3 = await setup.service.joinSession(host.joinCode, "Guest 3");
+    await setup.service.startGame(host.sessionId, "taboo", { tabooTargetScore: 1, tabooTurnDurationMs: 45_000 });
+    const clamped = setup.service.getState(host.sessionId);
+    if (clamped.gameState?.type !== "taboo" || clamped.gameState.state.status !== "teamSetup") {
+      throw new Error("expected taboo setup");
+    }
+    expect(clamped.gameState.state.targetScore).toBe(5);
+    await setup.service.tabooSetTeams(
+      host.sessionId,
+      host.participantId,
+      [host.participantId, g2.participantId],
+      [g1.participantId, g3.participantId]
+    );
+    await setup.service.tabooBeginPlay(host.sessionId, host.participantId);
+    const internal = (
+      setup.service as unknown as {
+        sessions: Map<string, { games: Array<{ targetScore: number }> }>;
+      }
+    ).sessions.get(host.sessionId)!.games[0]!;
+    internal.targetScore = 1;
+    const waiting = setup.service.getState(host.sessionId);
+    if (waiting.gameState?.type !== "taboo" || waiting.gameState.state.status !== "playing") {
+      throw new Error("expected taboo");
+    }
+    await setup.service.tabooStartTurn(host.sessionId, waiting.gameState.state.clueGiverId);
+    await setup.service.tabooGuessed(host.sessionId, waiting.gameState.state.clueGiverId);
+    const done = setup.service.getState(host.sessionId);
+    if (done.gameState?.type !== "taboo" || done.gameState.state.status !== "finished") {
+      throw new Error("expected finished");
+    }
+    expect(done.gameState.state.winnerTeam).toBe("A");
+    expect(done.gameState.state.teamScores.A).toBe(1);
+  });
+
   it("Friendly Feud: requires six players and hides unrevealed answers", async () => {
     const setup = await createService();
     tempDir = setup.tempDir;

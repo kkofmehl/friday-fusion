@@ -16,6 +16,7 @@ export const gameTypeSchema = z.enum([
   "bs",
   "madlibs",
   "catchPhrase",
+  "taboo",
   "yahtzee",
   "scattergories",
   "storyBuilder",
@@ -995,6 +996,86 @@ export const catchPhraseStateSchema = z.discriminatedUnion("status", [
   })
 ]);
 export type CatchPhraseState = z.infer<typeof catchPhraseStateSchema>;
+
+export const TABOO_MIN_PLAYERS = 4;
+export const TABOO_TURN_MIN_MS = 30_000;
+export const TABOO_TURN_MAX_MS = 120_000;
+export const TABOO_TURN_DEFAULT_MS = 60_000;
+export const TABOO_TARGET_MIN = 5;
+export const TABOO_TARGET_MAX = 25;
+export const TABOO_TARGET_DEFAULT = 10;
+
+export const tabooTeamIdSchema = z.enum(["A", "B"]);
+export type TabooTeamId = z.infer<typeof tabooTeamIdSchema>;
+
+export const tabooRoleSchema = z.enum(["clueGiver", "guesser", "buzzer", "sideline"]);
+export type TabooRole = z.infer<typeof tabooRoleSchema>;
+
+export const tabooCardViewSchema = z.object({
+  target: z.string(),
+  forbidden: z.array(z.string()).length(5)
+});
+export type TabooCardView = z.infer<typeof tabooCardViewSchema>;
+
+export const tabooLastResultSchema = z.object({
+  target: z.string(),
+  reason: z.enum(["guessed", "buzz", "skip", "time"]),
+  scoringTeam: tabooTeamIdSchema.nullable()
+});
+export type TabooLastResult = z.infer<typeof tabooLastResultSchema>;
+
+const tabooTeamScoresSchema = z.object({
+  A: z.number().int().nonnegative(),
+  B: z.number().int().nonnegative()
+});
+
+const tabooPlayingShared = {
+  status: z.literal("playing"),
+  turnDurationMs: z.number().int(),
+  targetScore: z.number().int(),
+  teamAIds: z.array(z.string()),
+  teamBIds: z.array(z.string()),
+  teamScores: tabooTeamScoresSchema,
+  clueGiverId: z.string(),
+  buzzerId: z.string(),
+  myRole: tabooRoleSchema,
+  lastResult: tabooLastResultSchema.nullable()
+};
+
+export const tabooStateSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("teamSetup"),
+    turnDurationMs: z.number().int(),
+    targetScore: z.number().int(),
+    teamAIds: z.array(z.string()),
+    teamBIds: z.array(z.string())
+  }),
+  z.discriminatedUnion("roundPhase", [
+    z.object({
+      ...tabooPlayingShared,
+      roundPhase: z.literal("awaitingTurnStart")
+    }),
+    z.object({
+      ...tabooPlayingShared,
+      roundPhase: z.literal("live"),
+      turnStartedAt: z.number().int(),
+      turnEndsAt: z.number().int(),
+      /** Only the clue giver and the single buzzer receive the card. */
+      myCard: tabooCardViewSchema.nullable()
+    })
+  ]),
+  z.object({
+    status: z.literal("finished"),
+    turnDurationMs: z.number().int(),
+    targetScore: z.number().int(),
+    teamAIds: z.array(z.string()),
+    teamBIds: z.array(z.string()),
+    teamScores: tabooTeamScoresSchema,
+    winnerTeam: tabooTeamIdSchema,
+    lastResult: tabooLastResultSchema.nullable()
+  })
+]);
+export type TabooState = z.infer<typeof tabooStateSchema>;
 
 export const pictionaryStateSchema = z.discriminatedUnion("status", [
   z.object({
@@ -2142,6 +2223,10 @@ export const gameStateSchema = z.discriminatedUnion("type", [
     state: catchPhraseStateSchema
   }),
   z.object({
+    type: z.literal("taboo"),
+    state: tabooStateSchema
+  }),
+  z.object({
     type: z.literal("yahtzee"),
     state: yahtzeeStateSchema
   }),
@@ -2212,6 +2297,10 @@ export const gameStartOptionsSchema = z.object({
   captionThisImageProviderId: z.string().optional(),
   /** Pictionary: ms per drawing turn (server clamps to PICTORY_ROUND_DURATION_*). */
   pictionaryRoundDurationMs: z.number().int().positive().optional(),
+  /** Taboo: ms for each clue-giver turn (server clamps to TABOO_TURN_*). */
+  tabooTurnDurationMs: z.number().int().positive().optional(),
+  /** Taboo: team points needed to win (server clamps to TABOO_TARGET_*). */
+  tabooTargetScore: z.number().int().positive().optional(),
   /** Apples to Apples: standard (redraw to hand size) or finite (6 rounds, no redraw). */
   applesToApplesMode: applesToApplesModeSchema.optional(),
   /** Would You Rather: number of stock prompts to run before submitted prompts. */
@@ -2716,6 +2805,18 @@ export const clientEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("catchPhrase:startRound"), payload: z.object({}) }),
   z.object({ type: z.literal("catchPhrase:guessed"), payload: z.object({}) }),
   z.object({ type: z.literal("catchPhrase:skipClue"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("taboo:setTeams"),
+    payload: z.object({
+      teamAIds: z.array(z.string()),
+      teamBIds: z.array(z.string())
+    })
+  }),
+  z.object({ type: z.literal("taboo:beginPlay"), payload: z.object({}) }),
+  z.object({ type: z.literal("taboo:startTurn"), payload: z.object({}) }),
+  z.object({ type: z.literal("taboo:guessed"), payload: z.object({}) }),
+  z.object({ type: z.literal("taboo:skip"), payload: z.object({}) }),
+  z.object({ type: z.literal("taboo:buzz"), payload: z.object({}) }),
   z.object({
     type: z.literal("yahtzee:toggleHold"),
     payload: z.object({ dieIndex: z.number().int().min(0).max(4) })

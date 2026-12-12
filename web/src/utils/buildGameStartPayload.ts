@@ -1,6 +1,12 @@
 import {
   PICTORY_ROUND_DURATION_MAX_MS,
   PICTORY_ROUND_DURATION_MIN_MS,
+  TABOO_TARGET_DEFAULT,
+  TABOO_TARGET_MAX,
+  TABOO_TARGET_MIN,
+  TABOO_TURN_DEFAULT_MS,
+  TABOO_TURN_MAX_MS,
+  TABOO_TURN_MIN_MS,
   type ApplesToApplesMode,
   type GameStartOptions,
   type GameType,
@@ -22,6 +28,8 @@ export type LobbyGameOptions = {
   twentyQMaxQuestions: number;
   captionThisProviderId: string;
   pictionaryDrawSecs: number;
+  tabooTurnSecs: number;
+  tabooTargetScore: number;
   applesMode: ApplesToApplesMode;
   yahtzeeMode: YahtzeeMode;
   wouldYouRatherQuestions: number;
@@ -68,6 +76,16 @@ export function buildGameStartPayload(
     const maxSec = PICTORY_ROUND_DURATION_MAX_MS / 1000;
     const sec = Math.min(maxSec, Math.max(minSec, Math.floor(options.pictionaryDrawSecs) || minSec));
     return { game, options: { pictionaryRoundDurationMs: sec * 1000 } };
+  }
+  if (game === "taboo") {
+    const minSec = TABOO_TURN_MIN_MS / 1000;
+    const maxSec = TABOO_TURN_MAX_MS / 1000;
+    const sec = Math.min(maxSec, Math.max(minSec, Math.floor(options.tabooTurnSecs) || TABOO_TURN_DEFAULT_MS / 1000));
+    const target = Math.min(
+      TABOO_TARGET_MAX,
+      Math.max(TABOO_TARGET_MIN, Math.floor(options.tabooTargetScore) || TABOO_TARGET_DEFAULT)
+    );
+    return { game, options: { tabooTurnDurationMs: sec * 1000, tabooTargetScore: target } };
   }
   if (game === "applesToApples") {
     return { game, options: { applesToApplesMode: options.applesMode } };
@@ -160,6 +178,11 @@ export function describeQueuedGameOptions(
   }
   if (game === "guessTheImage" && options.guessImageSetupMode === "everyone") {
     return "Everyone prepares";
+  }
+  if (game === "taboo") {
+    const seconds = Math.round((options.tabooTurnDurationMs ?? TABOO_TURN_DEFAULT_MS) / 1000);
+    const target = options.tabooTargetScore ?? TABOO_TARGET_DEFAULT;
+    return `${seconds}s turns, first to ${target}`;
   }
   if (game === "trivialPursuit" && options.trivialPursuitWedgeMode) {
     return options.trivialPursuitWedgeMode === "classic"

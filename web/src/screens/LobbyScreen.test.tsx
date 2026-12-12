@@ -340,6 +340,7 @@ describe("LobbyScreen", () => {
       ["Friendly Feud", "/game_icons/friendly_feud.png"],
       ["Madlibs", "/game_icons/madlibs.png"],
       ["Catch Phrase", "/game_icons/catchphrase.png"],
+      ["Taboo", "/game_icons/taboo.png"],
       ["Yahtzee", "/game_icons/yahtzee.png"],
       ["Scattergories", "/game_icons/scattegories.png"],
       ["Story Builder", "/game_icons/story_builder.png"],

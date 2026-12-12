@@ -1,0 +1,7372 @@
+[
+  {
+    "id": "taboo-001",
+    "target": "Pizza",
+    "forbidden": [
+      "Cheese",
+      "Pepperoni",
+      "Slice",
+      "Delivery",
+      "Crust"
+    ]
+  },
+  {
+    "id": "taboo-002",
+    "target": "Hamburger",
+    "forbidden": [
+      "Beef",
+      "Bun",
+      "Patty",
+      "Grill",
+      "Pickle"
+    ]
+  },
+  {
+    "id": "taboo-003",
+    "target": "French fries",
+    "forbidden": [
+      "Ketchup",
+      "Salt",
+      "Potato",
+      "Drive-thru",
+      "Golden"
+    ]
+  },
+  {
+    "id": "taboo-004",
+    "target": "Ice cream",
+    "forbidden": [
+      "Cone",
+      "Scoop",
+      "Sundae",
+      "Vanilla",
+      "Frozen"
+    ]
+  },
+  {
+    "id": "taboo-005",
+    "target": "Hot dog",
+    "forbidden": [
+      "Bun",
+      "Mustard",
+      "Ketchup",
+      "Ballpark",
+      "Sausage"
+    ]
+  },
+  {
+    "id": "taboo-006",
+    "target": "Taco",
+    "forbidden": [
+      "Shell",
+      "Salsa",
+      "Beef",
+      "Mexican",
+      "Crunchy"
+    ]
+  },
+  {
+    "id": "taboo-007",
+    "target": "Burrito",
+    "forbidden": [
+      "Tortilla",
+      "Beans",
+      "Rice",
+      "Wrap",
+      "Mexican"
+    ]
+  },
+  {
+    "id": "taboo-008",
+    "target": "Nachos",
+    "forbidden": [
+      "Chips",
+      "Cheese",
+      "Salsa",
+      "Jalapeno",
+      "Appetizer"
+    ]
+  },
+  {
+    "id": "taboo-009",
+    "target": "Popcorn",
+    "forbidden": [
+      "Movie",
+      "Butter",
+      "Kernel",
+      "Theater",
+      "Bucket"
+    ]
+  },
+  {
+    "id": "taboo-010",
+    "target": "Pancakes",
+    "forbidden": [
+      "Syrup",
+      "Maple",
+      "Stack",
+      "Flapjacks",
+      "Breakfast"
+    ]
+  },
+  {
+    "id": "taboo-011",
+    "target": "Waffles",
+    "forbidden": [
+      "Syrup",
+      "Grid",
+      "Iron",
+      "Belgian",
+      "Breakfast"
+    ]
+  },
+  {
+    "id": "taboo-012",
+    "target": "Bacon",
+    "forbidden": [
+      "Crispy",
+      "Pork",
+      "Strips",
+      "Breakfast",
+      "Sizzle"
+    ]
+  },
+  {
+    "id": "taboo-013",
+    "target": "Cereal",
+    "forbidden": [
+      "Milk",
+      "Bowl",
+      "Spoon",
+      "Morning",
+      "Crunch"
+    ]
+  },
+  {
+    "id": "taboo-014",
+    "target": "Donut",
+    "forbidden": [
+      "Frosting",
+      "Sprinkles",
+      "Hole",
+      "Glaze",
+      "Breakfast"
+    ]
+  },
+  {
+    "id": "taboo-015",
+    "target": "Cupcake",
+    "forbidden": [
+      "Frosting",
+      "Sprinkles",
+      "Birthday",
+      "Wrapper",
+      "Sweet"
+    ]
+  },
+  {
+    "id": "taboo-016",
+    "target": "Cookie",
+    "forbidden": [
+      "Oven",
+      "Bake",
+      "Dessert",
+      "Milk",
+      "Chocolate chip"
+    ]
+  },
+  {
+    "id": "taboo-017",
+    "target": "Brownie",
+    "forbidden": [
+      "Chocolate",
+      "Square",
+      "Fudge",
+      "Dessert",
+      "Bake"
+    ]
+  },
+  {
+    "id": "taboo-018",
+    "target": "Apple pie",
+    "forbidden": [
+      "Crust",
+      "Cinnamon",
+      "Thanksgiving",
+      "Slice",
+      "Dessert"
+    ]
+  },
+  {
+    "id": "taboo-019",
+    "target": "Spaghetti",
+    "forbidden": [
+      "Pasta",
+      "Noodles",
+      "Sauce",
+      "Meatballs",
+      "Italian"
+    ]
+  },
+  {
+    "id": "taboo-020",
+    "target": "Chili",
+    "forbidden": [
+      "Beans",
+      "Spicy",
+      "Bowl",
+      "Winter",
+      "Stew"
+    ]
+  },
+  {
+    "id": "taboo-021",
+    "target": "Guacamole",
+    "forbidden": [
+      "Avocado",
+      "Chips",
+      "Dip",
+      "Green",
+      "Mexican"
+    ]
+  },
+  {
+    "id": "taboo-022",
+    "target": "Salsa",
+    "forbidden": [
+      "Chips",
+      "Tomato",
+      "Spicy",
+      "Dip",
+      "Jar"
+    ]
+  },
+  {
+    "id": "taboo-023",
+    "target": "Pretzel",
+    "forbidden": [
+      "Salt",
+      "Twisted",
+      "Mall",
+      "Snack",
+      "Dough"
+    ]
+  },
+  {
+    "id": "taboo-024",
+    "target": "Cotton candy",
+    "forbidden": [
+      "Fair",
+      "Pink",
+      "Sugar",
+      "Stick",
+      "Fluffy"
+    ]
+  },
+  {
+    "id": "taboo-025",
+    "target": "Candy apple",
+    "forbidden": [
+      "Fair",
+      "Stick",
+      "Caramel",
+      "Crunch",
+      "Autumn"
+    ]
+  },
+  {
+    "id": "taboo-026",
+    "target": "Smores",
+    "forbidden": [
+      "Campfire",
+      "Graham cracker",
+      "Marshmallow",
+      "Chocolate",
+      "Sticky"
+    ]
+  },
+  {
+    "id": "taboo-027",
+    "target": "Steak",
+    "forbidden": [
+      "Beef",
+      "Grill",
+      "Dinner",
+      "Juicy",
+      "Sirloin"
+    ]
+  },
+  {
+    "id": "taboo-028",
+    "target": "Barbecue",
+    "forbidden": [
+      "Grill",
+      "Ribs",
+      "Smoke",
+      "Sauce",
+      "Backyard"
+    ]
+  },
+  {
+    "id": "taboo-029",
+    "target": "Sushi",
+    "forbidden": [
+      "Rice",
+      "Raw",
+      "Fish",
+      "Roll",
+      "Chopsticks"
+    ]
+  },
+  {
+    "id": "taboo-030",
+    "target": "Ramen",
+    "forbidden": [
+      "Noodles",
+      "Broth",
+      "Bowl",
+      "Japanese",
+      "Soup"
+    ]
+  },
+  {
+    "id": "taboo-031",
+    "target": "Coffee",
+    "forbidden": [
+      "Morning",
+      "Caffeine",
+      "Mug",
+      "Brew",
+      "Starbucks"
+    ]
+  },
+  {
+    "id": "taboo-032",
+    "target": "Hot chocolate",
+    "forbidden": [
+      "Mug",
+      "Marshmallow",
+      "Winter",
+      "Cocoa",
+      "Warm"
+    ]
+  },
+  {
+    "id": "taboo-033",
+    "target": "Milkshake",
+    "forbidden": [
+      "Straw",
+      "Diner",
+      "Blender",
+      "Vanilla",
+      "Thick"
+    ]
+  },
+  {
+    "id": "taboo-034",
+    "target": "Soda",
+    "forbidden": [
+      "Fizzy",
+      "Can",
+      "Coke",
+      "Sugar",
+      "Bubbles"
+    ]
+  },
+  {
+    "id": "taboo-035",
+    "target": "Peanut butter",
+    "forbidden": [
+      "Jelly",
+      "Sandwich",
+      "Spread",
+      "Jar",
+      "Sticky"
+    ]
+  },
+  {
+    "id": "taboo-036",
+    "target": "Jelly",
+    "forbidden": [
+      "Grape",
+      "Jar",
+      "Toast",
+      "Spread",
+      "Sandwich"
+    ]
+  },
+  {
+    "id": "taboo-037",
+    "target": "Grilled cheese",
+    "forbidden": [
+      "Sandwich",
+      "Bread",
+      "Butter",
+      "Pan",
+      "Melted"
+    ]
+  },
+  {
+    "id": "taboo-038",
+    "target": "Meatloaf",
+    "forbidden": [
+      "Ground beef",
+      "Ketchup",
+      "Dinner",
+      "Oven",
+      "Mom"
+    ]
+  },
+  {
+    "id": "taboo-039",
+    "target": "Mashed potatoes",
+    "forbidden": [
+      "Butter",
+      "Gravy",
+      "Thanksgiving",
+      "Side",
+      "Fluffy"
+    ]
+  },
+  {
+    "id": "taboo-040",
+    "target": "Corn on the cob",
+    "forbidden": [
+      "Butter",
+      "Summer",
+      "Yellow",
+      "Grill",
+      "Kernel"
+    ]
+  },
+  {
+    "id": "taboo-041",
+    "target": "Watermelon",
+    "forbidden": [
+      "Summer",
+      "Seeds",
+      "Green",
+      "Picnic",
+      "Juicy"
+    ]
+  },
+  {
+    "id": "taboo-042",
+    "target": "Lemonade",
+    "forbidden": [
+      "Summer",
+      "Sour",
+      "Yellow",
+      "Pitcher",
+      "Stand"
+    ]
+  },
+  {
+    "id": "taboo-043",
+    "target": "Omelet",
+    "forbidden": [
+      "Eggs",
+      "Breakfast",
+      "Folded",
+      "Cheese",
+      "Pan"
+    ]
+  },
+  {
+    "id": "taboo-044",
+    "target": "Bagel",
+    "forbidden": [
+      "Cream cheese",
+      "Breakfast",
+      "Hole",
+      "Toasted",
+      "Deli"
+    ]
+  },
+  {
+    "id": "taboo-045",
+    "target": "Muffin",
+    "forbidden": [
+      "Breakfast",
+      "Blueberry",
+      "Wrapper",
+      "Bake",
+      "Bran"
+    ]
+  },
+  {
+    "id": "taboo-046",
+    "target": "French toast",
+    "forbidden": [
+      "Syrup",
+      "Breakfast",
+      "Bread",
+      "Cinnamon",
+      "Morning"
+    ]
+  },
+  {
+    "id": "taboo-047",
+    "target": "Hash browns",
+    "forbidden": [
+      "Breakfast",
+      "Potato",
+      "Crispy",
+      "Diner",
+      "Shredded"
+    ]
+  },
+  {
+    "id": "taboo-048",
+    "target": "Onion rings",
+    "forbidden": [
+      "Fried",
+      "Side",
+      "Crispy",
+      "Dipping",
+      "Appetizer"
+    ]
+  },
+  {
+    "id": "taboo-049",
+    "target": "Milk",
+    "forbidden": [
+      "Cow",
+      "White",
+      "Cereal",
+      "Glass",
+      "Dairy"
+    ]
+  },
+  {
+    "id": "taboo-050",
+    "target": "Orange juice",
+    "forbidden": [
+      "Breakfast",
+      "Pulp",
+      "Glass",
+      "Citrus",
+      "Morning"
+    ]
+  },
+  {
+    "id": "taboo-051",
+    "target": "Smoothie",
+    "forbidden": [
+      "Blender",
+      "Fruit",
+      "Straw",
+      "Healthy",
+      "Yogurt"
+    ]
+  },
+  {
+    "id": "taboo-052",
+    "target": "Cheeseburger",
+    "forbidden": [
+      "Beef",
+      "Bun",
+      "Pickle",
+      "Grill",
+      "Patty"
+    ]
+  },
+  {
+    "id": "taboo-053",
+    "target": "Hot wings",
+    "forbidden": [
+      "Spicy",
+      "Buffalo",
+      "Sauce",
+      "Football",
+      "Bone"
+    ]
+  },
+  {
+    "id": "taboo-054",
+    "target": "Mac and cheese",
+    "forbidden": [
+      "Pasta",
+      "Elbows",
+      "Creamy",
+      "Baked",
+      "Yellow"
+    ]
+  },
+  {
+    "id": "taboo-055",
+    "target": "Lasagna",
+    "forbidden": [
+      "Pasta",
+      "Layers",
+      "Italian",
+      "Oven",
+      "Cheese"
+    ]
+  },
+  {
+    "id": "taboo-056",
+    "target": "Tater tots",
+    "forbidden": [
+      "Crispy",
+      "Potato",
+      "Side",
+      "Cafeteria",
+      "Fried"
+    ]
+  },
+  {
+    "id": "taboo-057",
+    "target": "Popsicle",
+    "forbidden": [
+      "Summer",
+      "Stick",
+      "Frozen",
+      "Melting",
+      "Flavor"
+    ]
+  },
+  {
+    "id": "taboo-058",
+    "target": "Root beer",
+    "forbidden": [
+      "Float",
+      "Mug",
+      "Foam",
+      "Vanilla",
+      "Diner"
+    ]
+  },
+  {
+    "id": "taboo-059",
+    "target": "Iced tea",
+    "forbidden": [
+      "Summer",
+      "Sweet",
+      "Lemon",
+      "Glass",
+      "Southern"
+    ]
+  },
+  {
+    "id": "taboo-060",
+    "target": "Pumpkin pie",
+    "forbidden": [
+      "Thanksgiving",
+      "Crust",
+      "Spice",
+      "Dessert",
+      "Whipped"
+    ]
+  },
+  {
+    "id": "taboo-061",
+    "target": "Candy cane",
+    "forbidden": [
+      "Christmas",
+      "Stripe",
+      "Peppermint",
+      "Red",
+      "Sweet"
+    ]
+  },
+  {
+    "id": "taboo-062",
+    "target": "Gingerbread",
+    "forbidden": [
+      "Christmas",
+      "Cookie",
+      "House",
+      "Spice",
+      "Icing"
+    ]
+  },
+  {
+    "id": "taboo-063",
+    "target": "Turkey",
+    "forbidden": [
+      "Thanksgiving",
+      "Dinner",
+      "Carve",
+      "Bird",
+      "Gravy"
+    ]
+  },
+  {
+    "id": "taboo-064",
+    "target": "Stuffing",
+    "forbidden": [
+      "Thanksgiving",
+      "Bread",
+      "Herbs",
+      "Side",
+      "Oven"
+    ]
+  },
+  {
+    "id": "taboo-065",
+    "target": "Gravy",
+    "forbidden": [
+      "Thanksgiving",
+      "Pour",
+      "Brown",
+      "Potatoes",
+      "Dinner"
+    ]
+  },
+  {
+    "id": "taboo-066",
+    "target": "Cranberry sauce",
+    "forbidden": [
+      "Thanksgiving",
+      "Jelly",
+      "Can",
+      "Side",
+      "Tart"
+    ]
+  },
+  {
+    "id": "taboo-067",
+    "target": "Deviled eggs",
+    "forbidden": [
+      "Picnic",
+      "Yellow",
+      "Mayo",
+      "Appetizer",
+      "Halves"
+    ]
+  },
+  {
+    "id": "taboo-068",
+    "target": "Coleslaw",
+    "forbidden": [
+      "Picnic",
+      "Cabbage",
+      "Creamy",
+      "Side",
+      "Shredded"
+    ]
+  },
+  {
+    "id": "taboo-069",
+    "target": "Potato salad",
+    "forbidden": [
+      "Picnic",
+      "Mayo",
+      "Side",
+      "Cold",
+      "Chunks"
+    ]
+  },
+  {
+    "id": "taboo-070",
+    "target": "Cornbread",
+    "forbidden": [
+      "Southern",
+      "Yellow",
+      "Butter",
+      "Skillet",
+      "Crumbly"
+    ]
+  },
+  {
+    "id": "taboo-071",
+    "target": "Biscuit",
+    "forbidden": [
+      "Southern",
+      "Butter",
+      "Gravy",
+      "Flaky",
+      "Breakfast"
+    ]
+  },
+  {
+    "id": "taboo-072",
+    "target": "Grits",
+    "forbidden": [
+      "Southern",
+      "Breakfast",
+      "Butter",
+      "Creamy",
+      "Bowl"
+    ]
+  },
+  {
+    "id": "taboo-073",
+    "target": "Jambalaya",
+    "forbidden": [
+      "Louisiana",
+      "Spicy",
+      "Rice",
+      "Shrimp",
+      "Cajun"
+    ]
+  },
+  {
+    "id": "taboo-074",
+    "target": "Gumbo",
+    "forbidden": [
+      "Louisiana",
+      "Stew",
+      "Okra",
+      "Spicy",
+      "Bowl"
+    ]
+  },
+  {
+    "id": "taboo-075",
+    "target": "Clam chowder",
+    "forbidden": [
+      "Soup",
+      "Creamy",
+      "Bowl",
+      "Potatoes",
+      "New England"
+    ]
+  },
+  {
+    "id": "taboo-076",
+    "target": "Lobster",
+    "forbidden": [
+      "Maine",
+      "Shell",
+      "Butter",
+      "Fancy",
+      "Claw"
+    ]
+  },
+  {
+    "id": "taboo-077",
+    "target": "Shrimp",
+    "forbidden": [
+      "Seafood",
+      "Cocktail",
+      "Small",
+      "Ocean",
+      "Peel"
+    ]
+  },
+  {
+    "id": "taboo-078",
+    "target": "Pancake syrup",
+    "forbidden": [
+      "Maple",
+      "Sticky",
+      "Breakfast",
+      "Bottle",
+      "Pour"
+    ]
+  },
+  {
+    "id": "taboo-079",
+    "target": "Ketchup",
+    "forbidden": [
+      "Tomato",
+      "Red",
+      "Bottle",
+      "Fries",
+      "Condiment"
+    ]
+  },
+  {
+    "id": "taboo-080",
+    "target": "Mustard",
+    "forbidden": [
+      "Yellow",
+      "Hot dog",
+      "Spicy",
+      "Squeeze",
+      "Condiment"
+    ]
+  },
+  {
+    "id": "taboo-081",
+    "target": "Refrigerator",
+    "forbidden": [
+      "Cold",
+      "Food",
+      "Kitchen",
+      "Freezer",
+      "Leftovers"
+    ]
+  },
+  {
+    "id": "taboo-082",
+    "target": "Microwave",
+    "forbidden": [
+      "Heat",
+      "Leftovers",
+      "Beep",
+      "Kitchen",
+      "Reheat"
+    ]
+  },
+  {
+    "id": "taboo-083",
+    "target": "Dishwasher",
+    "forbidden": [
+      "Plates",
+      "Soap",
+      "Kitchen",
+      "Dirty",
+      "Cycle"
+    ]
+  },
+  {
+    "id": "taboo-084",
+    "target": "Toaster",
+    "forbidden": [
+      "Bread",
+      "Breakfast",
+      "Pop up",
+      "Burnt",
+      "Slots"
+    ]
+  },
+  {
+    "id": "taboo-085",
+    "target": "Blender",
+    "forbidden": [
+      "Smoothie",
+      "Buttons",
+      "Kitchen",
+      "Puree",
+      "Lid"
+    ]
+  },
+  {
+    "id": "taboo-086",
+    "target": "Vacuum",
+    "forbidden": [
+      "Carpet",
+      "Dust",
+      "Clean",
+      "Hose",
+      "Noise"
+    ]
+  },
+  {
+    "id": "taboo-087",
+    "target": "Couch",
+    "forbidden": [
+      "Living room",
+      "Sit",
+      "Cushions",
+      "Nap",
+      "Sofa"
+    ]
+  },
+  {
+    "id": "taboo-088",
+    "target": "Recliner",
+    "forbidden": [
+      "Footrest",
+      "Living room",
+      "Lean back",
+      "Nap",
+      "Chair"
+    ]
+  },
+  {
+    "id": "taboo-089",
+    "target": "Remote control",
+    "forbidden": [
+      "Television",
+      "Clicker",
+      "Buttons",
+      "Couch",
+      "Channel"
+    ]
+  },
+  {
+    "id": "taboo-090",
+    "target": "Television",
+    "forbidden": [
+      "Screen",
+      "Remote",
+      "Shows",
+      "Living room",
+      "Watch"
+    ]
+  },
+  {
+    "id": "taboo-091",
+    "target": "Laptop",
+    "forbidden": [
+      "Keyboard",
+      "Screen",
+      "Computer",
+      "Work",
+      "Portable"
+    ]
+  },
+  {
+    "id": "taboo-092",
+    "target": "Smartphone",
+    "forbidden": [
+      "Text",
+      "Call",
+      "Screen",
+      "Pocket",
+      "Apps"
+    ]
+  },
+  {
+    "id": "taboo-093",
+    "target": "Alarm clock",
+    "forbidden": [
+      "Morning",
+      "Wake",
+      "Beep",
+      "Snooze",
+      "Bedside"
+    ]
+  },
+  {
+    "id": "taboo-094",
+    "target": "Pillow",
+    "forbidden": [
+      "Sleep",
+      "Bed",
+      "Soft",
+      "Head",
+      "Case"
+    ]
+  },
+  {
+    "id": "taboo-095",
+    "target": "Blanket",
+    "forbidden": [
+      "Bed",
+      "Warm",
+      "Cover",
+      "Soft",
+      "Winter"
+    ]
+  },
+  {
+    "id": "taboo-096",
+    "target": "Shower",
+    "forbidden": [
+      "Soap",
+      "Water",
+      "Bathroom",
+      "Morning",
+      "Curtain"
+    ]
+  },
+  {
+    "id": "taboo-097",
+    "target": "Bathtub",
+    "forbidden": [
+      "Bubbles",
+      "Soak",
+      "Bathroom",
+      "Water",
+      "Relax"
+    ]
+  },
+  {
+    "id": "taboo-098",
+    "target": "Toothbrush",
+    "forbidden": [
+      "Paste",
+      "Dentist",
+      "Mouth",
+      "Morning",
+      "Bristles"
+    ]
+  },
+  {
+    "id": "taboo-099",
+    "target": "Hair dryer",
+    "forbidden": [
+      "Blow",
+      "Wet",
+      "Bathroom",
+      "Hot",
+      "Style"
+    ]
+  },
+  {
+    "id": "taboo-100",
+    "target": "Washing machine",
+    "forbidden": [
+      "Clothes",
+      "Detergent",
+      "Spin",
+      "Laundry",
+      "Load"
+    ]
+  },
+  {
+    "id": "taboo-101",
+    "target": "Clothes dryer",
+    "forbidden": [
+      "Laundry",
+      "Tumble",
+      "Lint",
+      "Warm",
+      "Sheets"
+    ]
+  },
+  {
+    "id": "taboo-102",
+    "target": "Ironing board",
+    "forbidden": [
+      "Wrinkles",
+      "Steam",
+      "Shirts",
+      "Laundry",
+      "Fold-out"
+    ]
+  },
+  {
+    "id": "taboo-103",
+    "target": "Light bulb",
+    "forbidden": [
+      "Lamp",
+      "Bright",
+      "Screw in",
+      "Dark",
+      "Filament"
+    ]
+  },
+  {
+    "id": "taboo-104",
+    "target": "Flashlight",
+    "forbidden": [
+      "Dark",
+      "Batteries",
+      "Beam",
+      "Camping",
+      "Handheld"
+    ]
+  },
+  {
+    "id": "taboo-105",
+    "target": "Ceiling fan",
+    "forbidden": [
+      "Spin",
+      "Cool",
+      "Blades",
+      "Summer",
+      "Overhead"
+    ]
+  },
+  {
+    "id": "taboo-106",
+    "target": "Doorbell",
+    "forbidden": [
+      "Ring",
+      "Visitor",
+      "Button",
+      "Front door",
+      "Chime"
+    ]
+  },
+  {
+    "id": "taboo-107",
+    "target": "Mailbox",
+    "forbidden": [
+      "Letters",
+      "Flag",
+      "Postal",
+      "Front yard",
+      "Bills"
+    ]
+  },
+  {
+    "id": "taboo-108",
+    "target": "Garage door",
+    "forbidden": [
+      "Opener",
+      "Car",
+      "Remote",
+      "Driveway",
+      "Overhead"
+    ]
+  },
+  {
+    "id": "taboo-109",
+    "target": "Lawn mower",
+    "forbidden": [
+      "Grass",
+      "Yard",
+      "Cut",
+      "Saturday",
+      "Gas"
+    ]
+  },
+  {
+    "id": "taboo-110",
+    "target": "Sprinkler",
+    "forbidden": [
+      "Yard",
+      "Water",
+      "Grass",
+      "Summer",
+      "Spray"
+    ]
+  },
+  {
+    "id": "taboo-111",
+    "target": "Trash can",
+    "forbidden": [
+      "Garbage",
+      "Lid",
+      "Kitchen",
+      "Bag",
+      "Waste"
+    ]
+  },
+  {
+    "id": "taboo-112",
+    "target": "Recycling bin",
+    "forbidden": [
+      "Plastic",
+      "Cans",
+      "Paper",
+      "Blue",
+      "Sort"
+    ]
+  },
+  {
+    "id": "taboo-113",
+    "target": "Smoke detector",
+    "forbidden": [
+      "Beep",
+      "Ceiling",
+      "Alarm",
+      "Battery",
+      "Chirp"
+    ]
+  },
+  {
+    "id": "taboo-114",
+    "target": "Fire extinguisher",
+    "forbidden": [
+      "Red",
+      "Pull pin",
+      "Emergency",
+      "Spray",
+      "Kitchen"
+    ]
+  },
+  {
+    "id": "taboo-115",
+    "target": "Extension cord",
+    "forbidden": [
+      "Outlet",
+      "Plug",
+      "Long",
+      "Power",
+      "Trip"
+    ]
+  },
+  {
+    "id": "taboo-116",
+    "target": "Coffee maker",
+    "forbidden": [
+      "Brew",
+      "Morning",
+      "Pot",
+      "Filter",
+      "Kitchen"
+    ]
+  },
+  {
+    "id": "taboo-117",
+    "target": "Air conditioner",
+    "forbidden": [
+      "Cold",
+      "Summer",
+      "Window",
+      "Cool",
+      "Hum"
+    ]
+  },
+  {
+    "id": "taboo-118",
+    "target": "Window blinds",
+    "forbidden": [
+      "Slats",
+      "Privacy",
+      "Light",
+      "Pull cord",
+      "Shade"
+    ]
+  },
+  {
+    "id": "taboo-119",
+    "target": "Dog",
+    "forbidden": [
+      "Bark",
+      "Puppy",
+      "Leash",
+      "Fetch",
+      "Pet"
+    ]
+  },
+  {
+    "id": "taboo-120",
+    "target": "Cat",
+    "forbidden": [
+      "Meow",
+      "Kitten",
+      "Purr",
+      "Litter",
+      "Whiskers"
+    ]
+  },
+  {
+    "id": "taboo-121",
+    "target": "Goldfish",
+    "forbidden": [
+      "Bowl",
+      "Pet",
+      "Orange",
+      "Water",
+      "Fins"
+    ]
+  },
+  {
+    "id": "taboo-122",
+    "target": "Hamster",
+    "forbidden": [
+      "Wheel",
+      "Cage",
+      "Pet",
+      "Cheeks",
+      "Small"
+    ]
+  },
+  {
+    "id": "taboo-123",
+    "target": "Parakeet",
+    "forbidden": [
+      "Bird",
+      "Cage",
+      "Chirp",
+      "Feathers",
+      "Pet"
+    ]
+  },
+  {
+    "id": "taboo-124",
+    "target": "Rabbit",
+    "forbidden": [
+      "Hoppy",
+      "Carrot",
+      "Ears",
+      "Bunny",
+      "Fluffy"
+    ]
+  },
+  {
+    "id": "taboo-125",
+    "target": "Horse",
+    "forbidden": [
+      "Ride",
+      "Saddle",
+      "Neigh",
+      "Stable",
+      "Gallop"
+    ]
+  },
+  {
+    "id": "taboo-126",
+    "target": "Cow",
+    "forbidden": [
+      "Milk",
+      "Moo",
+      "Farm",
+      "Pasture",
+      "Beef"
+    ]
+  },
+  {
+    "id": "taboo-127",
+    "target": "Pig",
+    "forbidden": [
+      "Oink",
+      "Farm",
+      "Mud",
+      "Pink",
+      "Snout"
+    ]
+  },
+  {
+    "id": "taboo-128",
+    "target": "Chicken",
+    "forbidden": [
+      "Farm",
+      "Cluck",
+      "Eggs",
+      "Feathers",
+      "Rooster"
+    ]
+  },
+  {
+    "id": "taboo-129",
+    "target": "Duck",
+    "forbidden": [
+      "Quack",
+      "Pond",
+      "Bill",
+      "Feathers",
+      "Swim"
+    ]
+  },
+  {
+    "id": "taboo-130",
+    "target": "Eagle",
+    "forbidden": [
+      "Bird",
+      "Bald",
+      "America",
+      "Talons",
+      "Soar"
+    ]
+  },
+  {
+    "id": "taboo-131",
+    "target": "Owl",
+    "forbidden": [
+      "Hoot",
+      "Night",
+      "Wise",
+      "Bird",
+      "Eyes"
+    ]
+  },
+  {
+    "id": "taboo-132",
+    "target": "Shark",
+    "forbidden": [
+      "Ocean",
+      "Teeth",
+      "Fin",
+      "Jaws",
+      "Danger"
+    ]
+  },
+  {
+    "id": "taboo-133",
+    "target": "Dolphin",
+    "forbidden": [
+      "Ocean",
+      "Smart",
+      "Jump",
+      "Mammal",
+      "Friendly"
+    ]
+  },
+  {
+    "id": "taboo-134",
+    "target": "Whale",
+    "forbidden": [
+      "Ocean",
+      "Huge",
+      "Spout",
+      "Mammal",
+      "Blubber"
+    ]
+  },
+  {
+    "id": "taboo-135",
+    "target": "Penguin",
+    "forbidden": [
+      "Antarctica",
+      "Tuxedo",
+      "Waddle",
+      "Ice",
+      "Bird"
+    ]
+  },
+  {
+    "id": "taboo-136",
+    "target": "Polar bear",
+    "forbidden": [
+      "Arctic",
+      "White",
+      "Ice",
+      "Cold",
+      "North Pole"
+    ]
+  },
+  {
+    "id": "taboo-137",
+    "target": "Kangaroo",
+    "forbidden": [
+      "Australia",
+      "Pouch",
+      "Hop",
+      "Joey",
+      "Tail"
+    ]
+  },
+  {
+    "id": "taboo-138",
+    "target": "Koala",
+    "forbidden": [
+      "Australia",
+      "Eucalyptus",
+      "Sleepy",
+      "Marsupial",
+      "Tree"
+    ]
+  },
+  {
+    "id": "taboo-139",
+    "target": "Elephant",
+    "forbidden": [
+      "Trunk",
+      "Huge",
+      "Tusks",
+      "Gray",
+      "Zoo"
+    ]
+  },
+  {
+    "id": "taboo-140",
+    "target": "Giraffe",
+    "forbidden": [
+      "Tall",
+      "Neck",
+      "Spots",
+      "Zoo",
+      "Leaves"
+    ]
+  },
+  {
+    "id": "taboo-141",
+    "target": "Lion",
+    "forbidden": [
+      "Mane",
+      "Roar",
+      "King",
+      "Safari",
+      "Pride"
+    ]
+  },
+  {
+    "id": "taboo-142",
+    "target": "Tiger",
+    "forbidden": [
+      "Stripes",
+      "Orange",
+      "Roar",
+      "Jungle",
+      "Cat"
+    ]
+  },
+  {
+    "id": "taboo-143",
+    "target": "Monkey",
+    "forbidden": [
+      "Banana",
+      "Swing",
+      "Zoo",
+      "Primate",
+      "Tail"
+    ]
+  },
+  {
+    "id": "taboo-144",
+    "target": "Snake",
+    "forbidden": [
+      "Slither",
+      "Hiss",
+      "Scales",
+      "Venom",
+      "Reptile"
+    ]
+  },
+  {
+    "id": "taboo-145",
+    "target": "Spider",
+    "forbidden": [
+      "Web",
+      "Eight legs",
+      "Creepy",
+      "Arachnid",
+      "Corner"
+    ]
+  },
+  {
+    "id": "taboo-146",
+    "target": "Butterfly",
+    "forbidden": [
+      "Wings",
+      "Caterpillar",
+      "Insect",
+      "Colorful",
+      "Garden"
+    ]
+  },
+  {
+    "id": "taboo-147",
+    "target": "Ladybug",
+    "forbidden": [
+      "Red",
+      "Spots",
+      "Insect",
+      "Garden",
+      "Beetle"
+    ]
+  },
+  {
+    "id": "taboo-148",
+    "target": "Frog",
+    "forbidden": [
+      "Ribbit",
+      "Pond",
+      "Hop",
+      "Green",
+      "Lily pad"
+    ]
+  },
+  {
+    "id": "taboo-149",
+    "target": "Turtle",
+    "forbidden": [
+      "Shell",
+      "Slow",
+      "Reptile",
+      "Green",
+      "Ocean"
+    ]
+  },
+  {
+    "id": "taboo-150",
+    "target": "Squirrel",
+    "forbidden": [
+      "Acorn",
+      "Tree",
+      "Bushy tail",
+      "Nuts",
+      "Park"
+    ]
+  },
+  {
+    "id": "taboo-151",
+    "target": "Raccoon",
+    "forbidden": [
+      "Mask",
+      "Trash",
+      "Nocturnal",
+      "Striped tail",
+      "Bandit"
+    ]
+  },
+  {
+    "id": "taboo-152",
+    "target": "Skunk",
+    "forbidden": [
+      "Spray",
+      "Stink",
+      "Stripe",
+      "Black",
+      "White"
+    ]
+  },
+  {
+    "id": "taboo-153",
+    "target": "Deer",
+    "forbidden": [
+      "Antlers",
+      "Woods",
+      "Bambi",
+      "Forest",
+      "Doe"
+    ]
+  },
+  {
+    "id": "taboo-154",
+    "target": "Baseball",
+    "forbidden": [
+      "Bat",
+      "Pitcher",
+      "Diamond",
+      "Homer",
+      "Glove"
+    ]
+  },
+  {
+    "id": "taboo-155",
+    "target": "Basketball",
+    "forbidden": [
+      "Hoop",
+      "Dribble",
+      "Court",
+      "NBA",
+      "Sneakers"
+    ]
+  },
+  {
+    "id": "taboo-156",
+    "target": "Football",
+    "forbidden": [
+      "Touchdown",
+      "Quarterback",
+      "Helmet",
+      "Field",
+      "Super Bowl"
+    ]
+  },
+  {
+    "id": "taboo-157",
+    "target": "Soccer",
+    "forbidden": [
+      "Goal",
+      "Kick",
+      "Cleats",
+      "Referee",
+      "World Cup"
+    ]
+  },
+  {
+    "id": "taboo-158",
+    "target": "Tennis",
+    "forbidden": [
+      "Racket",
+      "Court",
+      "Serve",
+      "Net",
+      "Love"
+    ]
+  },
+  {
+    "id": "taboo-159",
+    "target": "Golf",
+    "forbidden": [
+      "Club",
+      "Hole",
+      "Green",
+      "Putt",
+      "Caddy"
+    ]
+  },
+  {
+    "id": "taboo-160",
+    "target": "Bowling",
+    "forbidden": [
+      "Pins",
+      "Lane",
+      "Strike",
+      "Alley",
+      "Shoes"
+    ]
+  },
+  {
+    "id": "taboo-161",
+    "target": "Hockey",
+    "forbidden": [
+      "Puck",
+      "Stick",
+      "Ice",
+      "Goalie",
+      "Rink"
+    ]
+  },
+  {
+    "id": "taboo-162",
+    "target": "Volleyball",
+    "forbidden": [
+      "Net",
+      "Spike",
+      "Beach",
+      "Serve",
+      "Court"
+    ]
+  },
+  {
+    "id": "taboo-163",
+    "target": "Swimming",
+    "forbidden": [
+      "Pool",
+      "Laps",
+      "Goggles",
+      "Water",
+      "Dive"
+    ]
+  },
+  {
+    "id": "taboo-164",
+    "target": "Skiing",
+    "forbidden": [
+      "Slopes",
+      "Winter",
+      "Poles",
+      "Mountain",
+      "Lift ticket"
+    ]
+  },
+  {
+    "id": "taboo-165",
+    "target": "Snowboarding",
+    "forbidden": [
+      "Mountain",
+      "Winter",
+      "Halfpipe",
+      "Bindings",
+      "Slope"
+    ]
+  },
+  {
+    "id": "taboo-166",
+    "target": "Skateboarding",
+    "forbidden": [
+      "Wheels",
+      "Trick",
+      "Ramp",
+      "Ollie",
+      "Sidewalk"
+    ]
+  },
+  {
+    "id": "taboo-167",
+    "target": "Surfing",
+    "forbidden": [
+      "Wave",
+      "Ocean",
+      "Boardshorts",
+      "Beach",
+      "Wipeout"
+    ]
+  },
+  {
+    "id": "taboo-168",
+    "target": "Boxing",
+    "forbidden": [
+      "Gloves",
+      "Ring",
+      "Punch",
+      "Knockout",
+      "Round"
+    ]
+  },
+  {
+    "id": "taboo-169",
+    "target": "Wrestling",
+    "forbidden": [
+      "Mat",
+      "Pin",
+      "Takedown",
+      "Singlet",
+      "Match"
+    ]
+  },
+  {
+    "id": "taboo-170",
+    "target": "Gymnastics",
+    "forbidden": [
+      "Flip",
+      "Balance beam",
+      "Tumble",
+      "Olympics",
+      "Leotard"
+    ]
+  },
+  {
+    "id": "taboo-171",
+    "target": "Cheerleading",
+    "forbidden": [
+      "Pom poms",
+      "Squad",
+      "Pyramid",
+      "Sideline",
+      "Chant"
+    ]
+  },
+  {
+    "id": "taboo-172",
+    "target": "Marathon",
+    "forbidden": [
+      "Run",
+      "26 miles",
+      "Race",
+      "Endurance",
+      "Finish line"
+    ]
+  },
+  {
+    "id": "taboo-173",
+    "target": "Yoga",
+    "forbidden": [
+      "Mat",
+      "Stretch",
+      "Pose",
+      "Calm",
+      "Studio"
+    ]
+  },
+  {
+    "id": "taboo-174",
+    "target": "Weightlifting",
+    "forbidden": [
+      "Gym",
+      "Barbell",
+      "Muscles",
+      "Reps",
+      "Squat"
+    ]
+  },
+  {
+    "id": "taboo-175",
+    "target": "Fishing",
+    "forbidden": [
+      "Rod",
+      "Bait",
+      "Lake",
+      "Hook",
+      "Reel"
+    ]
+  },
+  {
+    "id": "taboo-176",
+    "target": "Billiards",
+    "forbidden": [
+      "Pool table",
+      "Cue",
+      "Eight ball",
+      "Pocket",
+      "Chalk"
+    ]
+  },
+  {
+    "id": "taboo-177",
+    "target": "Homework",
+    "forbidden": [
+      "Assignment",
+      "School",
+      "Night",
+      "Teacher",
+      "Due"
+    ]
+  },
+  {
+    "id": "taboo-178",
+    "target": "Locker",
+    "forbidden": [
+      "School",
+      "Combination",
+      "Hallway",
+      "Books",
+      "Metal"
+    ]
+  },
+  {
+    "id": "taboo-179",
+    "target": "Cafeteria",
+    "forbidden": [
+      "Lunch",
+      "Tray",
+      "School",
+      "Line",
+      "Pizza day"
+    ]
+  },
+  {
+    "id": "taboo-180",
+    "target": "Principal",
+    "forbidden": [
+      "School",
+      "Office",
+      "Boss",
+      "Discipline",
+      "Announcement"
+    ]
+  },
+  {
+    "id": "taboo-181",
+    "target": "Recess",
+    "forbidden": [
+      "Play",
+      "School",
+      "Outside",
+      "Break",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-182",
+    "target": "Playground",
+    "forbidden": [
+      "Swings",
+      "Slide",
+      "Kids",
+      "Recess",
+      "Sandbox"
+    ]
+  },
+  {
+    "id": "taboo-183",
+    "target": "School bus",
+    "forbidden": [
+      "Yellow",
+      "Kids",
+      "Stop sign",
+      "Driver",
+      "Morning"
+    ]
+  },
+  {
+    "id": "taboo-184",
+    "target": "Report card",
+    "forbidden": [
+      "Grades",
+      "School",
+      "Parents",
+      "A plus",
+      "Semester"
+    ]
+  },
+  {
+    "id": "taboo-185",
+    "target": "Prom",
+    "forbidden": [
+      "Dance",
+      "High school",
+      "Dress",
+      "Tuxedo",
+      "Date"
+    ]
+  },
+  {
+    "id": "taboo-186",
+    "target": "Graduation",
+    "forbidden": [
+      "Cap",
+      "Diploma",
+      "Ceremony",
+      "Gown",
+      "Tassel"
+    ]
+  },
+  {
+    "id": "taboo-187",
+    "target": "Backpack",
+    "forbidden": [
+      "School",
+      "Books",
+      "Straps",
+      "Zipper",
+      "Shoulders"
+    ]
+  },
+  {
+    "id": "taboo-188",
+    "target": "Notebook",
+    "forbidden": [
+      "Paper",
+      "School",
+      "Spiral",
+      "Notes",
+      "Class"
+    ]
+  },
+  {
+    "id": "taboo-189",
+    "target": "Pencil",
+    "forbidden": [
+      "Write",
+      "Eraser",
+      "Sharp",
+      "School",
+      "Lead"
+    ]
+  },
+  {
+    "id": "taboo-190",
+    "target": "Eraser",
+    "forbidden": [
+      "Pencil",
+      "Mistake",
+      "Pink",
+      "Rubber",
+      "School"
+    ]
+  },
+  {
+    "id": "taboo-191",
+    "target": "Chalkboard",
+    "forbidden": [
+      "Teacher",
+      "Classroom",
+      "Dust",
+      "Lesson",
+      "Black"
+    ]
+  },
+  {
+    "id": "taboo-192",
+    "target": "Detention",
+    "forbidden": [
+      "Punishment",
+      "After school",
+      "Trouble",
+      "Principal",
+      "Stay late"
+    ]
+  },
+  {
+    "id": "taboo-193",
+    "target": "Field trip",
+    "forbidden": [
+      "Bus",
+      "Museum",
+      "Permission slip",
+      "Class",
+      "Away"
+    ]
+  },
+  {
+    "id": "taboo-194",
+    "target": "Science fair",
+    "forbidden": [
+      "Project",
+      "Experiment",
+      "Tri-fold",
+      "School",
+      "Hypothesis"
+    ]
+  },
+  {
+    "id": "taboo-195",
+    "target": "Spelling bee",
+    "forbidden": [
+      "Words",
+      "Contest",
+      "School",
+      "Letters",
+      "Champion"
+    ]
+  },
+  {
+    "id": "taboo-196",
+    "target": "Library",
+    "forbidden": [
+      "Books",
+      "Quiet",
+      "Shelves",
+      "Card",
+      "Borrow"
+    ]
+  },
+  {
+    "id": "taboo-197",
+    "target": "Textbook",
+    "forbidden": [
+      "School",
+      "Heavy",
+      "Chapter",
+      "Class",
+      "Expensive"
+    ]
+  },
+  {
+    "id": "taboo-198",
+    "target": "Lunchbox",
+    "forbidden": [
+      "School",
+      "Sandwich",
+      "Kids",
+      "Pack",
+      "Morning"
+    ]
+  },
+  {
+    "id": "taboo-199",
+    "target": "Hall pass",
+    "forbidden": [
+      "Bathroom",
+      "Teacher",
+      "Permission",
+      "School",
+      "Slip"
+    ]
+  },
+  {
+    "id": "taboo-200",
+    "target": "Pep rally",
+    "forbidden": [
+      "School",
+      "Cheer",
+      "Gym",
+      "Spirit",
+      "Friday"
+    ]
+  },
+  {
+    "id": "taboo-201",
+    "target": "Yearbook",
+    "forbidden": [
+      "Photos",
+      "School",
+      "Signatures",
+      "Memories",
+      "Senior"
+    ]
+  },
+  {
+    "id": "taboo-202",
+    "target": "Teacher",
+    "forbidden": [
+      "Classroom",
+      "Students",
+      "Lesson",
+      "School",
+      "Grade"
+    ]
+  },
+  {
+    "id": "taboo-203",
+    "target": "Doctor",
+    "forbidden": [
+      "Hospital",
+      "Stethoscope",
+      "Patient",
+      "White coat",
+      "Checkup"
+    ]
+  },
+  {
+    "id": "taboo-204",
+    "target": "Dentist",
+    "forbidden": [
+      "Teeth",
+      "Drill",
+      "Cavity",
+      "Appointment",
+      "Mouth"
+    ]
+  },
+  {
+    "id": "taboo-205",
+    "target": "Firefighter",
+    "forbidden": [
+      "Hose",
+      "Truck",
+      "Rescue",
+      "Helmet",
+      "Station"
+    ]
+  },
+  {
+    "id": "taboo-206",
+    "target": "Police officer",
+    "forbidden": [
+      "Badge",
+      "Siren",
+      "Arrest",
+      "Cop",
+      "Law"
+    ]
+  },
+  {
+    "id": "taboo-207",
+    "target": "Mail carrier",
+    "forbidden": [
+      "Letters",
+      "Package",
+      "Uniform",
+      "Route",
+      "Mailbox"
+    ]
+  },
+  {
+    "id": "taboo-208",
+    "target": "Chef",
+    "forbidden": [
+      "Kitchen",
+      "Cook",
+      "Restaurant",
+      "Hat",
+      "Recipe"
+    ]
+  },
+  {
+    "id": "taboo-209",
+    "target": "Pilot",
+    "forbidden": [
+      "Airplane",
+      "Cockpit",
+      "Fly",
+      "Captain",
+      "Uniform"
+    ]
+  },
+  {
+    "id": "taboo-210",
+    "target": "Farmer",
+    "forbidden": [
+      "Crops",
+      "Tractor",
+      "Barn",
+      "Fields",
+      "Harvest"
+    ]
+  },
+  {
+    "id": "taboo-211",
+    "target": "Mechanic",
+    "forbidden": [
+      "Garage",
+      "Wrench",
+      "Engine",
+      "Repair",
+      "Oil"
+    ]
+  },
+  {
+    "id": "taboo-212",
+    "target": "Lawyer",
+    "forbidden": [
+      "Court",
+      "Lawsuit",
+      "Briefcase",
+      "Argue",
+      "Client"
+    ]
+  },
+  {
+    "id": "taboo-213",
+    "target": "Nurse",
+    "forbidden": [
+      "Hospital",
+      "Scrubs",
+      "Patient",
+      "Care",
+      "Shot"
+    ]
+  },
+  {
+    "id": "taboo-214",
+    "target": "Librarian",
+    "forbidden": [
+      "Books",
+      "Quiet",
+      "Shelves",
+      "Library",
+      "Shush"
+    ]
+  },
+  {
+    "id": "taboo-215",
+    "target": "Cashier",
+    "forbidden": [
+      "Register",
+      "Checkout",
+      "Store",
+      "Scan",
+      "Receipt"
+    ]
+  },
+  {
+    "id": "taboo-216",
+    "target": "Waiter",
+    "forbidden": [
+      "Restaurant",
+      "Tips",
+      "Order",
+      "Tray",
+      "Table"
+    ]
+  },
+  {
+    "id": "taboo-217",
+    "target": "Barber",
+    "forbidden": [
+      "Haircut",
+      "Scissors",
+      "Shop",
+      "Clippers",
+      "Chair"
+    ]
+  },
+  {
+    "id": "taboo-218",
+    "target": "Veterinarian",
+    "forbidden": [
+      "Animals",
+      "Clinic",
+      "Pet",
+      "Doctor",
+      "Shots"
+    ]
+  },
+  {
+    "id": "taboo-219",
+    "target": "Astronaut",
+    "forbidden": [
+      "Space",
+      "Rocket",
+      "NASA",
+      "Helmet",
+      "Moon"
+    ]
+  },
+  {
+    "id": "taboo-220",
+    "target": "Plumber",
+    "forbidden": [
+      "Pipes",
+      "Leak",
+      "Wrench",
+      "Toilet",
+      "Sink"
+    ]
+  },
+  {
+    "id": "taboo-221",
+    "target": "Electrician",
+    "forbidden": [
+      "Wires",
+      "Outlet",
+      "Voltage",
+      "Repair",
+      "Breaker"
+    ]
+  },
+  {
+    "id": "taboo-222",
+    "target": "Journalist",
+    "forbidden": [
+      "News",
+      "Article",
+      "Interview",
+      "Press",
+      "Story"
+    ]
+  },
+  {
+    "id": "taboo-223",
+    "target": "Actor",
+    "forbidden": [
+      "Movie",
+      "Stage",
+      "Role",
+      "Script",
+      "Hollywood"
+    ]
+  },
+  {
+    "id": "taboo-224",
+    "target": "Musician",
+    "forbidden": [
+      "Instrument",
+      "Band",
+      "Song",
+      "Concert",
+      "Practice"
+    ]
+  },
+  {
+    "id": "taboo-225",
+    "target": "Airplane",
+    "forbidden": [
+      "Pilot",
+      "Airport",
+      "Wings",
+      "Flight",
+      "Travel"
+    ]
+  },
+  {
+    "id": "taboo-226",
+    "target": "Airport",
+    "forbidden": [
+      "Terminal",
+      "Security",
+      "Luggage",
+      "Gate",
+      "Flight"
+    ]
+  },
+  {
+    "id": "taboo-227",
+    "target": "Suitcase",
+    "forbidden": [
+      "Travel",
+      "Pack",
+      "Luggage",
+      "Wheels",
+      "Trip"
+    ]
+  },
+  {
+    "id": "taboo-228",
+    "target": "Passport",
+    "forbidden": [
+      "Travel",
+      "Stamp",
+      "Border",
+      "Photo",
+      "Abroad"
+    ]
+  },
+  {
+    "id": "taboo-229",
+    "target": "Hotel",
+    "forbidden": [
+      "Room",
+      "Lobby",
+      "Key card",
+      "Vacation",
+      "Front desk"
+    ]
+  },
+  {
+    "id": "taboo-230",
+    "target": "Road trip",
+    "forbidden": [
+      "Car",
+      "Highway",
+      "Snacks",
+      "Map",
+      "Drive"
+    ]
+  },
+  {
+    "id": "taboo-231",
+    "target": "Gas station",
+    "forbidden": [
+      "Fuel",
+      "Pump",
+      "Car",
+      "Convenience",
+      "Fill up"
+    ]
+  },
+  {
+    "id": "taboo-232",
+    "target": "Traffic jam",
+    "forbidden": [
+      "Cars",
+      "Highway",
+      "Stuck",
+      "Honk",
+      "Brake lights"
+    ]
+  },
+  {
+    "id": "taboo-233",
+    "target": "Roadside diner",
+    "forbidden": [
+      "Booth",
+      "Pie",
+      "Coffee",
+      "Highway",
+      "Waitress"
+    ]
+  },
+  {
+    "id": "taboo-234",
+    "target": "Compass",
+    "forbidden": [
+      "North",
+      "Direction",
+      "Needle",
+      "Hiking",
+      "Navigate"
+    ]
+  },
+  {
+    "id": "taboo-235",
+    "target": "Cruise ship",
+    "forbidden": [
+      "Ocean",
+      "Vacation",
+      "Deck",
+      "Buffet",
+      "Port"
+    ]
+  },
+  {
+    "id": "taboo-236",
+    "target": "Passenger train",
+    "forbidden": [
+      "Tracks",
+      "Station",
+      "Conductor",
+      "Seat",
+      "Commute"
+    ]
+  },
+  {
+    "id": "taboo-237",
+    "target": "Subway",
+    "forbidden": [
+      "Platform",
+      "Train",
+      "City",
+      "Commute",
+      "Stairs"
+    ]
+  },
+  {
+    "id": "taboo-238",
+    "target": "Taxi",
+    "forbidden": [
+      "Cab",
+      "Fare",
+      "Meter",
+      "City",
+      "Yellow"
+    ]
+  },
+  {
+    "id": "taboo-239",
+    "target": "Rideshare",
+    "forbidden": [
+      "App",
+      "Driver",
+      "Pickup",
+      "Car",
+      "Tip"
+    ]
+  },
+  {
+    "id": "taboo-240",
+    "target": "Bicycle",
+    "forbidden": [
+      "Pedal",
+      "Wheels",
+      "Helmet",
+      "Ride",
+      "Handlebars"
+    ]
+  },
+  {
+    "id": "taboo-241",
+    "target": "Motorcycle",
+    "forbidden": [
+      "Helmet",
+      "Engine",
+      "Two wheels",
+      "Ride",
+      "Leather"
+    ]
+  },
+  {
+    "id": "taboo-242",
+    "target": "Camper",
+    "forbidden": [
+      "Road",
+      "Vacation",
+      "Bed",
+      "RV",
+      "Camping"
+    ]
+  },
+  {
+    "id": "taboo-243",
+    "target": "Camping tent",
+    "forbidden": [
+      "Stakes",
+      "Sleep",
+      "Woods",
+      "Zipper",
+      "Outdoor"
+    ]
+  },
+  {
+    "id": "taboo-244",
+    "target": "Sleeping bag",
+    "forbidden": [
+      "Camping",
+      "Zipper",
+      "Warm",
+      "Night",
+      "Campground"
+    ]
+  },
+  {
+    "id": "taboo-245",
+    "target": "National park",
+    "forbidden": [
+      "Nature",
+      "Ranger",
+      "Trails",
+      "Scenic",
+      "Vacation"
+    ]
+  },
+  {
+    "id": "taboo-246",
+    "target": "Beach",
+    "forbidden": [
+      "Sand",
+      "Ocean",
+      "Waves",
+      "Towel",
+      "Sunscreen"
+    ]
+  },
+  {
+    "id": "taboo-247",
+    "target": "Lighthouse",
+    "forbidden": [
+      "Ocean",
+      "Beacon",
+      "Coast",
+      "Tower",
+      "Ships"
+    ]
+  },
+  {
+    "id": "taboo-248",
+    "target": "Roller coaster",
+    "forbidden": [
+      "Amusement",
+      "Scream",
+      "Drop",
+      "Theme park",
+      "Tracks"
+    ]
+  },
+  {
+    "id": "taboo-249",
+    "target": "Christmas tree",
+    "forbidden": [
+      "Ornaments",
+      "Lights",
+      "December",
+      "Pine",
+      "Star"
+    ]
+  },
+  {
+    "id": "taboo-250",
+    "target": "Santa Claus",
+    "forbidden": [
+      "Christmas",
+      "Beard",
+      "Presents",
+      "Reindeer",
+      "Chimney"
+    ]
+  },
+  {
+    "id": "taboo-251",
+    "target": "Easter Bunny",
+    "forbidden": [
+      "Eggs",
+      "Chocolate",
+      "Basket",
+      "Spring",
+      "Rabbit"
+    ]
+  },
+  {
+    "id": "taboo-252",
+    "target": "Halloween",
+    "forbidden": [
+      "Costume",
+      "Candy",
+      "October",
+      "Pumpkin",
+      "Spooky"
+    ]
+  },
+  {
+    "id": "taboo-253",
+    "target": "Pumpkin",
+    "forbidden": [
+      "Orange",
+      "October",
+      "Carve",
+      "Patch",
+      "Halloween"
+    ]
+  },
+  {
+    "id": "taboo-254",
+    "target": "Costume",
+    "forbidden": [
+      "Halloween",
+      "Dress up",
+      "Mask",
+      "Party",
+      "Pretend"
+    ]
+  },
+  {
+    "id": "taboo-255",
+    "target": "Trick or treat",
+    "forbidden": [
+      "Halloween",
+      "Candy",
+      "Door",
+      "Costume",
+      "October"
+    ]
+  },
+  {
+    "id": "taboo-256",
+    "target": "Thanksgiving",
+    "forbidden": [
+      "Turkey",
+      "November",
+      "Family",
+      "Feast",
+      "Pilgrim"
+    ]
+  },
+  {
+    "id": "taboo-257",
+    "target": "Fireworks",
+    "forbidden": [
+      "Fourth",
+      "Sky",
+      "Boom",
+      "Sparkle",
+      "Night"
+    ]
+  },
+  {
+    "id": "taboo-258",
+    "target": "Fourth of July",
+    "forbidden": [
+      "Fireworks",
+      "America",
+      "Parade",
+      "Summer",
+      "Flags"
+    ]
+  },
+  {
+    "id": "taboo-259",
+    "target": "New Year's Eve",
+    "forbidden": [
+      "Midnight",
+      "Countdown",
+      "Party",
+      "January",
+      "Kiss"
+    ]
+  },
+  {
+    "id": "taboo-260",
+    "target": "Valentine",
+    "forbidden": [
+      "Heart",
+      "February",
+      "Love",
+      "Card",
+      "Candy"
+    ]
+  },
+  {
+    "id": "taboo-261",
+    "target": "Birthday",
+    "forbidden": [
+      "Cake",
+      "Candles",
+      "Presents",
+      "Party",
+      "Age"
+    ]
+  },
+  {
+    "id": "taboo-262",
+    "target": "Wedding",
+    "forbidden": [
+      "Bride",
+      "Groom",
+      "Rings",
+      "Vows",
+      "Reception"
+    ]
+  },
+  {
+    "id": "taboo-263",
+    "target": "Parade",
+    "forbidden": [
+      "Floats",
+      "Marching",
+      "Street",
+      "Crowd",
+      "Balloons"
+    ]
+  },
+  {
+    "id": "taboo-264",
+    "target": "Haunted house",
+    "forbidden": [
+      "Ghost",
+      "Scary",
+      "Halloween",
+      "Scream",
+      "Dark"
+    ]
+  },
+  {
+    "id": "taboo-265",
+    "target": "Jack-o-lantern",
+    "forbidden": [
+      "Pumpkin",
+      "Carve",
+      "Candle",
+      "Halloween",
+      "Face"
+    ]
+  },
+  {
+    "id": "taboo-266",
+    "target": "Christmas stocking",
+    "forbidden": [
+      "Fireplace",
+      "Candy",
+      "December",
+      "Hang",
+      "Gifts"
+    ]
+  },
+  {
+    "id": "taboo-267",
+    "target": "Jeans",
+    "forbidden": [
+      "Denim",
+      "Blue",
+      "Pants",
+      "Pockets",
+      "Casual"
+    ]
+  },
+  {
+    "id": "taboo-268",
+    "target": "Sneakers",
+    "forbidden": [
+      "Shoes",
+      "Laces",
+      "Athletic",
+      "Rubber",
+      "Gym"
+    ]
+  },
+  {
+    "id": "taboo-269",
+    "target": "Sunglasses",
+    "forbidden": [
+      "Eyes",
+      "Shade",
+      "Beach",
+      "Cool",
+      "Dark"
+    ]
+  },
+  {
+    "id": "taboo-270",
+    "target": "Baseball cap",
+    "forbidden": [
+      "Brim",
+      "Hat",
+      "Logo",
+      "Head",
+      "Sun"
+    ]
+  },
+  {
+    "id": "taboo-271",
+    "target": "Hoodie",
+    "forbidden": [
+      "Sweatshirt",
+      "Drawstring",
+      "Casual",
+      "Fleece",
+      "Pocket"
+    ]
+  },
+  {
+    "id": "taboo-272",
+    "target": "T-shirt",
+    "forbidden": [
+      "Cotton",
+      "Short sleeves",
+      "Casual",
+      "Graphic",
+      "Top"
+    ]
+  },
+  {
+    "id": "taboo-273",
+    "target": "Dress",
+    "forbidden": [
+      "Skirt",
+      "Formal",
+      "Party",
+      "Wear",
+      "Gown"
+    ]
+  },
+  {
+    "id": "taboo-274",
+    "target": "Suit",
+    "forbidden": [
+      "Jacket",
+      "Tie",
+      "Formal",
+      "Wedding",
+      "Business"
+    ]
+  },
+  {
+    "id": "taboo-275",
+    "target": "Necktie",
+    "forbidden": [
+      "Knot",
+      "Collar",
+      "Formal",
+      "Suit",
+      "Silk"
+    ]
+  },
+  {
+    "id": "taboo-276",
+    "target": "High heels",
+    "forbidden": [
+      "Shoes",
+      "Tall",
+      "Formal",
+      "Stilettos",
+      "Party"
+    ]
+  },
+  {
+    "id": "taboo-277",
+    "target": "Rain boots",
+    "forbidden": [
+      "Puddle",
+      "Wet",
+      "Rubber",
+      "Storm",
+      "Feet"
+    ]
+  },
+  {
+    "id": "taboo-278",
+    "target": "Winter coat",
+    "forbidden": [
+      "Cold",
+      "Zipper",
+      "Heavy",
+      "Snow",
+      "Warm"
+    ]
+  },
+  {
+    "id": "taboo-279",
+    "target": "Scarf",
+    "forbidden": [
+      "Neck",
+      "Winter",
+      "Wrap",
+      "Wool",
+      "Cold"
+    ]
+  },
+  {
+    "id": "taboo-280",
+    "target": "Gloves",
+    "forbidden": [
+      "Hands",
+      "Winter",
+      "Fingers",
+      "Warm",
+      "Pair"
+    ]
+  },
+  {
+    "id": "taboo-281",
+    "target": "Umbrella",
+    "forbidden": [
+      "Rain",
+      "Canopy",
+      "Handle",
+      "Wet",
+      "Open"
+    ]
+  },
+  {
+    "id": "taboo-282",
+    "target": "Pajamas",
+    "forbidden": [
+      "Sleep",
+      "Bed",
+      "Night",
+      "Comfortable",
+      "Two piece"
+    ]
+  },
+  {
+    "id": "taboo-283",
+    "target": "Swimsuit",
+    "forbidden": [
+      "Pool",
+      "Beach",
+      "Summer",
+      "Water",
+      "Trunks"
+    ]
+  },
+  {
+    "id": "taboo-284",
+    "target": "Flip-flops",
+    "forbidden": [
+      "Sandals",
+      "Beach",
+      "Summer",
+      "Toes",
+      "Rubber"
+    ]
+  },
+  {
+    "id": "taboo-285",
+    "target": "Cowboy hat",
+    "forbidden": [
+      "Western",
+      "Brim",
+      "Ranch",
+      "Head",
+      "Boots"
+    ]
+  },
+  {
+    "id": "taboo-286",
+    "target": "Raincoat",
+    "forbidden": [
+      "Wet",
+      "Storm",
+      "Hood",
+      "Puddle",
+      "Yellow"
+    ]
+  },
+  {
+    "id": "taboo-287",
+    "target": "Piece of cake",
+    "forbidden": [
+      "Easy",
+      "Simple",
+      "Dessert",
+      "Slice",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-288",
+    "target": "Break a leg",
+    "forbidden": [
+      "Good luck",
+      "Theater",
+      "Perform",
+      "Wish",
+      "Stage"
+    ]
+  },
+  {
+    "id": "taboo-289",
+    "target": "Spill the beans",
+    "forbidden": [
+      "Secret",
+      "Tell",
+      "Accidentally",
+      "Gossip",
+      "Reveal"
+    ]
+  },
+  {
+    "id": "taboo-290",
+    "target": "Under the weather",
+    "forbidden": [
+      "Sick",
+      "Ill",
+      "Cold",
+      "Tired",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-291",
+    "target": "Hit the hay",
+    "forbidden": [
+      "Sleep",
+      "Bed",
+      "Tired",
+      "Night",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-292",
+    "target": "Bite the bullet",
+    "forbidden": [
+      "Endure",
+      "Painful",
+      "Just do it",
+      "Tough",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-293",
+    "target": "Once in a blue moon",
+    "forbidden": [
+      "Rare",
+      "Seldom",
+      "Almost never",
+      "Sky",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-294",
+    "target": "Beat around the bush",
+    "forbidden": [
+      "Avoid",
+      "Indirect",
+      "Stall",
+      "Hint",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-295",
+    "target": "Cry over spilled milk",
+    "forbidden": [
+      "Regret",
+      "Useless",
+      "Past",
+      "Worry",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-296",
+    "target": "On cloud nine",
+    "forbidden": [
+      "Happy",
+      "Thrilled",
+      "Joy",
+      "Excited",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-297",
+    "target": "When pigs fly",
+    "forbidden": [
+      "Impossible",
+      "Never",
+      "Sarcasm",
+      "Unlikely",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-298",
+    "target": "Kick the bucket",
+    "forbidden": [
+      "Die",
+      "Pass away",
+      "End",
+      "Expression",
+      "Gone"
+    ]
+  },
+  {
+    "id": "taboo-299",
+    "target": "Cold turkey",
+    "forbidden": [
+      "Quit",
+      "Stop suddenly",
+      "Habit",
+      "Withdrawal",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-300",
+    "target": "The last straw",
+    "forbidden": [
+      "Final",
+      "Enough",
+      "Fed up",
+      "Breaking point",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-301",
+    "target": "Cut to the chase",
+    "forbidden": [
+      "Get to the point",
+      "Skip ahead",
+      "Direct",
+      "Hurry",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-302",
+    "target": "Hold your horses",
+    "forbidden": [
+      "Wait",
+      "Slow down",
+      "Patience",
+      "Calm",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-303",
+    "target": "A dime a dozen",
+    "forbidden": [
+      "Common",
+      "Cheap",
+      "Everywhere",
+      "Ordinary",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-304",
+    "target": "Barking up the wrong tree",
+    "forbidden": [
+      "Mistake",
+      "Wrong person",
+      "Misguided",
+      "Blame",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-305",
+    "target": "Let the cat out of the bag",
+    "forbidden": [
+      "Secret",
+      "Reveal",
+      "Accident",
+      "Spoiler",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-306",
+    "target": "Cost an arm and a leg",
+    "forbidden": [
+      "Expensive",
+      "Pricey",
+      "Too much",
+      "Money",
+      "Expression"
+    ]
+  },
+  {
+    "id": "taboo-307",
+    "target": "Rainbow",
+    "forbidden": [
+      "Colors",
+      "Sky",
+      "Arc",
+      "Storm",
+      "Leprechaun"
+    ]
+  },
+  {
+    "id": "taboo-308",
+    "target": "Thunderstorm",
+    "forbidden": [
+      "Lightning",
+      "Boom",
+      "Rain",
+      "Dark clouds",
+      "Scary"
+    ]
+  },
+  {
+    "id": "taboo-309",
+    "target": "Tornado",
+    "forbidden": [
+      "Twister",
+      "Funnel",
+      "Midwest",
+      "Storm",
+      "Shelter"
+    ]
+  },
+  {
+    "id": "taboo-310",
+    "target": "Hurricane",
+    "forbidden": [
+      "Storm",
+      "Coast",
+      "Wind",
+      "Evacuation",
+      "Category"
+    ]
+  },
+  {
+    "id": "taboo-311",
+    "target": "Blizzard",
+    "forbidden": [
+      "Snow",
+      "Whiteout",
+      "Winter",
+      "Wind",
+      "Cold"
+    ]
+  },
+  {
+    "id": "taboo-312",
+    "target": "Snowman",
+    "forbidden": [
+      "Winter",
+      "Carrot",
+      "Coal",
+      "Hat",
+      "Frosty"
+    ]
+  },
+  {
+    "id": "taboo-313",
+    "target": "Snowflake",
+    "forbidden": [
+      "Winter",
+      "Unique",
+      "White",
+      "Sky",
+      "Cold"
+    ]
+  },
+  {
+    "id": "taboo-314",
+    "target": "Icicle",
+    "forbidden": [
+      "Winter",
+      "Drip",
+      "Frozen",
+      "Roof",
+      "Sharp"
+    ]
+  },
+  {
+    "id": "taboo-315",
+    "target": "Puddle",
+    "forbidden": [
+      "Rain",
+      "Splash",
+      "Water",
+      "Sidewalk",
+      "Boots"
+    ]
+  },
+  {
+    "id": "taboo-316",
+    "target": "Desert",
+    "forbidden": [
+      "Sand",
+      "Cactus",
+      "Hot",
+      "Dry",
+      "Dunes"
+    ]
+  },
+  {
+    "id": "taboo-317",
+    "target": "Volcano",
+    "forbidden": [
+      "Lava",
+      "Eruption",
+      "Mountain",
+      "Ash",
+      "Magma"
+    ]
+  },
+  {
+    "id": "taboo-318",
+    "target": "Waterfall",
+    "forbidden": [
+      "Cascade",
+      "Cliff",
+      "River",
+      "Mist",
+      "Drop"
+    ]
+  },
+  {
+    "id": "taboo-319",
+    "target": "Canyon",
+    "forbidden": [
+      "Grand",
+      "Steep",
+      "River",
+      "Hike",
+      "Cliffs"
+    ]
+  },
+  {
+    "id": "taboo-320",
+    "target": "Glacier",
+    "forbidden": [
+      "Ice",
+      "Slow",
+      "Mountain",
+      "Frozen",
+      "Blue"
+    ]
+  },
+  {
+    "id": "taboo-321",
+    "target": "Sunrise",
+    "forbidden": [
+      "Morning",
+      "Dawn",
+      "Horizon",
+      "Early",
+      "Sky"
+    ]
+  },
+  {
+    "id": "taboo-322",
+    "target": "Sunset",
+    "forbidden": [
+      "Evening",
+      "Horizon",
+      "Orange",
+      "Dusk",
+      "Sky"
+    ]
+  },
+  {
+    "id": "taboo-323",
+    "target": "Full moon",
+    "forbidden": [
+      "Night",
+      "Round",
+      "Sky",
+      "Bright",
+      "Werewolf"
+    ]
+  },
+  {
+    "id": "taboo-324",
+    "target": "Meteor",
+    "forbidden": [
+      "Shooting star",
+      "Sky",
+      "Night",
+      "Wish",
+      "Rock"
+    ]
+  },
+  {
+    "id": "taboo-325",
+    "target": "Earthquake",
+    "forbidden": [
+      "Shake",
+      "Fault",
+      "Richter",
+      "Tremor",
+      "Ground"
+    ]
+  },
+  {
+    "id": "taboo-326",
+    "target": "Quicksand",
+    "forbidden": [
+      "Sink",
+      "Stuck",
+      "Movies",
+      "Struggle",
+      "Trap"
+    ]
+  },
+  {
+    "id": "taboo-327",
+    "target": "Movie theater",
+    "forbidden": [
+      "Screen",
+      "Popcorn",
+      "Ticket",
+      "Seats",
+      "Film"
+    ]
+  },
+  {
+    "id": "taboo-328",
+    "target": "Video game",
+    "forbidden": [
+      "Controller",
+      "Console",
+      "Play",
+      "Screen",
+      "Level"
+    ]
+  },
+  {
+    "id": "taboo-329",
+    "target": "Board game",
+    "forbidden": [
+      "Dice",
+      "Pieces",
+      "Table",
+      "Rules",
+      "Family"
+    ]
+  },
+  {
+    "id": "taboo-330",
+    "target": "Comic book",
+    "forbidden": [
+      "Panels",
+      "Superhero",
+      "Speech bubble",
+      "Illustrated",
+      "Issue"
+    ]
+  },
+  {
+    "id": "taboo-331",
+    "target": "Magic trick",
+    "forbidden": [
+      "Illusion",
+      "Wand",
+      "Abracadabra",
+      "Magician",
+      "Surprise"
+    ]
+  },
+  {
+    "id": "taboo-332",
+    "target": "Circus",
+    "forbidden": [
+      "Tent",
+      "Clowns",
+      "Acrobats",
+      "Ringmaster",
+      "Big top"
+    ]
+  },
+  {
+    "id": "taboo-333",
+    "target": "Clown",
+    "forbidden": [
+      "Circus",
+      "Red nose",
+      "Makeup",
+      "Funny",
+      "Juggle"
+    ]
+  },
+  {
+    "id": "taboo-334",
+    "target": "Ferris wheel",
+    "forbidden": [
+      "Carnival",
+      "Gondola",
+      "High",
+      "Fair",
+      "Round"
+    ]
+  },
+  {
+    "id": "taboo-335",
+    "target": "Amusement park",
+    "forbidden": [
+      "Rides",
+      "Tickets",
+      "Summer",
+      "Lines",
+      "Thrill"
+    ]
+  },
+  {
+    "id": "taboo-336",
+    "target": "Concert",
+    "forbidden": [
+      "Music",
+      "Stage",
+      "Crowd",
+      "Band",
+      "Tickets"
+    ]
+  },
+  {
+    "id": "taboo-337",
+    "target": "Karaoke",
+    "forbidden": [
+      "Sing",
+      "Microphone",
+      "Lyrics",
+      "Bar",
+      "Embarrassing"
+    ]
+  },
+  {
+    "id": "taboo-338",
+    "target": "Dance floor",
+    "forbidden": [
+      "Music",
+      "Party",
+      "Move",
+      "Club",
+      "Shoes"
+    ]
+  },
+  {
+    "id": "taboo-339",
+    "target": "Selfie",
+    "forbidden": [
+      "Phone",
+      "Picture",
+      "Arm",
+      "Camera",
+      "Smile"
+    ]
+  },
+  {
+    "id": "taboo-340",
+    "target": "Podcast",
+    "forbidden": [
+      "Listen",
+      "Episode",
+      "Headphones",
+      "Host",
+      "Audio"
+    ]
+  },
+  {
+    "id": "taboo-341",
+    "target": "Streaming",
+    "forbidden": [
+      "Netflix",
+      "Binge",
+      "Show",
+      "Couch",
+      "Subscribe"
+    ]
+  },
+  {
+    "id": "taboo-342",
+    "target": "Red carpet",
+    "forbidden": [
+      "Premiere",
+      "Celebrities",
+      "Gown",
+      "Photos",
+      "Hollywood"
+    ]
+  },
+  {
+    "id": "taboo-343",
+    "target": "Sneeze",
+    "forbidden": [
+      "Achoo",
+      "Nose",
+      "Allergies",
+      "Tissue",
+      "Bless you"
+    ]
+  },
+  {
+    "id": "taboo-344",
+    "target": "Hiccups",
+    "forbidden": [
+      "Spasm",
+      "Sudden",
+      "Annoying",
+      "Hold breath",
+      "Scare"
+    ]
+  },
+  {
+    "id": "taboo-345",
+    "target": "Sunburn",
+    "forbidden": [
+      "Red",
+      "Beach",
+      "Pain",
+      "Lotion",
+      "Peel"
+    ]
+  },
+  {
+    "id": "taboo-346",
+    "target": "Braces",
+    "forbidden": [
+      "Teeth",
+      "Orthodontist",
+      "Metal",
+      "Smile",
+      "Tightening"
+    ]
+  },
+  {
+    "id": "taboo-347",
+    "target": "Cast",
+    "forbidden": [
+      "Broken bone",
+      "Plaster",
+      "Signatures",
+      "Arm",
+      "Heal"
+    ]
+  },
+  {
+    "id": "taboo-348",
+    "target": "Crutch",
+    "forbidden": [
+      "Injury",
+      "Underarm",
+      "Limp",
+      "Support",
+      "Broken"
+    ]
+  },
+  {
+    "id": "taboo-349",
+    "target": "Bandage",
+    "forbidden": [
+      "Cut",
+      "Boo-boo",
+      "Sticky",
+      "Cover",
+      "Heal"
+    ]
+  },
+  {
+    "id": "taboo-350",
+    "target": "Fever",
+    "forbidden": [
+      "Temperature",
+      "Sick",
+      "Hot",
+      "Thermometer",
+      "Chills"
+    ]
+  },
+  {
+    "id": "taboo-351",
+    "target": "Allergies",
+    "forbidden": [
+      "Sneeze",
+      "Pollen",
+      "Spring",
+      "Itchy",
+      "Antihistamine"
+    ]
+  },
+  {
+    "id": "taboo-352",
+    "target": "Cavity",
+    "forbidden": [
+      "Dentist",
+      "Tooth",
+      "Drill",
+      "Sugar",
+      "Filling"
+    ]
+  },
+  {
+    "id": "taboo-353",
+    "target": "Eyeglasses",
+    "forbidden": [
+      "Vision",
+      "Frames",
+      "See",
+      "Lenses",
+      "Optometrist"
+    ]
+  },
+  {
+    "id": "taboo-354",
+    "target": "Hearing aid",
+    "forbidden": [
+      "Audiologist",
+      "Volume",
+      "Small",
+      "Listen",
+      "Device"
+    ]
+  },
+  {
+    "id": "taboo-355",
+    "target": "Wheelchair",
+    "forbidden": [
+      "Wheels",
+      "Mobility",
+      "Ramp",
+      "Seat",
+      "Push"
+    ]
+  },
+  {
+    "id": "taboo-356",
+    "target": "Stethoscope",
+    "forbidden": [
+      "Doctor",
+      "Listen",
+      "Heartbeat",
+      "Chest",
+      "Medical"
+    ]
+  },
+  {
+    "id": "taboo-357",
+    "target": "Ambulance",
+    "forbidden": [
+      "Siren",
+      "Emergency",
+      "Hospital",
+      "Paramedic",
+      "Rush"
+    ]
+  },
+  {
+    "id": "taboo-358",
+    "target": "Teddy bear",
+    "forbidden": [
+      "Stuffed",
+      "Hug",
+      "Toy",
+      "Soft",
+      "Child"
+    ]
+  },
+  {
+    "id": "taboo-359",
+    "target": "Building blocks",
+    "forbidden": [
+      "Toys",
+      "Stack",
+      "Colorful",
+      "Kids",
+      "Snap"
+    ]
+  },
+  {
+    "id": "taboo-360",
+    "target": "Swing set",
+    "forbidden": [
+      "Playground",
+      "Backyard",
+      "Chains",
+      "Kids",
+      "Push"
+    ]
+  },
+  {
+    "id": "taboo-361",
+    "target": "Sandbox",
+    "forbidden": [
+      "Play",
+      "Shovel",
+      "Kids",
+      "Castle",
+      "Toys"
+    ]
+  },
+  {
+    "id": "taboo-362",
+    "target": "Bubble gum",
+    "forbidden": [
+      "Chew",
+      "Pop",
+      "Pink",
+      "Sticky",
+      "Blow"
+    ]
+  },
+  {
+    "id": "taboo-363",
+    "target": "Jump rope",
+    "forbidden": [
+      "Skip",
+      "Playground",
+      "Rhymes",
+      "Kids",
+      "Hop"
+    ]
+  },
+  {
+    "id": "taboo-364",
+    "target": "Hide and seek",
+    "forbidden": [
+      "Count",
+      "Find",
+      "Kids",
+      "Game",
+      "Closet"
+    ]
+  },
+  {
+    "id": "taboo-365",
+    "target": "Tag",
+    "forbidden": [
+      "Chase",
+      "You are it",
+      "Playground",
+      "Run",
+      "Touch"
+    ]
+  },
+  {
+    "id": "taboo-366",
+    "target": "Pillow fight",
+    "forbidden": [
+      "Feathers",
+      "Bed",
+      "Hit",
+      "Soft",
+      "Sleepover"
+    ]
+  },
+  {
+    "id": "taboo-367",
+    "target": "Tooth fairy",
+    "forbidden": [
+      "Pillow",
+      "Coin",
+      "Night",
+      "Lost",
+      "Child"
+    ]
+  },
+  {
+    "id": "taboo-368",
+    "target": "Piggy bank",
+    "forbidden": [
+      "Coins",
+      "Save",
+      "Slot",
+      "Money",
+      "Smash"
+    ]
+  },
+  {
+    "id": "taboo-369",
+    "target": "Training wheels",
+    "forbidden": [
+      "Bicycle",
+      "Kids",
+      "Balance",
+      "Learn",
+      "Extra"
+    ]
+  },
+  {
+    "id": "taboo-370",
+    "target": "Night light",
+    "forbidden": [
+      "Dark",
+      "Bedroom",
+      "Glow",
+      "Kids",
+      "Plug in"
+    ]
+  },
+  {
+    "id": "taboo-371",
+    "target": "Crayon",
+    "forbidden": [
+      "Color",
+      "Wax",
+      "Drawing",
+      "Kids",
+      "Box"
+    ]
+  },
+  {
+    "id": "taboo-372",
+    "target": "Backyard",
+    "forbidden": [
+      "Grass",
+      "Fence",
+      "Grill",
+      "Patio",
+      "Outside"
+    ]
+  },
+  {
+    "id": "taboo-373",
+    "target": "Driveway",
+    "forbidden": [
+      "Car",
+      "Park",
+      "Concrete",
+      "House",
+      "Basketball hoop"
+    ]
+  },
+  {
+    "id": "taboo-374",
+    "target": "Porch swing",
+    "forbidden": [
+      "Front",
+      "Sit",
+      "Chains",
+      "Relax",
+      "House"
+    ]
+  },
+  {
+    "id": "taboo-375",
+    "target": "White picket fence",
+    "forbidden": [
+      "Yard",
+      "Suburb",
+      "House",
+      "Gate",
+      "Classic"
+    ]
+  },
+  {
+    "id": "taboo-376",
+    "target": "Fire hydrant",
+    "forbidden": [
+      "Red",
+      "Dog",
+      "Sidewalk",
+      "Water",
+      "Street"
+    ]
+  },
+  {
+    "id": "taboo-377",
+    "target": "Stop sign",
+    "forbidden": [
+      "Red",
+      "Octagon",
+      "Intersection",
+      "Halt",
+      "Traffic"
+    ]
+  },
+  {
+    "id": "taboo-378",
+    "target": "Traffic light",
+    "forbidden": [
+      "Red",
+      "Green",
+      "Yellow",
+      "Intersection",
+      "Wait"
+    ]
+  },
+  {
+    "id": "taboo-379",
+    "target": "Crosswalk",
+    "forbidden": [
+      "Stripes",
+      "Street",
+      "Pedestrian",
+      "White lines",
+      "Corner"
+    ]
+  },
+  {
+    "id": "taboo-380",
+    "target": "Parking meter",
+    "forbidden": [
+      "Coins",
+      "Street",
+      "Time",
+      "Car",
+      "Ticket"
+    ]
+  },
+  {
+    "id": "taboo-381",
+    "target": "Shopping cart",
+    "forbidden": [
+      "Grocery",
+      "Wheels",
+      "Store",
+      "Aisle",
+      "Push"
+    ]
+  },
+  {
+    "id": "taboo-382",
+    "target": "Grocery store",
+    "forbidden": [
+      "Aisles",
+      "Cart",
+      "Food",
+      "Checkout",
+      "List"
+    ]
+  },
+  {
+    "id": "taboo-383",
+    "target": "Coupon",
+    "forbidden": [
+      "Discount",
+      "Clip",
+      "Save",
+      "Grocery",
+      "Scissors"
+    ]
+  },
+  {
+    "id": "taboo-384",
+    "target": "Receipt",
+    "forbidden": [
+      "Store",
+      "Paper",
+      "Purchase",
+      "Total",
+      "Return"
+    ]
+  },
+  {
+    "id": "taboo-385",
+    "target": "Credit card",
+    "forbidden": [
+      "Swipe",
+      "Plastic",
+      "Debt",
+      "Wallet",
+      "Visa"
+    ]
+  },
+  {
+    "id": "taboo-386",
+    "target": "Checking account",
+    "forbidden": [
+      "Bank",
+      "Debit",
+      "Balance",
+      "Deposit",
+      "Paycheck"
+    ]
+  },
+  {
+    "id": "taboo-387",
+    "target": "Wallet",
+    "forbidden": [
+      "Cash",
+      "Cards",
+      "Pocket",
+      "Leather",
+      "ID"
+    ]
+  },
+  {
+    "id": "taboo-388",
+    "target": "House key",
+    "forbidden": [
+      "Lock",
+      "Door",
+      "Metal",
+      "Ring",
+      "Home"
+    ]
+  },
+  {
+    "id": "taboo-389",
+    "target": "Spare tire",
+    "forbidden": [
+      "Trunk",
+      "Flat",
+      "Car",
+      "Jack",
+      "Roadside"
+    ]
+  },
+  {
+    "id": "taboo-390",
+    "target": "Seat belt",
+    "forbidden": [
+      "Car",
+      "Click",
+      "Safety",
+      "Buckle",
+      "Chest"
+    ]
+  },
+  {
+    "id": "taboo-391",
+    "target": "Car horn",
+    "forbidden": [
+      "Honk",
+      "Steering wheel",
+      "Loud",
+      "Traffic",
+      "Beep"
+    ]
+  },
+  {
+    "id": "taboo-392",
+    "target": "Windshield wipers",
+    "forbidden": [
+      "Rain",
+      "Car",
+      "Swipe",
+      "Glass",
+      "Blades"
+    ]
+  },
+  {
+    "id": "taboo-393",
+    "target": "Rearview mirror",
+    "forbidden": [
+      "Car",
+      "Behind",
+      "Adjust",
+      "Driver",
+      "Reflection"
+    ]
+  },
+  {
+    "id": "taboo-394",
+    "target": "Drive-thru",
+    "forbidden": [
+      "Window",
+      "Fast food",
+      "Order",
+      "Car",
+      "Speaker"
+    ]
+  },
+  {
+    "id": "taboo-395",
+    "target": "Tip jar",
+    "forbidden": [
+      "Cash",
+      "Counter",
+      "Barista",
+      "Extra",
+      "Change"
+    ]
+  },
+  {
+    "id": "taboo-396",
+    "target": "Barista",
+    "forbidden": [
+      "Coffee",
+      "Espresso",
+      "Cafe",
+      "Order",
+      "Apron"
+    ]
+  },
+  {
+    "id": "taboo-397",
+    "target": "Latte",
+    "forbidden": [
+      "Coffee",
+      "Milk",
+      "Foam",
+      "Cafe",
+      "Cup"
+    ]
+  },
+  {
+    "id": "taboo-398",
+    "target": "Espresso",
+    "forbidden": [
+      "Coffee",
+      "Strong",
+      "Small cup",
+      "Shot",
+      "Cafe"
+    ]
+  },
+  {
+    "id": "taboo-399",
+    "target": "Diner booth",
+    "forbidden": [
+      "Vinyl",
+      "Seat",
+      "Restaurant",
+      "Menu",
+      "Jukebox"
+    ]
+  },
+  {
+    "id": "taboo-400",
+    "target": "Jukebox",
+    "forbidden": [
+      "Songs",
+      "Coins",
+      "Diner",
+      "Records",
+      "Pick"
+    ]
+  },
+  {
+    "id": "taboo-401",
+    "target": "Drive-in movie",
+    "forbidden": [
+      "Car",
+      "Screen",
+      "Speaker",
+      "Night",
+      "Snack"
+    ]
+  },
+  {
+    "id": "taboo-402",
+    "target": "State fair",
+    "forbidden": [
+      "Rides",
+      "Fried food",
+      "Livestock",
+      "Summer",
+      "Midway"
+    ]
+  },
+  {
+    "id": "taboo-403",
+    "target": "Corn dog",
+    "forbidden": [
+      "Fair",
+      "Stick",
+      "Fried",
+      "Mustard",
+      "Batter"
+    ]
+  },
+  {
+    "id": "taboo-404",
+    "target": "Carnival ticket",
+    "forbidden": [
+      "Ride",
+      "Booth",
+      "Strip",
+      "Fair",
+      "Admit"
+    ]
+  },
+  {
+    "id": "taboo-405",
+    "target": "Hayride",
+    "forbidden": [
+      "Wagon",
+      "Fall",
+      "Tractor",
+      "Straw",
+      "Farm"
+    ]
+  },
+  {
+    "id": "taboo-406",
+    "target": "Apple picking",
+    "forbidden": [
+      "Orchard",
+      "Fall",
+      "Basket",
+      "Trees",
+      "Cider"
+    ]
+  },
+  {
+    "id": "taboo-407",
+    "target": "Pumpkin patch",
+    "forbidden": [
+      "Fall",
+      "Orange",
+      "Farm",
+      "Hay",
+      "October"
+    ]
+  },
+  {
+    "id": "taboo-408",
+    "target": "Snow day",
+    "forbidden": [
+      "School closed",
+      "Kids",
+      "Winter",
+      "Sled",
+      "No class"
+    ]
+  },
+  {
+    "id": "taboo-409",
+    "target": "Sled",
+    "forbidden": [
+      "Snow",
+      "Hill",
+      "Winter",
+      "Slide",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-410",
+    "target": "Snow angel",
+    "forbidden": [
+      "Winter",
+      "Ground",
+      "Arms",
+      "Lying down",
+      "Flakes"
+    ]
+  },
+  {
+    "id": "taboo-411",
+    "target": "Marshmallow",
+    "forbidden": [
+      "Sweet",
+      "White",
+      "Soft",
+      "Roast",
+      "Sticky"
+    ]
+  },
+  {
+    "id": "taboo-412",
+    "target": "Fireplace",
+    "forbidden": [
+      "Logs",
+      "Warm",
+      "Living room",
+      "Flames",
+      "Mantel"
+    ]
+  },
+  {
+    "id": "taboo-413",
+    "target": "Porch light",
+    "forbidden": [
+      "Front door",
+      "Night",
+      "On",
+      "Welcome",
+      "Bulb"
+    ]
+  },
+  {
+    "id": "taboo-414",
+    "target": "Welcome mat",
+    "forbidden": [
+      "Front door",
+      "Feet",
+      "Wipe",
+      "House",
+      "Doorstep"
+    ]
+  },
+  {
+    "id": "taboo-415",
+    "target": "Screen door",
+    "forbidden": [
+      "Porch",
+      "Slam",
+      "Summer",
+      "Mesh",
+      "Bugs"
+    ]
+  },
+  {
+    "id": "taboo-416",
+    "target": "Attic",
+    "forbidden": [
+      "Upstairs",
+      "Storage",
+      "Dusty",
+      "Trunks",
+      "Ladder"
+    ]
+  },
+  {
+    "id": "taboo-417",
+    "target": "Basement",
+    "forbidden": [
+      "Downstairs",
+      "Storage",
+      "Washer",
+      "Dark",
+      "Stairs"
+    ]
+  },
+  {
+    "id": "taboo-418",
+    "target": "Ceiling vent",
+    "forbidden": [
+      "Air",
+      "House",
+      "Grate",
+      "Heat",
+      "Room"
+    ]
+  },
+  {
+    "id": "taboo-419",
+    "target": "Thermostat",
+    "forbidden": [
+      "Temperature",
+      "Heat",
+      "Cool",
+      "Wall",
+      "Dial"
+    ]
+  },
+  {
+    "id": "taboo-420",
+    "target": "Space heater",
+    "forbidden": [
+      "Winter",
+      "Plug in",
+      "Warm",
+      "Room",
+      "Coil"
+    ]
+  },
+  {
+    "id": "taboo-421",
+    "target": "Humidifier",
+    "forbidden": [
+      "Dry",
+      "Mist",
+      "Winter",
+      "Air",
+      "Tank"
+    ]
+  },
+  {
+    "id": "taboo-422",
+    "target": "Laundry basket",
+    "forbidden": [
+      "Clothes",
+      "Carry",
+      "Hamper",
+      "Dirty",
+      "Plastic"
+    ]
+  },
+  {
+    "id": "taboo-423",
+    "target": "Clothespin",
+    "forbidden": [
+      "Line",
+      "Hang",
+      "Dry",
+      "Clip",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "taboo-424",
+    "target": "Lint trap",
+    "forbidden": [
+      "Dryer",
+      "Fluff",
+      "Clean out",
+      "Laundry",
+      "Screen"
+    ]
+  },
+  {
+    "id": "taboo-425",
+    "target": "Fabric softener",
+    "forbidden": [
+      "Laundry",
+      "Sheets",
+      "Smell",
+      "Bottle",
+      "Rinse"
+    ]
+  },
+  {
+    "id": "taboo-426",
+    "target": "Stain",
+    "forbidden": [
+      "Spill",
+      "Shirt",
+      "Laundry",
+      "Spot",
+      "Pretreatment"
+    ]
+  },
+  {
+    "id": "taboo-427",
+    "target": "Lost and found",
+    "forbidden": [
+      "School",
+      "Missing",
+      "Box",
+      "Claim",
+      "Jacket"
+    ]
+  },
+  {
+    "id": "taboo-428",
+    "target": "Show and tell",
+    "forbidden": [
+      "School",
+      "Kids",
+      "Share",
+      "Class",
+      "Object"
+    ]
+  },
+  {
+    "id": "taboo-429",
+    "target": "Book report",
+    "forbidden": [
+      "School",
+      "Summary",
+      "Reading",
+      "Assignment",
+      "Essay"
+    ]
+  },
+  {
+    "id": "taboo-430",
+    "target": "Permission slip",
+    "forbidden": [
+      "School",
+      "Parents",
+      "Sign",
+      "Field trip",
+      "Form"
+    ]
+  },
+  {
+    "id": "taboo-431",
+    "target": "Snow cone",
+    "forbidden": [
+      "Ice",
+      "Syrup",
+      "Summer",
+      "Cup",
+      "Fair"
+    ]
+  },
+  {
+    "id": "taboo-432",
+    "target": "Ice cube",
+    "forbidden": [
+      "Freezer",
+      "Cold",
+      "Drink",
+      "Tray",
+      "Clink"
+    ]
+  },
+  {
+    "id": "taboo-433",
+    "target": "Brain freeze",
+    "forbidden": [
+      "Ice cream",
+      "Headache",
+      "Cold",
+      "Fast",
+      "Forehead"
+    ]
+  },
+  {
+    "id": "taboo-434",
+    "target": "Paper cut",
+    "forbidden": [
+      "Finger",
+      "Ouch",
+      "Edge",
+      "Sharp",
+      "Tiny"
+    ]
+  },
+  {
+    "id": "taboo-435",
+    "target": "Stubbed toe",
+    "forbidden": [
+      "Ouch",
+      "Furniture",
+      "Barefoot",
+      "Pain",
+      "Night"
+    ]
+  },
+  {
+    "id": "taboo-436",
+    "target": "Alarm snooze",
+    "forbidden": [
+      "Morning",
+      "Nine minutes",
+      "Bed",
+      "Again",
+      "Wake"
+    ]
+  },
+  {
+    "id": "taboo-437",
+    "target": "Monday morning",
+    "forbidden": [
+      "Work",
+      "Alarm",
+      "Coffee",
+      "Start",
+      "Week"
+    ]
+  },
+  {
+    "id": "taboo-438",
+    "target": "Friday night",
+    "forbidden": [
+      "Weekend",
+      "Plans",
+      "Relax",
+      "Movies",
+      "Out"
+    ]
+  },
+  {
+    "id": "taboo-439",
+    "target": "Yard sale",
+    "forbidden": [
+      "Driveway",
+      "Used",
+      "Bargains",
+      "Saturday",
+      "Signs"
+    ]
+  },
+  {
+    "id": "taboo-440",
+    "target": "Garage sale",
+    "forbidden": [
+      "Old stuff",
+      "Bargains",
+      "Driveway",
+      "Saturday",
+      "Neighbors"
+    ]
+  },
+  {
+    "id": "taboo-441",
+    "target": "Lemonade stand",
+    "forbidden": [
+      "Kids",
+      "Summer",
+      "Quarter",
+      "Pitcher",
+      "Sidewalk"
+    ]
+  },
+  {
+    "id": "taboo-442",
+    "target": "Bake sale",
+    "forbidden": [
+      "Fundraiser",
+      "Cookies",
+      "School",
+      "Table",
+      "Treats"
+    ]
+  },
+  {
+    "id": "taboo-443",
+    "target": "Carpool",
+    "forbidden": [
+      "Kids",
+      "School",
+      "Take turns",
+      "Drive",
+      "Morning"
+    ]
+  },
+  {
+    "id": "taboo-444",
+    "target": "Minivan",
+    "forbidden": [
+      "Kids",
+      "Sliding door",
+      "Family",
+      "Soccer",
+      "Seats"
+    ]
+  },
+  {
+    "id": "taboo-445",
+    "target": "Pickup truck",
+    "forbidden": [
+      "Bed",
+      "Haul",
+      "Tailgate",
+      "American",
+      "Cab"
+    ]
+  },
+  {
+    "id": "taboo-446",
+    "target": "Tailgate party",
+    "forbidden": [
+      "Football",
+      "Parking lot",
+      "Grill",
+      "Cooler",
+      "Game"
+    ]
+  },
+  {
+    "id": "taboo-447",
+    "target": "Cooler",
+    "forbidden": [
+      "Ice",
+      "Drinks",
+      "Picnic",
+      "Beach",
+      "Lid"
+    ]
+  },
+  {
+    "id": "taboo-448",
+    "target": "Picnic blanket",
+    "forbidden": [
+      "Park",
+      "Spread",
+      "Grass",
+      "Basket",
+      "Outdoor"
+    ]
+  },
+  {
+    "id": "taboo-449",
+    "target": "Ants",
+    "forbidden": [
+      "Picnic",
+      "Tiny",
+      "Hill",
+      "March",
+      "Crumbs"
+    ]
+  },
+  {
+    "id": "taboo-450",
+    "target": "Mosquito",
+    "forbidden": [
+      "Bite",
+      "Buzz",
+      "Summer",
+      "Itch",
+      "Bug spray"
+    ]
+  },
+  {
+    "id": "taboo-451",
+    "target": "Firefly",
+    "forbidden": [
+      "Summer",
+      "Glow",
+      "Night",
+      "Yard",
+      "Jar"
+    ]
+  },
+  {
+    "id": "taboo-452",
+    "target": "Bug jar",
+    "forbidden": [
+      "Holes",
+      "Kids",
+      "Catch",
+      "Lid",
+      "Grass"
+    ]
+  },
+  {
+    "id": "taboo-453",
+    "target": "Kite",
+    "forbidden": [
+      "Wind",
+      "String",
+      "Sky",
+      "Fly",
+      "Tail"
+    ]
+  },
+  {
+    "id": "taboo-454",
+    "target": "Frisbee",
+    "forbidden": [
+      "Throw",
+      "Disc",
+      "Park",
+      "Catch",
+      "Plastic"
+    ]
+  },
+  {
+    "id": "taboo-455",
+    "target": "Jumping jack",
+    "forbidden": [
+      "Exercise",
+      "Arms",
+      "Legs",
+      "Gym class",
+      "Count"
+    ]
+  },
+  {
+    "id": "taboo-456",
+    "target": "Dodgeball",
+    "forbidden": [
+      "Gym",
+      "Throw",
+      "Avoid",
+      "Red ball",
+      "Out"
+    ]
+  },
+  {
+    "id": "taboo-457",
+    "target": "Tetherball",
+    "forbidden": [
+      "Pole",
+      "Rope",
+      "Playground",
+      "Hit",
+      "Spin"
+    ]
+  },
+  {
+    "id": "taboo-458",
+    "target": "Four square",
+    "forbidden": [
+      "Playground",
+      "Ball",
+      "Court",
+      "Bounce",
+      "King"
+    ]
+  },
+  {
+    "id": "taboo-459",
+    "target": "Hopscotch",
+    "forbidden": [
+      "Chalk",
+      "Sidewalk",
+      "Squares",
+      "Jump",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-460",
+    "target": "Sidewalk chalk",
+    "forbidden": [
+      "Draw",
+      "Color",
+      "Kids",
+      "Driveway",
+      "Wash away"
+    ]
+  },
+  {
+    "id": "taboo-461",
+    "target": "Bubble wand",
+    "forbidden": [
+      "Soap",
+      "Blow",
+      "Kids",
+      "Round",
+      "Pop"
+    ]
+  },
+  {
+    "id": "taboo-462",
+    "target": "Sprinkler run",
+    "forbidden": [
+      "Summer",
+      "Yard",
+      "Wet",
+      "Kids",
+      "Laugh"
+    ]
+  },
+  {
+    "id": "taboo-463",
+    "target": "Slip and slide",
+    "forbidden": [
+      "Summer",
+      "Plastic",
+      "Water",
+      "Yard",
+      "Belly"
+    ]
+  },
+  {
+    "id": "taboo-464",
+    "target": "Water balloon",
+    "forbidden": [
+      "Summer",
+      "Throw",
+      "Splash",
+      "Fill",
+      "Fight"
+    ]
+  },
+  {
+    "id": "taboo-465",
+    "target": "Snowball fight",
+    "forbidden": [
+      "Winter",
+      "Throw",
+      "Kids",
+      "Cold",
+      "Pack"
+    ]
+  },
+  {
+    "id": "taboo-466",
+    "target": "Igloo",
+    "forbidden": [
+      "Snow",
+      "Blocks",
+      "Winter",
+      "Dome",
+      "Cold"
+    ]
+  },
+  {
+    "id": "taboo-467",
+    "target": "Mittens",
+    "forbidden": [
+      "Winter",
+      "Hands",
+      "Wool",
+      "Cold",
+      "Pair"
+    ]
+  },
+  {
+    "id": "taboo-468",
+    "target": "Earmuffs",
+    "forbidden": [
+      "Winter",
+      "Ears",
+      "Warm",
+      "Headband",
+      "Cold"
+    ]
+  },
+  {
+    "id": "taboo-469",
+    "target": "Snow boots",
+    "forbidden": [
+      "Winter",
+      "Feet",
+      "Waterproof",
+      "Cold",
+      "Trudge"
+    ]
+  },
+  {
+    "id": "taboo-470",
+    "target": "Ugly sweater",
+    "forbidden": [
+      "Christmas",
+      "Party",
+      "Knit",
+      "Lights",
+      "Contest"
+    ]
+  },
+  {
+    "id": "taboo-471",
+    "target": "Potluck",
+    "forbidden": [
+      "Dish",
+      "Party",
+      "Share",
+      "Casserole",
+      "Bring"
+    ]
+  },
+  {
+    "id": "taboo-472",
+    "target": "Casserole",
+    "forbidden": [
+      "Oven",
+      "Dish",
+      "Dinner",
+      "Cheese",
+      "Bake"
+    ]
+  },
+  {
+    "id": "taboo-473",
+    "target": "Meatballs",
+    "forbidden": [
+      "Sauce",
+      "Round",
+      "Italian",
+      "Party",
+      "Toothpicks"
+    ]
+  },
+  {
+    "id": "taboo-474",
+    "target": "Potato chips",
+    "forbidden": [
+      "Crunchy",
+      "Bag",
+      "Salty",
+      "Snack",
+      "Dip"
+    ]
+  },
+  {
+    "id": "taboo-475",
+    "target": "Apple cider",
+    "forbidden": [
+      "Fall",
+      "Warm",
+      "Mug",
+      "Orchard",
+      "Spice"
+    ]
+  },
+  {
+    "id": "taboo-476",
+    "target": "Pumpkin spice",
+    "forbidden": [
+      "Fall",
+      "Latte",
+      "Coffee",
+      "Seasonal",
+      "Cinnamon"
+    ]
+  },
+  {
+    "id": "taboo-477",
+    "target": "Caramel apple",
+    "forbidden": [
+      "Fall",
+      "Stick",
+      "Sweet",
+      "Fair",
+      "Crunch"
+    ]
+  },
+  {
+    "id": "taboo-478",
+    "target": "Leaf pile",
+    "forbidden": [
+      "Fall",
+      "Rake",
+      "Jump",
+      "Yard",
+      "Orange"
+    ]
+  },
+  {
+    "id": "taboo-479",
+    "target": "Rake",
+    "forbidden": [
+      "Fall",
+      "Leaves",
+      "Yard",
+      "Handle",
+      "Pile"
+    ]
+  },
+  {
+    "id": "taboo-480",
+    "target": "Garden hose",
+    "forbidden": [
+      "Water",
+      "Yard",
+      "Green",
+      "Spray",
+      "Coil"
+    ]
+  },
+  {
+    "id": "taboo-481",
+    "target": "Wheelbarrow",
+    "forbidden": [
+      "Yard",
+      "Haul",
+      "One wheel",
+      "Dirt",
+      "Garden"
+    ]
+  },
+  {
+    "id": "taboo-482",
+    "target": "Bird feeder",
+    "forbidden": [
+      "Seeds",
+      "Yard",
+      "Hang",
+      "Wings",
+      "Watch"
+    ]
+  },
+  {
+    "id": "taboo-483",
+    "target": "Birdhouse",
+    "forbidden": [
+      "Yard",
+      "Hole",
+      "Wooden",
+      "Nest",
+      "Pole"
+    ]
+  },
+  {
+    "id": "taboo-484",
+    "target": "Porch rocker",
+    "forbidden": [
+      "Sit",
+      "Front",
+      "Creak",
+      "Relax",
+      "Chair"
+    ]
+  },
+  {
+    "id": "taboo-485",
+    "target": "Hammock",
+    "forbidden": [
+      "Yard",
+      "Nap",
+      "Trees",
+      "Rope",
+      "Swing"
+    ]
+  },
+  {
+    "id": "taboo-486",
+    "target": "Adirondack chair",
+    "forbidden": [
+      "Porch",
+      "Wood",
+      "Wide arms",
+      "Sit",
+      "Deck"
+    ]
+  },
+  {
+    "id": "taboo-487",
+    "target": "Fire pit",
+    "forbidden": [
+      "Backyard",
+      "Flames",
+      "Marshmallow",
+      "Circle",
+      "Night"
+    ]
+  },
+  {
+    "id": "taboo-488",
+    "target": "Roasting stick",
+    "forbidden": [
+      "Campfire",
+      "Marshmallow",
+      "Pointy",
+      "Wood",
+      "Flame"
+    ]
+  },
+  {
+    "id": "taboo-489",
+    "target": "Bug spray",
+    "forbidden": [
+      "Summer",
+      "Mosquito",
+      "Can",
+      "Outdoors",
+      "DEET"
+    ]
+  },
+  {
+    "id": "taboo-490",
+    "target": "Sunscreen",
+    "forbidden": [
+      "Beach",
+      "SPF",
+      "Lotion",
+      "Burn",
+      "Summer"
+    ]
+  },
+  {
+    "id": "taboo-491",
+    "target": "Beach towel",
+    "forbidden": [
+      "Sand",
+      "Lay out",
+      "Colorful",
+      "Ocean",
+      "Dry"
+    ]
+  },
+  {
+    "id": "taboo-492",
+    "target": "Sandcastle",
+    "forbidden": [
+      "Beach",
+      "Bucket",
+      "Moat",
+      "Kids",
+      "Tide"
+    ]
+  },
+  {
+    "id": "taboo-493",
+    "target": "Seashell",
+    "forbidden": [
+      "Beach",
+      "Ocean",
+      "Collect",
+      "Spiral",
+      "Sand"
+    ]
+  },
+  {
+    "id": "taboo-494",
+    "target": "Boardwalk",
+    "forbidden": [
+      "Beach",
+      "Wood",
+      "Shops",
+      "Summer",
+      "Stroll"
+    ]
+  },
+  {
+    "id": "taboo-495",
+    "target": "Lifeguard",
+    "forbidden": [
+      "Beach",
+      "Chair",
+      "Whistle",
+      "Rescue",
+      "Red"
+    ]
+  },
+  {
+    "id": "taboo-496",
+    "target": "Inner tube",
+    "forbidden": [
+      "River",
+      "Float",
+      "Summer",
+      "Lazy",
+      "Water"
+    ]
+  },
+  {
+    "id": "taboo-497",
+    "target": "Canoe",
+    "forbidden": [
+      "Paddle",
+      "Lake",
+      "Two people",
+      "River",
+      "Tip"
+    ]
+  },
+  {
+    "id": "taboo-498",
+    "target": "Fishing rod",
+    "forbidden": [
+      "Lake",
+      "Reel",
+      "Bait",
+      "Cast",
+      "Hook"
+    ]
+  },
+  {
+    "id": "taboo-499",
+    "target": "Campfire song",
+    "forbidden": [
+      "Woods",
+      "Guitar",
+      "Kids",
+      "Night",
+      "Sing"
+    ]
+  },
+  {
+    "id": "taboo-500",
+    "target": "Ghost story",
+    "forbidden": [
+      "Camp",
+      "Scary",
+      "Flashlight",
+      "Night",
+      "Circle"
+    ]
+  },
+  {
+    "id": "taboo-501",
+    "target": "Flashlight tag",
+    "forbidden": [
+      "Dark",
+      "Yard",
+      "Kids",
+      "Beam",
+      "Night"
+    ]
+  },
+  {
+    "id": "taboo-502",
+    "target": "Sleepover",
+    "forbidden": [
+      "Friends",
+      "Night",
+      "Pajamas",
+      "Movies",
+      "Living room"
+    ]
+  },
+  {
+    "id": "taboo-503",
+    "target": "Pillow fort",
+    "forbidden": [
+      "Blankets",
+      "Living room",
+      "Kids",
+      "Couch",
+      "Hide"
+    ]
+  },
+  {
+    "id": "taboo-504",
+    "target": "Movie night",
+    "forbidden": [
+      "Couch",
+      "Popcorn",
+      "Blanket",
+      "Streaming",
+      "Friday"
+    ]
+  },
+  {
+    "id": "taboo-505",
+    "target": "Board game night",
+    "forbidden": [
+      "Friends",
+      "Table",
+      "Snacks",
+      "Dice",
+      "Competition"
+    ]
+  },
+  {
+    "id": "taboo-506",
+    "target": "Pot of coffee",
+    "forbidden": [
+      "Morning",
+      "Kitchen",
+      "Refill",
+      "Office",
+      "Brew"
+    ]
+  },
+  {
+    "id": "taboo-507",
+    "target": "Office cubicle",
+    "forbidden": [
+      "Work",
+      "Desk",
+      "Walls",
+      "Computer",
+      "Job"
+    ]
+  },
+  {
+    "id": "taboo-508",
+    "target": "Water cooler",
+    "forbidden": [
+      "Office",
+      "Gossip",
+      "Chat",
+      "Drink",
+      "Break"
+    ]
+  },
+  {
+    "id": "taboo-509",
+    "target": "Sticky note",
+    "forbidden": [
+      "Yellow",
+      "Reminder",
+      "Desk",
+      "Square",
+      "Peel"
+    ]
+  },
+  {
+    "id": "taboo-510",
+    "target": "Paper clip",
+    "forbidden": [
+      "Office",
+      "Metal",
+      "Hold",
+      "Papers",
+      "Small"
+    ]
+  },
+  {
+    "id": "taboo-511",
+    "target": "Stapler",
+    "forbidden": [
+      "Office",
+      "Papers",
+      "Click",
+      "Metal",
+      "Desk"
+    ]
+  },
+  {
+    "id": "taboo-512",
+    "target": "Highlighter",
+    "forbidden": [
+      "Yellow",
+      "Study",
+      "Mark",
+      "Textbook",
+      "Neon"
+    ]
+  },
+  {
+    "id": "taboo-513",
+    "target": "Index card",
+    "forbidden": [
+      "Study",
+      "Flash",
+      "Small",
+      "Notes",
+      "Quiz"
+    ]
+  },
+  {
+    "id": "taboo-514",
+    "target": "Flash cards",
+    "forbidden": [
+      "Study",
+      "Quiz",
+      "Memorize",
+      "Flip",
+      "Test"
+    ]
+  },
+  {
+    "id": "taboo-515",
+    "target": "Pop quiz",
+    "forbidden": [
+      "School",
+      "Surprise",
+      "Test",
+      "Unprepared",
+      "Teacher"
+    ]
+  },
+  {
+    "id": "taboo-516",
+    "target": "Final exam",
+    "forbidden": [
+      "School",
+      "Study",
+      "Semester",
+      "Stress",
+      "Blue book"
+    ]
+  },
+  {
+    "id": "taboo-517",
+    "target": "Locker combination",
+    "forbidden": [
+      "School",
+      "Numbers",
+      "Dial",
+      "Secret",
+      "Spin"
+    ]
+  },
+  {
+    "id": "taboo-518",
+    "target": "Lunch tray",
+    "forbidden": [
+      "Cafeteria",
+      "School",
+      "Compartments",
+      "Slide",
+      "Meal"
+    ]
+  },
+  {
+    "id": "taboo-519",
+    "target": "School crossing",
+    "forbidden": [
+      "Kids",
+      "Guard",
+      "Morning",
+      "Street",
+      "Safety"
+    ]
+  },
+  {
+    "id": "taboo-520",
+    "target": "Crossing guard",
+    "forbidden": [
+      "School",
+      "Stop sign",
+      "Kids",
+      "Street",
+      "Vest"
+    ]
+  },
+  {
+    "id": "taboo-521",
+    "target": "Back to school",
+    "forbidden": [
+      "August",
+      "Supplies",
+      "Shopping",
+      "New year",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-522",
+    "target": "Lunch money",
+    "forbidden": [
+      "School",
+      "Cash",
+      "Cafeteria",
+      "Pocket",
+      "Meal"
+    ]
+  },
+  {
+    "id": "taboo-523",
+    "target": "Show choir",
+    "forbidden": [
+      "School",
+      "Sing",
+      "Dance",
+      "Performance",
+      "Sparkly"
+    ]
+  },
+  {
+    "id": "taboo-524",
+    "target": "Marching band",
+    "forbidden": [
+      "Football",
+      "Halftime",
+      "Uniform",
+      "Instruments",
+      "Field"
+    ]
+  },
+  {
+    "id": "taboo-525",
+    "target": "Homecoming",
+    "forbidden": [
+      "Football",
+      "Dance",
+      "School",
+      "Queen",
+      "Friday"
+    ]
+  },
+  {
+    "id": "taboo-526",
+    "target": "Pep band",
+    "forbidden": [
+      "Gym",
+      "Basketball",
+      "School",
+      "Drums",
+      "Crowd"
+    ]
+  },
+  {
+    "id": "taboo-527",
+    "target": "Science lab",
+    "forbidden": [
+      "School",
+      "Beakers",
+      "Goggles",
+      "Experiment",
+      "Bunsen"
+    ]
+  },
+  {
+    "id": "taboo-528",
+    "target": "Bunsen burner",
+    "forbidden": [
+      "Science",
+      "Flame",
+      "Lab",
+      "Gas",
+      "School"
+    ]
+  },
+  {
+    "id": "taboo-529",
+    "target": "Microscope",
+    "forbidden": [
+      "Science",
+      "Lens",
+      "Slide",
+      "Tiny",
+      "Lab"
+    ]
+  },
+  {
+    "id": "taboo-530",
+    "target": "Globe",
+    "forbidden": [
+      "Classroom",
+      "World",
+      "Spin",
+      "Countries",
+      "Map"
+    ]
+  },
+  {
+    "id": "taboo-531",
+    "target": "Chalk",
+    "forbidden": [
+      "Blackboard",
+      "Dust",
+      "Teacher",
+      "White",
+      "Write"
+    ]
+  },
+  {
+    "id": "taboo-532",
+    "target": "Dry erase marker",
+    "forbidden": [
+      "Whiteboard",
+      "Classroom",
+      "Wipe off",
+      "Color",
+      "Squeak"
+    ]
+  },
+  {
+    "id": "taboo-533",
+    "target": "Locker room",
+    "forbidden": [
+      "Gym",
+      "Smell",
+      "Benches",
+      "Change",
+      "Sports"
+    ]
+  },
+  {
+    "id": "taboo-534",
+    "target": "Gym class",
+    "forbidden": [
+      "School",
+      "Sweat",
+      "Dodgeball",
+      "Coach",
+      "Shorts"
+    ]
+  },
+  {
+    "id": "taboo-535",
+    "target": "Whistle",
+    "forbidden": [
+      "Coach",
+      "Loud",
+      "Gym",
+      "Referee",
+      "Blow"
+    ]
+  },
+  {
+    "id": "taboo-536",
+    "target": "Scoreboard",
+    "forbidden": [
+      "Game",
+      "Points",
+      "Clock",
+      "Gym",
+      "Numbers"
+    ]
+  },
+  {
+    "id": "taboo-537",
+    "target": "Bleachers",
+    "forbidden": [
+      "Gym",
+      "Sit",
+      "Metal",
+      "Game",
+      "Crowd"
+    ]
+  },
+  {
+    "id": "taboo-538",
+    "target": "Concession stand",
+    "forbidden": [
+      "Game",
+      "Hot dog",
+      "Nachos",
+      "Line",
+      "Snack"
+    ]
+  },
+  {
+    "id": "taboo-539",
+    "target": "Foam finger",
+    "forbidden": [
+      "Game",
+      "Number one",
+      "Cheer",
+      "Crowd",
+      "Big"
+    ]
+  },
+  {
+    "id": "taboo-540",
+    "target": "Tailgate cooler",
+    "forbidden": [
+      "Football",
+      "Drinks",
+      "Ice",
+      "Parking lot",
+      "Party"
+    ]
+  },
+  {
+    "id": "taboo-541",
+    "target": "Super Bowl party",
+    "forbidden": [
+      "Football",
+      "Snacks",
+      "Commercials",
+      "February",
+      "Friends"
+    ]
+  },
+  {
+    "id": "taboo-542",
+    "target": "Halftime show",
+    "forbidden": [
+      "Football",
+      "Performance",
+      "Break",
+      "Stadium",
+      "Music"
+    ]
+  },
+  {
+    "id": "taboo-543",
+    "target": "Touchdown dance",
+    "forbidden": [
+      "Football",
+      "Celebrate",
+      "End zone",
+      "Silly",
+      "Score"
+    ]
+  },
+  {
+    "id": "taboo-544",
+    "target": "Home run",
+    "forbidden": [
+      "Baseball",
+      "Out of the park",
+      "Bat",
+      "Cheer",
+      "Bases"
+    ]
+  },
+  {
+    "id": "taboo-545",
+    "target": "Strike three",
+    "forbidden": [
+      "Baseball",
+      "Out",
+      "Batter",
+      "Miss",
+      "Umpire"
+    ]
+  },
+  {
+    "id": "taboo-546",
+    "target": "Slam dunk",
+    "forbidden": [
+      "Basketball",
+      "Hoop",
+      "Jump",
+      "Powerful",
+      "Score"
+    ]
+  },
+  {
+    "id": "taboo-547",
+    "target": "Free throw",
+    "forbidden": [
+      "Basketball",
+      "Foul",
+      "Line",
+      "Uncontested",
+      "Shoot"
+    ]
+  },
+  {
+    "id": "taboo-548",
+    "target": "Penalty kick",
+    "forbidden": [
+      "Soccer",
+      "Goal",
+      "Foul",
+      "One on one",
+      "Net"
+    ]
+  },
+  {
+    "id": "taboo-549",
+    "target": "Hat trick",
+    "forbidden": [
+      "Soccer",
+      "Three goals",
+      "Star",
+      "Match",
+      "Score"
+    ]
+  },
+  {
+    "id": "taboo-550",
+    "target": "Checkers",
+    "forbidden": [
+      "Board",
+      "Red",
+      "Black",
+      "King",
+      "Jump"
+    ]
+  },
+  {
+    "id": "taboo-551",
+    "target": "Chess",
+    "forbidden": [
+      "Board",
+      "King",
+      "Strategy",
+      "Pieces",
+      "Checkmate"
+    ]
+  },
+  {
+    "id": "taboo-552",
+    "target": "Monopoly",
+    "forbidden": [
+      "Board",
+      "Properties",
+      "Money",
+      "Hotels",
+      "Go"
+    ]
+  },
+  {
+    "id": "taboo-553",
+    "target": "Sorry game",
+    "forbidden": [
+      "Board",
+      "Cards",
+      "Slide",
+      "Bump",
+      "Pawns"
+    ]
+  },
+  {
+    "id": "taboo-554",
+    "target": "Uno cards",
+    "forbidden": [
+      "Colors",
+      "Draw four",
+      "Skip",
+      "Reverse",
+      "Hand"
+    ]
+  },
+  {
+    "id": "taboo-555",
+    "target": "Go Fish",
+    "forbidden": [
+      "Cards",
+      "Pairs",
+      "Ask",
+      "Kids",
+      "Deck"
+    ]
+  },
+  {
+    "id": "taboo-556",
+    "target": "Old Maid",
+    "forbidden": [
+      "Cards",
+      "Pairs",
+      "Loser",
+      "Kids",
+      "Deck"
+    ]
+  },
+  {
+    "id": "taboo-557",
+    "target": "Jigsaw puzzle",
+    "forbidden": [
+      "Pieces",
+      "Picture",
+      "Table",
+      "Fit",
+      "Box"
+    ]
+  },
+  {
+    "id": "taboo-558",
+    "target": "Rubik's cube",
+    "forbidden": [
+      "Colors",
+      "Twist",
+      "Puzzle",
+      "Squares",
+      "Solve"
+    ]
+  },
+  {
+    "id": "taboo-559",
+    "target": "Yo-yo",
+    "forbidden": [
+      "String",
+      "Up and down",
+      "Trick",
+      "Toy",
+      "Hand"
+    ]
+  },
+  {
+    "id": "taboo-560",
+    "target": "Hula hoop",
+    "forbidden": [
+      "Spin",
+      "Waist",
+      "Plastic",
+      "Kids",
+      "Circle"
+    ]
+  },
+  {
+    "id": "taboo-561",
+    "target": "Jack-in-the-box",
+    "forbidden": [
+      "Crank",
+      "Pop",
+      "Surprise",
+      "Toy",
+      "Music"
+    ]
+  },
+  {
+    "id": "taboo-562",
+    "target": "Etch A Sketch",
+    "forbidden": [
+      "Knobs",
+      "Gray screen",
+      "Shake",
+      "Draw",
+      "Toy"
+    ]
+  },
+  {
+    "id": "taboo-563",
+    "target": "Slinky",
+    "forbidden": [
+      "Stairs",
+      "Spring",
+      "Toy",
+      "Walk",
+      "Metal"
+    ]
+  },
+  {
+    "id": "taboo-564",
+    "target": "Koosh ball",
+    "forbidden": [
+      "Rubber strings",
+      "Throw",
+      "Toy",
+      "Soft",
+      "Catch"
+    ]
+  },
+  {
+    "id": "taboo-565",
+    "target": "Nerf gun",
+    "forbidden": [
+      "Foam",
+      "Dart",
+      "Toy",
+      "Shoot",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-566",
+    "target": "Action figure",
+    "forbidden": [
+      "Toy",
+      "Pose",
+      "Hero",
+      "Plastic",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-567",
+    "target": "Dollhouse",
+    "forbidden": [
+      "Tiny",
+      "Furniture",
+      "Toy",
+      "Rooms",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-568",
+    "target": "Stuffed animal",
+    "forbidden": [
+      "Plush",
+      "Hug",
+      "Toy",
+      "Soft",
+      "Bed"
+    ]
+  },
+  {
+    "id": "taboo-569",
+    "target": "Security blanket",
+    "forbidden": [
+      "Child",
+      "Soft",
+      "Carry",
+      "Comfort",
+      "Worn"
+    ]
+  },
+  {
+    "id": "taboo-570",
+    "target": "Pacifier",
+    "forbidden": [
+      "Baby",
+      "Mouth",
+      "Calm",
+      "Nipple",
+      "Clip"
+    ]
+  },
+  {
+    "id": "taboo-571",
+    "target": "Baby bottle",
+    "forbidden": [
+      "Milk",
+      "Nipple",
+      "Infant",
+      "Feed",
+      "Warm"
+    ]
+  },
+  {
+    "id": "taboo-572",
+    "target": "High chair",
+    "forbidden": [
+      "Baby",
+      "Tray",
+      "Eat",
+      "Kitchen",
+      "Strap"
+    ]
+  },
+  {
+    "id": "taboo-573",
+    "target": "Stroller",
+    "forbidden": [
+      "Baby",
+      "Push",
+      "Wheels",
+      "Walk",
+      "Fold"
+    ]
+  },
+  {
+    "id": "taboo-574",
+    "target": "Car seat",
+    "forbidden": [
+      "Baby",
+      "Buckle",
+      "Vehicle",
+      "Safety",
+      "Rear"
+    ]
+  },
+  {
+    "id": "taboo-575",
+    "target": "Diaper",
+    "forbidden": [
+      "Baby",
+      "Change",
+      "Tabs",
+      "Messy",
+      "Wipe"
+    ]
+  },
+  {
+    "id": "taboo-576",
+    "target": "Baby monitor",
+    "forbidden": [
+      "Nursery",
+      "Listen",
+      "Camera",
+      "Night",
+      "Parents"
+    ]
+  },
+  {
+    "id": "taboo-577",
+    "target": "Nursery rhyme",
+    "forbidden": [
+      "Baby",
+      "Sing",
+      "Kids",
+      "Song",
+      "Classic"
+    ]
+  },
+  {
+    "id": "taboo-578",
+    "target": "Lullaby",
+    "forbidden": [
+      "Baby",
+      "Sleep",
+      "Sing",
+      "Soft",
+      "Night"
+    ]
+  },
+  {
+    "id": "taboo-579",
+    "target": "Bedtime story",
+    "forbidden": [
+      "Kids",
+      "Book",
+      "Night",
+      "Read",
+      "Sleep"
+    ]
+  },
+  {
+    "id": "taboo-580",
+    "target": "Bedtime",
+    "forbidden": [
+      "Kids",
+      "Sleep",
+      "Story",
+      "Lights out",
+      "Pajamas"
+    ]
+  },
+  {
+    "id": "taboo-581",
+    "target": "Monster under the bed",
+    "forbidden": [
+      "Scary",
+      "Kids",
+      "Night",
+      "Check",
+      "Imaginary"
+    ]
+  },
+  {
+    "id": "taboo-582",
+    "target": "Closet monster",
+    "forbidden": [
+      "Scary",
+      "Kids",
+      "Dark",
+      "Hang",
+      "Night"
+    ]
+  },
+  {
+    "id": "taboo-583",
+    "target": "Tooth under the pillow",
+    "forbidden": [
+      "Coin",
+      "Night",
+      "Lost",
+      "Fairy",
+      "Morning"
+    ]
+  },
+  {
+    "id": "taboo-584",
+    "target": "Loose tooth",
+    "forbidden": [
+      "Wiggle",
+      "Kids",
+      "Mouth",
+      "Pull",
+      "Gap"
+    ]
+  },
+  {
+    "id": "taboo-585",
+    "target": "First day of school",
+    "forbidden": [
+      "Nervous",
+      "Backpack",
+      "Picture",
+      "Bus",
+      "New"
+    ]
+  },
+  {
+    "id": "taboo-586",
+    "target": "School picture day",
+    "forbidden": [
+      "Smile",
+      "Comb",
+      "Backdrop",
+      "Photographer",
+      "Packet"
+    ]
+  },
+  {
+    "id": "taboo-587",
+    "target": "Pencil sharpener",
+    "forbidden": [
+      "School",
+      "Crank",
+      "Shavings",
+      "Classroom",
+      "Handle"
+    ]
+  },
+  {
+    "id": "taboo-588",
+    "target": "Raise your hand",
+    "forbidden": [
+      "Classroom",
+      "Question",
+      "Teacher",
+      "Wait",
+      "Called on"
+    ]
+  },
+  {
+    "id": "taboo-589",
+    "target": "Tardy slip",
+    "forbidden": [
+      "Late",
+      "School",
+      "Office",
+      "Pass",
+      "Bell"
+    ]
+  },
+  {
+    "id": "taboo-590",
+    "target": "School bell",
+    "forbidden": [
+      "Ring",
+      "Class",
+      "End",
+      "Start",
+      "Hallway"
+    ]
+  },
+  {
+    "id": "taboo-591",
+    "target": "Fire drill",
+    "forbidden": [
+      "Alarm",
+      "Line up",
+      "Outside",
+      "Practice",
+      "School"
+    ]
+  },
+  {
+    "id": "taboo-592",
+    "target": "Lockdown drill",
+    "forbidden": [
+      "School",
+      "Quiet",
+      "Door",
+      "Practice",
+      "Safety"
+    ]
+  },
+  {
+    "id": "taboo-593",
+    "target": "Bake sale table",
+    "forbidden": [
+      "Cookies",
+      "Fundraiser",
+      "School",
+      "Cash box",
+      "Treats"
+    ]
+  },
+  {
+    "id": "taboo-594",
+    "target": "Car wash fundraiser",
+    "forbidden": [
+      "Soap",
+      "Sponge",
+      "School",
+      "Signs",
+      "Hose"
+    ]
+  },
+  {
+    "id": "taboo-595",
+    "target": "Lemonade pitcher",
+    "forbidden": [
+      "Summer",
+      "Kids",
+      "Stand",
+      "Ice",
+      "Sweet"
+    ]
+  },
+  {
+    "id": "taboo-596",
+    "target": "Popsicle mold",
+    "forbidden": [
+      "Freezer",
+      "Juice",
+      "Sticks",
+      "Summer",
+      "Homemade"
+    ]
+  },
+  {
+    "id": "taboo-597",
+    "target": "Freezer pop",
+    "forbidden": [
+      "Stick",
+      "Frozen",
+      "Summer",
+      "Plastic sleeve",
+      "Drip"
+    ]
+  },
+  {
+    "id": "taboo-598",
+    "target": "Root beer float",
+    "forbidden": [
+      "Ice cream",
+      "Mug",
+      "Foam",
+      "Vanilla",
+      "Scoop"
+    ]
+  },
+  {
+    "id": "taboo-599",
+    "target": "Milk and cookies",
+    "forbidden": [
+      "Snack",
+      "Glass",
+      "Bedtime",
+      "Sweet",
+      "Dunk"
+    ]
+  },
+  {
+    "id": "taboo-600",
+    "target": "Peanut butter sandwich",
+    "forbidden": [
+      "Jelly",
+      "Lunch",
+      "Bread",
+      "Kids",
+      "Sticky"
+    ]
+  },
+  {
+    "id": "taboo-601",
+    "target": "Lunchable",
+    "forbidden": [
+      "Kids",
+      "Crackers",
+      "Compartment",
+      "School",
+      "Pack"
+    ]
+  },
+  {
+    "id": "taboo-602",
+    "target": "Juice box",
+    "forbidden": [
+      "Straw",
+      "Kids",
+      "Lunch",
+      "Sip",
+      "Pouch"
+    ]
+  },
+  {
+    "id": "taboo-603",
+    "target": "Capri Sun",
+    "forbidden": [
+      "Pouch",
+      "Straw",
+      "Kids",
+      "Lunch",
+      "Punch"
+    ]
+  },
+  {
+    "id": "taboo-604",
+    "target": "String cheese",
+    "forbidden": [
+      "Snack",
+      "Pull",
+      "Kids",
+      "Lunch",
+      "Stick"
+    ]
+  },
+  {
+    "id": "taboo-605",
+    "target": "Goldfish crackers",
+    "forbidden": [
+      "Snack",
+      "Orange",
+      "Kids",
+      "Cheese",
+      "Bag"
+    ]
+  },
+  {
+    "id": "taboo-606",
+    "target": "Animal crackers",
+    "forbidden": [
+      "Snack",
+      "Zoo shapes",
+      "Kids",
+      "Box",
+      "Circus"
+    ]
+  },
+  {
+    "id": "taboo-607",
+    "target": "Graham crackers",
+    "forbidden": [
+      "Snack",
+      "Honey",
+      "Kids",
+      "Smores",
+      "Rectangle"
+    ]
+  },
+  {
+    "id": "taboo-608",
+    "target": "Apple sauce",
+    "forbidden": [
+      "Pouch",
+      "Kids",
+      "Snack",
+      "Cinnamon",
+      "Cup"
+    ]
+  },
+  {
+    "id": "taboo-609",
+    "target": "Fruit snacks",
+    "forbidden": [
+      "Gummy",
+      "Kids",
+      "Lunch",
+      "Sticky",
+      "Pouch"
+    ]
+  },
+  {
+    "id": "taboo-610",
+    "target": "Trail mix",
+    "forbidden": [
+      "Nuts",
+      "Raisins",
+      "Snack",
+      "Hike",
+      "Bag"
+    ]
+  },
+  {
+    "id": "taboo-611",
+    "target": "Granola bar",
+    "forbidden": [
+      "Oats",
+      "Snack",
+      "Wrapper",
+      "Chewy",
+      "Breakfast"
+    ]
+  },
+  {
+    "id": "taboo-612",
+    "target": "Protein bar",
+    "forbidden": [
+      "Gym",
+      "Wrapper",
+      "Snack",
+      "Chewy",
+      "After workout"
+    ]
+  },
+  {
+    "id": "taboo-613",
+    "target": "Energy drink",
+    "forbidden": [
+      "Can",
+      "Caffeine",
+      "Gym",
+      "Buzz",
+      "Sweet"
+    ]
+  },
+  {
+    "id": "taboo-614",
+    "target": "Sports drink",
+    "forbidden": [
+      "Electrolytes",
+      "Bottle",
+      "Gym",
+      "Sweat",
+      "Blue"
+    ]
+  },
+  {
+    "id": "taboo-615",
+    "target": "Water bottle",
+    "forbidden": [
+      "Reusable",
+      "Gym",
+      "Sip",
+      "Hydrate",
+      "Plastic"
+    ]
+  },
+  {
+    "id": "taboo-616",
+    "target": "Gym membership",
+    "forbidden": [
+      "Monthly",
+      "Workout",
+      "Card",
+      "Treadmill",
+      "Join"
+    ]
+  },
+  {
+    "id": "taboo-617",
+    "target": "Treadmill",
+    "forbidden": [
+      "Run",
+      "Gym",
+      "Belt",
+      "Indoor",
+      "Incline"
+    ]
+  },
+  {
+    "id": "taboo-618",
+    "target": "Dumbbell",
+    "forbidden": [
+      "Weight",
+      "Gym",
+      "Lift",
+      "Arm",
+      "Iron"
+    ]
+  },
+  {
+    "id": "taboo-619",
+    "target": "Yoga mat",
+    "forbidden": [
+      "Stretch",
+      "Roll",
+      "Studio",
+      "Floor",
+      "Exercise"
+    ]
+  },
+  {
+    "id": "taboo-620",
+    "target": "Jump rope workout",
+    "forbidden": [
+      "Cardio",
+      "Skip",
+      "Gym",
+      "Sweat",
+      "Count"
+    ]
+  },
+  {
+    "id": "taboo-621",
+    "target": "Push-up",
+    "forbidden": [
+      "Exercise",
+      "Floor",
+      "Arms",
+      "Count",
+      "Chest"
+    ]
+  },
+  {
+    "id": "taboo-622",
+    "target": "Sit-up",
+    "forbidden": [
+      "Exercise",
+      "Abs",
+      "Floor",
+      "Count",
+      "Crunch"
+    ]
+  },
+  {
+    "id": "taboo-623",
+    "target": "Plank",
+    "forbidden": [
+      "Exercise",
+      "Core",
+      "Hold",
+      "Forearms",
+      "Shake"
+    ]
+  },
+  {
+    "id": "taboo-624",
+    "target": "Burpee",
+    "forbidden": [
+      "Exercise",
+      "Jump",
+      "Floor",
+      "Hard",
+      "Cardio"
+    ]
+  },
+  {
+    "id": "taboo-625",
+    "target": "Relay race",
+    "forbidden": [
+      "Track",
+      "Baton",
+      "Team",
+      "Run",
+      "Pass"
+    ]
+  },
+  {
+    "id": "taboo-626",
+    "target": "Three-legged race",
+    "forbidden": [
+      "Picnic",
+      "Tie",
+      "Partner",
+      "Stumble",
+      "Field day"
+    ]
+  },
+  {
+    "id": "taboo-627",
+    "target": "Sack race",
+    "forbidden": [
+      "Field day",
+      "Hop",
+      "Burlap",
+      "Picnic",
+      "Kids"
+    ]
+  },
+  {
+    "id": "taboo-628",
+    "target": "Egg toss",
+    "forbidden": [
+      "Picnic",
+      "Partner",
+      "Catch",
+      "Break",
+      "Distance"
+    ]
+  },
+  {
+    "id": "taboo-629",
+    "target": "Pie eating contest",
+    "forbidden": [
+      "Fair",
+      "Hands behind",
+      "Messy",
+      "Whipped",
+      "Fast"
+    ]
+  },
+  {
+    "id": "taboo-630",
+    "target": "Dunk tank",
+    "forbidden": [
+      "Fair",
+      "Seat",
+      "Ball",
+      "Splash",
+      "Charity"
+    ]
+  },
+  {
+    "id": "taboo-631",
+    "target": "Ring toss",
+    "forbidden": [
+      "Carnival",
+      "Bottle",
+      "Prize",
+      "Booth",
+      "Miss"
+    ]
+  },
+  {
+    "id": "taboo-632",
+    "target": "Balloon dart",
+    "forbidden": [
+      "Carnival",
+      "Pop",
+      "Prize",
+      "Booth",
+      "Throw"
+    ]
+  },
+  {
+    "id": "taboo-633",
+    "target": "Funnel cake",
+    "forbidden": [
+      "Fair",
+      "Powdered sugar",
+      "Fried",
+      "Plate",
+      "Sweet"
+    ]
+  },
+  {
+    "id": "taboo-634",
+    "target": "Corn on a stick",
+    "forbidden": [
+      "Fair",
+      "Butter",
+      "Fried",
+      "Snack",
+      "Summer"
+    ]
+  },
+  {
+    "id": "taboo-635",
+    "target": "Deep-fried Oreo",
+    "forbidden": [
+      "Fair",
+      "Batter",
+      "Sweet",
+      "State fair",
+      "Messy"
+    ]
+  },
+  {
+    "id": "taboo-636",
+    "target": "Lemon shake-up",
+    "forbidden": [
+      "Fair",
+      "Sour",
+      "Cup",
+      "Ice",
+      "Sugar"
+    ]
+  },
+  {
+    "id": "taboo-637",
+    "target": "Elephant ear",
+    "forbidden": [
+      "Fair",
+      "Fried dough",
+      "Cinnamon",
+      "Sugar",
+      "Large"
+    ]
+  },
+  {
+    "id": "taboo-638",
+    "target": "Cotton candy machine",
+    "forbidden": [
+      "Fair",
+      "Spin",
+      "Sugar",
+      "Pink",
+      "Stick"
+    ]
+  },
+  {
+    "id": "taboo-639",
+    "target": "Prize booth",
+    "forbidden": [
+      "Carnival",
+      "Tickets",
+      "Stuffed",
+      "Win",
+      "Small"
+    ]
+  },
+  {
+    "id": "taboo-640",
+    "target": "Wristband",
+    "forbidden": [
+      "Amusement park",
+      "All day",
+      "Ride",
+      "Plastic",
+      "Line"
+    ]
+  },
+  {
+    "id": "taboo-641",
+    "target": "Fast pass",
+    "forbidden": [
+      "Theme park",
+      "Skip line",
+      "Ride",
+      "Time",
+      "App"
+    ]
+  },
+  {
+    "id": "taboo-642",
+    "target": "Log flume",
+    "forbidden": [
+      "Theme park",
+      "Water",
+      "Splash",
+      "Boat",
+      "Drop"
+    ]
+  },
+  {
+    "id": "taboo-643",
+    "target": "Bumper cars",
+    "forbidden": [
+      "Fair",
+      "Crash",
+      "Steer",
+      "Electric",
+      "Arena"
+    ]
+  },
+  {
+    "id": "taboo-644",
+    "target": "Carousel",
+    "forbidden": [
+      "Horses",
+      "Fair",
+      "Music",
+      "Up and down",
+      "Ride"
+    ]
+  },
+  {
+    "id": "taboo-645",
+    "target": "Tilt-a-whirl",
+    "forbidden": [
+      "Spin",
+      "Fair",
+      "Dizzy",
+      "Carnival",
+      "Ride"
+    ]
+  },
+  {
+    "id": "taboo-646",
+    "target": "Haunted hayride",
+    "forbidden": [
+      "Fall",
+      "Scary",
+      "Wagon",
+      "Night",
+      "Farm"
+    ]
+  },
+  {
+    "id": "taboo-647",
+    "target": "Corn maze",
+    "forbidden": [
+      "Fall",
+      "Lost",
+      "Farm",
+      "Paths",
+      "October"
+    ]
+  },
+  {
+    "id": "taboo-648",
+    "target": "Pumpkin carving",
+    "forbidden": [
+      "October",
+      "Knife",
+      "Face",
+      "Seeds",
+      "Candle"
+    ]
+  },
+  {
+    "id": "taboo-649",
+    "target": "Costume contest",
+    "forbidden": [
+      "Halloween",
+      "Prize",
+      "Party",
+      "Dress up",
+      "Vote"
+    ]
+  },
+  {
+    "id": "taboo-650",
+    "target": "Candy bucket",
+    "forbidden": [
+      "Halloween",
+      "Plastic",
+      "Handle",
+      "Door",
+      "Full"
+    ]
+  },
+  {
+    "id": "taboo-651",
+    "target": "Porch pumpkin",
+    "forbidden": [
+      "October",
+      "Orange",
+      "Steps",
+      "Fall",
+      "Decor"
+    ]
+  },
+  {
+    "id": "taboo-652",
+    "target": "Christmas lights",
+    "forbidden": [
+      "December",
+      "Roof",
+      "Colorful",
+      "Night",
+      "String"
+    ]
+  },
+  {
+    "id": "taboo-653",
+    "target": "Holiday sweater",
+    "forbidden": [
+      "Knit",
+      "Lights",
+      "Contest",
+      "Party",
+      "December"
+    ]
+  },
+  {
+    "id": "taboo-654",
+    "target": "Eggnog",
+    "forbidden": [
+      "Christmas",
+      "Mug",
+      "Spice",
+      "Creamy",
+      "Holiday"
+    ]
+  },
+  {
+    "id": "taboo-655",
+    "target": "Fruitcake",
+    "forbidden": [
+      "Christmas",
+      "Dense",
+      "Holiday",
+      "Regift",
+      "Loaf"
+    ]
+  },
+  {
+    "id": "taboo-656",
+    "target": "Mistletoe",
+    "forbidden": [
+      "Christmas",
+      "Kiss",
+      "Doorway",
+      "Green",
+      "Holiday"
+    ]
+  },
+  {
+    "id": "taboo-657",
+    "target": "Reindeer",
+    "forbidden": [
+      "Christmas",
+      "Antlers",
+      "Santa",
+      "Fly",
+      "Sleigh"
+    ]
+  },
+  {
+    "id": "taboo-658",
+    "target": "Sleigh",
+    "forbidden": [
+      "Christmas",
+      "Santa",
+      "Snow",
+      "Bells",
+      "Ride"
+    ]
+  },
+  {
+    "id": "taboo-659",
+    "target": "Christmas carol",
+    "forbidden": [
+      "Sing",
+      "December",
+      "Door",
+      "Holiday",
+      "Choir"
+    ]
+  },
+  {
+    "id": "taboo-660",
+    "target": "Advent calendar",
+    "forbidden": [
+      "December",
+      "Doors",
+      "Chocolate",
+      "Countdown",
+      "Holiday"
+    ]
+  },
+  {
+    "id": "taboo-661",
+    "target": "New Year countdown",
+    "forbidden": [
+      "Midnight",
+      "Ten",
+      "Party",
+      "Ball",
+      "January"
+    ]
+  },
+  {
+    "id": "taboo-662",
+    "target": "Party horn",
+    "forbidden": [
+      "New Year",
+      "Blow",
+      "Noise",
+      "Hat",
+      "Midnight"
+    ]
+  },
+  {
+    "id": "taboo-663",
+    "target": "Confetti",
+    "forbidden": [
+      "Party",
+      "Throw",
+      "Tiny paper",
+      "Celebrate",
+      "Floor"
+    ]
+  },
+  {
+    "id": "taboo-664",
+    "target": "Birthday candles",
+    "forbidden": [
+      "Cake",
+      "Wish",
+      "Blow",
+      "Flames",
+      "Age"
+    ]
+  },
+  {
+    "id": "taboo-665",
+    "target": "Birthday banner",
+    "forbidden": [
+      "Party",
+      "Letters",
+      "Wall",
+      "Celebrate",
+      "String"
+    ]
+  },
+  {
+    "id": "taboo-666",
+    "target": "Piñata",
+    "forbidden": [
+      "Party",
+      "Stick",
+      "Candy",
+      "Blindfold",
+      "Hit"
+    ]
+  },
+  {
+    "id": "taboo-667",
+    "target": "Party hat",
+    "forbidden": [
+      "Cone",
+      "Elastic",
+      "Birthday",
+      "Wear",
+      "Celebrate"
+    ]
+  },
+  {
+    "id": "taboo-668",
+    "target": "Goodie bag",
+    "forbidden": [
+      "Party",
+      "Candy",
+      "Kids",
+      "Leave",
+      "Treat"
+    ]
+  },
+  {
+    "id": "taboo-669",
+    "target": "RSVP",
+    "forbidden": [
+      "Party",
+      "Reply",
+      "Invite",
+      "Coming",
+      "Card"
+    ]
+  },
+  {
+    "id": "taboo-670",
+    "target": "Invitation",
+    "forbidden": [
+      "Party",
+      "Envelope",
+      "Date",
+      "Address",
+      "Card"
+    ]
+  }
+]

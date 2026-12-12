@@ -10,6 +10,13 @@ import {
   CATCH_PHRASE_PHASE3_MAX_MS,
   CATCH_PHRASE_PHASE3_MIN_MS,
   CATCH_PHRASE_WIN_SCORE,
+  TABOO_MIN_PLAYERS,
+  TABOO_TARGET_DEFAULT,
+  TABOO_TARGET_MAX,
+  TABOO_TARGET_MIN,
+  TABOO_TURN_DEFAULT_MS,
+  TABOO_TURN_MAX_MS,
+  TABOO_TURN_MIN_MS,
   FRIENDLY_FEUD_GAME_WIN_FF_POINTS,
   FRIENDLY_FEUD_MIN_PLAYERS,
   FRIENDLY_FEUD_ROUND_WIN_FF_POINTS,
@@ -78,6 +85,7 @@ import { isValidWordleGuess, pickWordleAnswer } from "./wordleWords";
 import { pickTypeRacePrompt } from "./typeRacePromptLoader";
 import { pickPictionaryClue } from "./pictionaryClues";
 import { pickCatchPhraseClue } from "./catchPhraseClues";
+import { pickTabooCard } from "./tabooCardLoader";
 import { pickIcebreakerQuestions } from "./icebreakerQuestionLoader";
 import { pickGuessWhoSaidItQuestions } from "./guessWhoSaidItQuestionLoader";
 import { pickWouldYouRatherPrompts } from "./wouldYouRatherPromptLoader";
@@ -647,6 +655,35 @@ type CatchPhraseGameInternal = {
   winnerTeam: "A" | "B" | null;
 };
 
+type TabooTeamId = "A" | "B";
+
+type TabooGameInternal = {
+  id: string;
+  type: "taboo";
+  status: "teamSetup" | "playing" | "finished";
+  roundPhase: "awaitingTurnStart" | "live" | null;
+  turnDurationMs: number;
+  targetScore: number;
+  teamAIds: string[];
+  teamBIds: string[];
+  teamAOrder: string[];
+  teamBOrder: string[];
+  teamScores: { A: number; B: number };
+  givingTeam: TabooTeamId | null;
+  giverCursor: { A: number; B: number };
+  buzzerCursor: { A: number; B: number };
+  usedCardIds: string[];
+  currentCard: { id: string; target: string; forbidden: string[] } | null;
+  turnStartedAt: number | null;
+  turnEndsAt: number | null;
+  lastResult: {
+    target: string;
+    reason: "guessed" | "buzz" | "skip" | "time";
+    scoringTeam: TabooTeamId | null;
+  } | null;
+  winnerTeam: TabooTeamId | null;
+};
+
 type YahtzeeGameInternal = {
   id: string;
   type: "yahtzee";
@@ -781,6 +818,7 @@ type GameInternal =
   | BsGameInternal
   | MadlibsGameInternal
   | CatchPhraseGameInternal
+  | TabooGameInternal
   | YahtzeeGameInternal
   | ScattergoriesGameInternal
   | StoryBuilderGameInternal
@@ -1724,6 +1762,39 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
       answers: g.answers && typeof g.answers === "object" ? g.answers : {}
     };
   }
+  if (game.type === "taboo") {
+    const g = game as TabooGameInternal;
+    const cursor = (value: { A?: number; B?: number } | undefined, team: TabooTeamId): number =>
+      Math.max(0, Number(value?.[team]) || 0);
+    return {
+      ...g,
+      id: g.id ?? nanoid(6),
+      status: g.status === "teamSetup" || g.status === "playing" || g.status === "finished" ? g.status : "teamSetup",
+      roundPhase: g.roundPhase === "awaitingTurnStart" || g.roundPhase === "live" ? g.roundPhase : null,
+      turnDurationMs: clampTabooTurnMs(g.turnDurationMs),
+      targetScore: clampTabooTarget(g.targetScore),
+      teamAIds: Array.isArray(g.teamAIds) ? g.teamAIds : [],
+      teamBIds: Array.isArray(g.teamBIds) ? g.teamBIds : [],
+      teamAOrder: Array.isArray(g.teamAOrder) ? g.teamAOrder : [],
+      teamBOrder: Array.isArray(g.teamBOrder) ? g.teamBOrder : [],
+      teamScores: {
+        A: Math.max(0, Number(g.teamScores?.A) || 0),
+        B: Math.max(0, Number(g.teamScores?.B) || 0)
+      },
+      givingTeam: g.givingTeam === "A" || g.givingTeam === "B" ? g.givingTeam : null,
+      giverCursor: { A: cursor(g.giverCursor, "A"), B: cursor(g.giverCursor, "B") },
+      buzzerCursor: { A: cursor(g.buzzerCursor, "A"), B: cursor(g.buzzerCursor, "B") },
+      usedCardIds: Array.isArray(g.usedCardIds) ? g.usedCardIds : [],
+      currentCard:
+        g.currentCard && typeof g.currentCard.target === "string" && Array.isArray(g.currentCard.forbidden)
+          ? g.currentCard
+          : null,
+      turnStartedAt: typeof g.turnStartedAt === "number" ? g.turnStartedAt : null,
+      turnEndsAt: typeof g.turnEndsAt === "number" ? g.turnEndsAt : null,
+      lastResult: g.lastResult && typeof g.lastResult.target === "string" ? g.lastResult : null,
+      winnerTeam: g.winnerTeam === "A" || g.winnerTeam === "B" ? g.winnerTeam : null
+    };
+  }
   return { ...game, id: game.id ?? nanoid(6) };
 };
 
@@ -2105,6 +2176,54 @@ const nextCatchPhraseHolderOnTeam = (
   return null;
 };
 
+const tabooTeamOrder = (game: TabooGameInternal, team: TabooTeamId): string[] =>
+  team === "A" ? game.teamAOrder : game.teamBOrder;
+
+const validateTabooTeamRoster = (
+  session: SessionInternal,
+  teamAIds: string[],
+  teamBIds: string[]
+): void => {
+  const activeIds = new Set(activeParticipants(session).map((p) => p.id));
+  const a = new Set(teamAIds);
+  const b = new Set(teamBIds);
+  if (activeIds.size < TABOO_MIN_PLAYERS) {
+    throw new Error("Taboo needs at least four active players.");
+  }
+  if (teamAIds.length < 2 || teamBIds.length < 2) {
+    throw new Error("Taboo needs at least two players on each team.");
+  }
+  for (const id of teamAIds) {
+    if (b.has(id)) {
+      throw new Error("A player cannot be on both teams.");
+    }
+  }
+  if (a.size !== teamAIds.length || b.size !== teamBIds.length) {
+    throw new Error("Duplicate players on a team are not allowed.");
+  }
+  const union = new Set([...teamAIds, ...teamBIds]);
+  if (union.size !== activeIds.size || ![...activeIds].every((id) => union.has(id))) {
+    throw new Error("Each active player must be assigned to exactly one team.");
+  }
+};
+
+const tabooOrderedTeam = (session: SessionInternal, teamIds: string[]): string[] => {
+  const wanted = new Set(teamIds);
+  return activeParticipants(session)
+    .map((participant) => participant.id)
+    .filter((id) => wanted.has(id));
+};
+
+const clampTabooTurnMs = (raw: number | undefined): number => {
+  const value = raw ?? TABOO_TURN_DEFAULT_MS;
+  return Math.min(TABOO_TURN_MAX_MS, Math.max(TABOO_TURN_MIN_MS, Math.floor(value)));
+};
+
+const clampTabooTarget = (raw: number | undefined): number => {
+  const value = raw ?? TABOO_TARGET_DEFAULT;
+  return Math.min(TABOO_TARGET_MAX, Math.max(TABOO_TARGET_MIN, Math.floor(value)));
+};
+
 const pickPictionaryDrawer = (memberIds: string[], drawCounts: Record<string, number>): string => {
   if (memberIds.length === 0) {
     throw new Error("No players on that team.");
@@ -2158,6 +2277,7 @@ export class SessionService {
   private readonly guessImageResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly pictionaryResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly catchPhraseResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly tabooResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly scattergoriesResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly memoryResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly wordleResolveTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -2525,6 +2645,9 @@ export class SessionService {
     }
     if (previousGame?.type === "catchPhrase") {
       this.clearCatchPhraseTimer(sessionId);
+    }
+    if (previousGame?.type === "taboo") {
+      this.clearTabooTimer(sessionId);
     }
     if (previousGame?.type === "scattergories") {
       this.clearScattergoriesTimer(sessionId);
@@ -3060,6 +3183,34 @@ export class SessionService {
         roundEndsAt: null,
         winnerTeam: null
       };
+    } else if (game === "taboo") {
+      const actives = activeParticipants(session);
+      if (actives.length < TABOO_MIN_PLAYERS) {
+        throw new Error("Taboo needs at least four active players.");
+      }
+      this.clearTabooTimer(sessionId);
+      next = {
+        id: nanoid(6),
+        type: "taboo",
+        status: "teamSetup",
+        roundPhase: null,
+        turnDurationMs: clampTabooTurnMs(options.tabooTurnDurationMs),
+        targetScore: clampTabooTarget(options.tabooTargetScore),
+        teamAIds: [],
+        teamBIds: [],
+        teamAOrder: [],
+        teamBOrder: [],
+        teamScores: { A: 0, B: 0 },
+        givingTeam: null,
+        giverCursor: { A: 0, B: 0 },
+        buzzerCursor: { A: 0, B: 0 },
+        usedCardIds: [],
+        currentCard: null,
+        turnStartedAt: null,
+        turnEndsAt: null,
+        lastResult: null,
+        winnerTeam: null
+      };
     } else if (game === "yahtzee") {
       const actives = activeParticipants(session);
       if (actives.length < 1) {
@@ -3262,6 +3413,9 @@ export class SessionService {
     if (active?.type === "catchPhrase") {
       this.clearCatchPhraseTimer(sessionId);
     }
+    if (active?.type === "taboo") {
+      this.clearTabooTimer(sessionId);
+    }
     if (active?.type === "scattergories") {
       this.clearScattergoriesTimer(sessionId);
     }
@@ -3376,6 +3530,7 @@ export class SessionService {
     this.clearGuessImageTimer(sessionId);
     this.clearPictionaryTimer(sessionId);
     this.clearCatchPhraseTimer(sessionId);
+    this.clearTabooTimer(sessionId);
     this.clearScattergoriesTimer(sessionId);
     this.clearMemoryTimer(sessionId);
     this.clearWordleTimer(sessionId);
@@ -3397,6 +3552,7 @@ export class SessionService {
     this.clearGuessImageTimer(sessionId);
     this.clearPictionaryTimer(sessionId);
     this.clearCatchPhraseTimer(sessionId);
+    this.clearTabooTimer(sessionId);
     this.clearScattergoriesTimer(sessionId);
     this.clearMemoryTimer(sessionId);
     this.clearWordleTimer(sessionId);
@@ -3595,6 +3751,12 @@ export class SessionService {
       session.games = [];
     }
 
+    const activeTaboo = session.games[0];
+    if (activeTaboo?.type === "taboo") {
+      this.clearTabooTimer(sessionId);
+      session.games = [];
+    }
+
     const activeMonopolyDeal = session.games[0];
     if (activeMonopolyDeal?.type === "monopolyDeal") {
       const result = monopolyDealRemovePlayer(activeMonopolyDeal, participantId);
@@ -3653,6 +3815,7 @@ export class SessionService {
       this.clearGuessImageTimer(sessionId);
       this.clearPictionaryTimer(sessionId);
       this.clearCatchPhraseTimer(sessionId);
+      this.clearTabooTimer(sessionId);
       this.clearScattergoriesTimer(sessionId);
       this.clearMemoryTimer(sessionId);
       this.clearWordleTimer(sessionId);
@@ -7043,6 +7206,286 @@ export class SessionService {
     await this.persist();
   }
 
+  private clearTabooTimer(sessionId: string): void {
+    const existing = this.tabooResolveTimers.get(sessionId);
+    if (existing) {
+      clearTimeout(existing);
+      this.tabooResolveTimers.delete(sessionId);
+    }
+  }
+
+  private tabooGiverId(game: TabooGameInternal): string | null {
+    if (!game.givingTeam) {
+      return null;
+    }
+    const order = tabooTeamOrder(game, game.givingTeam);
+    return order[game.giverCursor[game.givingTeam] ?? 0] ?? null;
+  }
+
+  private tabooBuzzerId(game: TabooGameInternal): string | null {
+    if (!game.givingTeam) {
+      return null;
+    }
+    const other: TabooTeamId = game.givingTeam === "A" ? "B" : "A";
+    const order = tabooTeamOrder(game, other);
+    return order[game.buzzerCursor[other] ?? 0] ?? null;
+  }
+
+  private tabooRole(
+    game: TabooGameInternal,
+    viewerId: string | undefined
+  ): "clueGiver" | "guesser" | "buzzer" | "sideline" {
+    if (!viewerId || !game.givingTeam) {
+      return "sideline";
+    }
+    if (viewerId === this.tabooGiverId(game)) {
+      return "clueGiver";
+    }
+    if (viewerId === this.tabooBuzzerId(game)) {
+      return "buzzer";
+    }
+    const givingIds = game.givingTeam === "A" ? game.teamAIds : game.teamBIds;
+    return givingIds.includes(viewerId) ? "guesser" : "sideline";
+  }
+
+  private tabooDealNext(game: TabooGameInternal): void {
+    const card = pickTabooCard(game.usedCardIds);
+    if (game.usedCardIds.includes(card.id)) {
+      game.usedCardIds = [];
+    }
+    game.usedCardIds.push(card.id);
+    game.currentCard = { id: card.id, target: card.target, forbidden: [...card.forbidden] };
+  }
+
+  private tabooAwardTeam(session: SessionInternal, game: TabooGameInternal, team: TabooTeamId): boolean {
+    const ids = team === "A" ? game.teamAIds : game.teamBIds;
+    for (const pid of ids) {
+      const participant = session.participants.find((p) => p.id === pid);
+      if (participant && participantIsActive(participant)) {
+        participant.score += 1;
+      }
+    }
+    game.teamScores[team] += 1;
+    return game.teamScores[team] >= game.targetScore;
+  }
+
+  private tabooFinish(game: TabooGameInternal, team: TabooTeamId): void {
+    game.status = "finished";
+    game.roundPhase = null;
+    game.winnerTeam = team;
+    game.currentCard = null;
+    game.turnStartedAt = null;
+    game.turnEndsAt = null;
+  }
+
+  private tabooRotateAfterTurn(game: TabooGameInternal): void {
+    if (!game.givingTeam) {
+      return;
+    }
+    const giving = game.givingTeam;
+    const other: TabooTeamId = giving === "A" ? "B" : "A";
+    const giverCount = tabooTeamOrder(game, giving).length;
+    const buzzerCount = tabooTeamOrder(game, other).length;
+    if (giverCount > 0) {
+      game.giverCursor[giving] = (game.giverCursor[giving] + 1) % giverCount;
+    }
+    if (buzzerCount > 0) {
+      game.buzzerCursor[other] = (game.buzzerCursor[other] + 1) % buzzerCount;
+    }
+    game.givingTeam = other;
+    game.currentCard = null;
+    game.turnStartedAt = null;
+    game.turnEndsAt = null;
+    game.roundPhase = "awaitingTurnStart";
+  }
+
+  private scheduleTabooDeadline(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    const game = session?.games[0];
+    if (game?.type !== "taboo" || game.status !== "playing" || game.roundPhase !== "live" || game.turnEndsAt === null) {
+      return;
+    }
+    this.clearTabooTimer(sessionId);
+    const delay = Math.max(0, game.turnEndsAt - Date.now());
+    const timer = setTimeout(() => {
+      void this.tabooTimedOut(sessionId).catch(() => {});
+    }, delay);
+    this.tabooResolveTimers.set(sessionId, timer);
+  }
+
+  private async tabooTimedOut(sessionId: string): Promise<void> {
+    this.clearTabooTimer(sessionId);
+    let session: SessionInternal;
+    try {
+      session = this.getSessionOrThrow(sessionId);
+    } catch {
+      return;
+    }
+    const game = session.games[0];
+    if (game?.type !== "taboo" || game.status !== "playing" || game.roundPhase !== "live") {
+      return;
+    }
+    if (game.currentCard) {
+      game.lastResult = { target: game.currentCard.target, reason: "time", scoringTeam: null };
+    }
+    this.tabooRotateAfterTurn(game);
+    session.updatedAt = Date.now();
+    await this.persist();
+    this.onSessionUpdated?.(sessionId);
+  }
+
+  private tabooLiveGame(session: SessionInternal): TabooGameInternal {
+    const game = session.games[0];
+    if (game?.type !== "taboo" || game.status !== "playing" || game.roundPhase !== "live" || !game.currentCard) {
+      throw new Error("Taboo is not in an active turn.");
+    }
+    return game;
+  }
+
+  public async tabooSetTeams(
+    sessionId: string,
+    participantId: string,
+    teamAIds: string[],
+    teamBIds: string[]
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    if (!session.participants.some((p) => p.id === participantId && p.isHost)) {
+      throw new Error("Only the host can set teams.");
+    }
+    const game = session.games[0];
+    if (game?.type !== "taboo" || game.status !== "teamSetup") {
+      throw new Error("Teams can only be edited during setup.");
+    }
+    validateTabooTeamRoster(session, teamAIds, teamBIds);
+    game.teamAIds = [...teamAIds];
+    game.teamBIds = [...teamBIds];
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async tabooBeginPlay(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    if (!session.participants.some((p) => p.id === participantId && p.isHost)) {
+      throw new Error("Only the host can start play.");
+    }
+    const game = session.games[0];
+    if (game?.type !== "taboo" || game.status !== "teamSetup") {
+      throw new Error("Taboo is not waiting for team setup.");
+    }
+    validateTabooTeamRoster(session, game.teamAIds, game.teamBIds);
+    const teamAOrder = tabooOrderedTeam(session, game.teamAIds);
+    const teamBOrder = tabooOrderedTeam(session, game.teamBIds);
+    if (teamAOrder.length < 2 || teamBOrder.length < 2) {
+      throw new Error("Taboo needs at least two players on each team.");
+    }
+    this.clearTabooTimer(sessionId);
+    game.status = "playing";
+    game.roundPhase = "awaitingTurnStart";
+    game.teamAOrder = teamAOrder;
+    game.teamBOrder = teamBOrder;
+    game.givingTeam = "A";
+    game.giverCursor = { A: 0, B: 0 };
+    game.buzzerCursor = { A: 0, B: 0 };
+    game.currentCard = null;
+    game.turnStartedAt = null;
+    game.turnEndsAt = null;
+    game.lastResult = null;
+    game.teamScores = { A: 0, B: 0 };
+    game.winnerTeam = null;
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async tabooStartTurn(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "taboo" || game.status !== "playing" || game.roundPhase !== "awaitingTurnStart") {
+      throw new Error("Taboo is not waiting to start a turn.");
+    }
+    const giverId = this.tabooGiverId(game);
+    if (!giverId || giverId !== participantId) {
+      throw new Error("Only the clue giver can start this turn.");
+    }
+    this.tabooDealNext(game);
+    const now = Date.now();
+    game.turnStartedAt = now;
+    game.turnEndsAt = now + game.turnDurationMs;
+    game.roundPhase = "live";
+    session.updatedAt = Date.now();
+    await this.persist();
+    this.scheduleTabooDeadline(sessionId);
+  }
+
+  public async tabooGuessed(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = this.tabooLiveGame(session);
+    const giverId = this.tabooGiverId(game);
+    if (!giverId || giverId !== participantId) {
+      throw new Error("Only the clue giver can do that.");
+    }
+    const givingTeam = game.givingTeam;
+    const card = game.currentCard;
+    if (!givingTeam || !card) {
+      throw new Error("Taboo is not in an active turn.");
+    }
+    game.lastResult = { target: card.target, reason: "guessed", scoringTeam: givingTeam };
+    if (this.tabooAwardTeam(session, game, givingTeam)) {
+      this.clearTabooTimer(sessionId);
+      this.tabooFinish(game, givingTeam);
+    } else {
+      this.tabooDealNext(game);
+    }
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async tabooSkip(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = this.tabooLiveGame(session);
+    const giverId = this.tabooGiverId(game);
+    if (!giverId || giverId !== participantId) {
+      throw new Error("Only the clue giver can do that.");
+    }
+    const card = game.currentCard;
+    if (!card) {
+      throw new Error("Taboo is not in an active turn.");
+    }
+    game.lastResult = { target: card.target, reason: "skip", scoringTeam: null };
+    this.tabooDealNext(game);
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async tabooBuzz(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = this.tabooLiveGame(session);
+    const buzzerId = this.tabooBuzzerId(game);
+    if (!buzzerId || buzzerId !== participantId) {
+      throw new Error("Only the buzzer can buzz.");
+    }
+    const givingTeam = game.givingTeam;
+    const card = game.currentCard;
+    if (!givingTeam || !card) {
+      throw new Error("Taboo is not in an active turn.");
+    }
+    const scoringTeam: TabooTeamId = givingTeam === "A" ? "B" : "A";
+    game.lastResult = { target: card.target, reason: "buzz", scoringTeam };
+    if (this.tabooAwardTeam(session, game, scoringTeam)) {
+      this.clearTabooTimer(sessionId);
+      this.tabooFinish(game, scoringTeam);
+    } else {
+      this.tabooDealNext(game);
+    }
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
   public async yahtzeeToggleHold(sessionId: string, participantId: string, dieIndex: number): Promise<void> {
     const session = this.getSessionOrThrow(sessionId);
     assertParticipantActiveForGameplay(session, participantId);
@@ -10265,6 +10708,90 @@ export class SessionService {
         gameState: {
           type: "codenames",
           state: toPublicCodenamesState(game, viewerParticipantId ?? null)
+        }
+      };
+    }
+
+    if (game.type === "taboo") {
+      if (game.status === "teamSetup") {
+        return {
+          ...base,
+          activeGame: "taboo",
+          gameState: {
+            type: "taboo",
+            state: {
+              status: "teamSetup",
+              turnDurationMs: game.turnDurationMs,
+              targetScore: game.targetScore,
+              teamAIds: [...game.teamAIds],
+              teamBIds: [...game.teamBIds]
+            }
+          }
+        };
+      }
+      if (game.status === "finished") {
+        return {
+          ...base,
+          activeGame: "taboo",
+          gameState: {
+            type: "taboo",
+            state: {
+              status: "finished",
+              turnDurationMs: game.turnDurationMs,
+              targetScore: game.targetScore,
+              teamAIds: [...game.teamAIds],
+              teamBIds: [...game.teamBIds],
+              teamScores: { ...game.teamScores },
+              winnerTeam: game.winnerTeam ?? (game.teamScores.A >= game.teamScores.B ? "A" : "B"),
+              lastResult: game.lastResult ? { ...game.lastResult } : null
+            }
+          }
+        };
+      }
+      const clueGiverId = this.tabooGiverId(game) ?? "";
+      const buzzerId = this.tabooBuzzerId(game) ?? "";
+      const myRole = this.tabooRole(game, viewerParticipantId);
+      const shared = {
+        turnDurationMs: game.turnDurationMs,
+        targetScore: game.targetScore,
+        teamAIds: [...game.teamAIds],
+        teamBIds: [...game.teamBIds],
+        teamScores: { ...game.teamScores },
+        clueGiverId,
+        buzzerId,
+        myRole,
+        lastResult: game.lastResult ? { ...game.lastResult } : null
+      };
+      if (game.roundPhase !== "live") {
+        return {
+          ...base,
+          activeGame: "taboo",
+          gameState: {
+            type: "taboo",
+            state: {
+              status: "playing",
+              roundPhase: "awaitingTurnStart",
+              ...shared
+            }
+          }
+        };
+      }
+      const showCard = myRole === "clueGiver" || myRole === "buzzer";
+      return {
+        ...base,
+        activeGame: "taboo",
+        gameState: {
+          type: "taboo",
+          state: {
+            status: "playing",
+            roundPhase: "live",
+            ...shared,
+            turnStartedAt: game.turnStartedAt ?? Date.now(),
+            turnEndsAt: game.turnEndsAt ?? Date.now(),
+            myCard: showCard && game.currentCard
+              ? { target: game.currentCard.target, forbidden: [...game.currentCard.forbidden] }
+              : null
+          }
         }
       };
     }

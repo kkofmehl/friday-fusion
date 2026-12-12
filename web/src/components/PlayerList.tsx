@@ -101,6 +101,15 @@ const resolveTurnTag = (session: SessionState, participantId: string): TurnTag |
       return { label: "Waiting for judge", tone: "voter" };
     }
   }
+  if (session.gameState.type === "taboo") {
+    const st = session.gameState.state;
+    if (st.status === "playing" && st.clueGiverId === participantId) {
+      return { label: "Clue giver", tone: "creator" };
+    }
+    if (st.status === "playing" && st.buzzerId === participantId) {
+      return { label: "Buzzer", tone: "presenter" };
+    }
+  }
   if (session.gameState.type === "uno") {
     const st = session.gameState.state;
     if (st.status === "playing" && st.currentPlayerId === participantId) {

@@ -20,6 +20,7 @@ import { UnoGame } from "../games/UnoGame";
 import { BsGame } from "../games/BsGame";
 import { MadlibsGame } from "../games/MadlibsGame";
 import { CatchPhraseGame } from "../games/CatchPhraseGame";
+import { TabooGame } from "../games/TabooGame";
 import { YahtzeeGame } from "../games/YahtzeeGame";
 import { ScattergoriesGame } from "../games/ScattergoriesGame";
 import { StoryBuilderGame } from "../games/StoryBuilderGame";
@@ -53,6 +54,7 @@ const GAME_ICON_BY_ID: Record<string, string> = {
   bs: "/game_icons/bs.png",
   madlibs: "/game_icons/madlibs.png",
   catchPhrase: "/game_icons/catchphrase.png",
+  taboo: "/game_icons/taboo.png",
   yahtzee: "/game_icons/yahtzee.png",
   scattergories: "/game_icons/scattegories.png",
   storyBuilder: "/game_icons/story_builder.png",
@@ -84,6 +86,7 @@ const GAME_TITLES_BY_ID: Record<GameType, string> = {
   bs: "BS",
   madlibs: "Madlibs",
   catchPhrase: "Catch Phrase",
+  taboo: "Taboo",
   yahtzee: "Yahtzee",
   scattergories: "Scattergories",
   storyBuilder: "Story Builder",
@@ -245,6 +248,17 @@ export function GameScreen({
           options: { trivialPursuitWedgeMode: session.gameState.state.wedgeMode }
         }
       }
+    : session.gameState?.type === "taboo"
+    ? {
+        type: "game:start",
+        payload: {
+          game: "taboo",
+          options: {
+            tabooTurnDurationMs: session.gameState.state.turnDurationMs,
+            tabooTargetScore: session.gameState.state.targetScore
+          }
+        }
+      }
     : { type: "game:start", payload: { game: session.activeGame ?? "hangman" } };
   const currentGameId = session.gameState?.type ?? session.activeGame;
   const currentGameIcon = currentGameId ? GAME_ICON_BY_ID[currentGameId] : null;
@@ -391,6 +405,16 @@ export function GameScreen({
     if (session.gameState?.type === "catchPhrase") {
       return (
         <CatchPhraseGame
+          session={session}
+          currentParticipantId={currentParticipantId}
+          isHost={isHost}
+          send={send}
+        />
+      );
+    }
+    if (session.gameState?.type === "taboo") {
+      return (
+        <TabooGame
           session={session}
           currentParticipantId={currentParticipantId}
           isHost={isHost}
