@@ -2,29 +2,8 @@ import { useEffect, useState, type JSX } from "react";
 import type { ClientEvent, SessionState, UnoActiveColor, UnoCard } from "../../../shared/contracts";
 import { AvatarShower } from "../components/AvatarShower";
 import { PlayerName } from "../components/PlayerName";
-import { activeParticipants } from "../utils/participants";
-
-const RANK_LABEL: Record<string, string> = {
-  skip: "Skip",
-  reverse: "Rev",
-  drawTwo: "+2",
-  wild: "Wild",
-  wildDrawFour: "+4"
-};
-
-function cardLabel(card: UnoCard): string {
-  if (typeof card.rank === "number") {
-    return String(card.rank);
-  }
-  return RANK_LABEL[card.rank] ?? String(card.rank);
-}
-
-function cardToneClass(card: UnoCard): string {
-  if (card.color === "wild") {
-    return "uno-card--wild";
-  }
-  return `uno-card--${card.color}`;
-}
+import { UnoTable } from "./uno/UnoTable";
+import "./uno/unoTable.css";
 
 export function UnoGame({
   session,
@@ -44,10 +23,7 @@ export function UnoGame({
 
   const uno = session.gameState?.type === "uno" ? session.gameState : null;
   const state = uno?.state;
-  const playing =
-    uno && state && state.status === "playing"
-      ? state
-      : null;
+  const playing = uno && state && state.status === "playing" ? state : null;
 
   const catchAllowedAfter = playing?.unoCatchAllowedAfterMs ?? null;
   const catchTargetId = playing?.unoCatchOpenFor ?? null;
@@ -69,8 +45,6 @@ export function UnoGame({
     return null;
   }
 
-  const roster = activeParticipants(session.participants);
-  const nameFor = (id: string): string => roster.find((p) => p.id === id)?.displayName ?? "Player";
   const nameNode = (id: string, size: "xs" | "sm" | "md" | "lg" | "xl" = "sm"): JSX.Element => (
     <PlayerName participantId={id} participants={session.participants} size={size} inline />
   );
@@ -132,9 +106,7 @@ export function UnoGame({
   }
 
   const isMyTurn = playing.currentPlayerId === currentParticipantId;
-  const catchName = catchTargetId ? nameFor(catchTargetId) : null;
   const canCatch = Boolean(catchTargetId && catchTargetId !== currentParticipantId && canPlay);
-
   const catchDelayActive = Boolean(
     catchTargetId &&
       typeof catchAllowedAfter === "number" &&
@@ -146,8 +118,8 @@ export function UnoGame({
       ? Math.max(0, Math.ceil((catchAllowedAfter - Date.now()) / 1000))
       : 0;
   const canCatchNow = canCatch && !catchDelayActive;
-
   const announceId = playing.unoAnnouncedParticipantId;
+
   const playPlain = (card: UnoCard): void => {
     send({ type: "uno:playCard", payload: { cardId: card.id } });
     setWildPickId(null);
@@ -177,129 +149,44 @@ export function UnoGame({
       <header className="card-head">
         <h2>UNO</h2>
         <span className="pill pill-muted">
-          {isMyTurn ? "Your turn" : <PlayerName participantId={playing.currentPlayerId} participants={session.participants} size="md" inline />}
+          {isMyTurn ? (
+            "Your turn"
+          ) : (
+            <PlayerName participantId={playing.currentPlayerId} participants={session.participants} size="md" inline />
+          )}
         </span>
       </header>
 
-      <div className={`uno-table${isMyTurn ? " game-area-turn game-area-turn--active" : ""}`} aria-label={isMyTurn ? "Main table — your turn" : "Main table"}>
-        {announceId ? (
-          <div className="uno-announce-banner" role="status">
-            <strong>{nameNode(announceId, "md")}</strong> called UNO!
-          </div>
-        ) : null}
-
-        <div className="uno-piles">
-          <div className="uno-pile uno-draw-stack" aria-label="Draw pile">
-            <span className="uno-pile-label">Draw</span>
-            <span className="uno-pile-count">{playing.drawPileCount}</span>
-          </div>
-          <div className="uno-active-swatch" title="Current color">
-            <span className="uno-pile-label">Color</span>
-            <span className={`uno-swatch uno-swatch--${playing.activeColor}`} />
-          </div>
-          <div className="uno-discard" aria-label="Top discard">
-            <span className="uno-pile-label">Discard</span>
-            <div className={`uno-card uno-card--large ${cardToneClass(playing.topDiscard)}`}>
-              <span className="uno-card-face">{cardLabel(playing.topDiscard)}</span>
-            </div>
-          </div>
+      {announceId ? (
+        <div className="uno-announce-banner" role="status">
+          <strong>{nameNode(announceId, "md")}</strong> called UNO!
         </div>
+      ) : null}
 
-        <div className="uno-actions">
-          {isMyTurn && !playing.currentHasDrawn && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={!canPlay}
-              onClick={() => send({ type: "uno:draw", payload: {} })}
-            >
-              Draw a card
-            </button>
-          )}
-          {isMyTurn && playing.currentHasDrawn && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={!canPlay}
-              onClick={() => send({ type: "uno:passAfterDraw", payload: {} })}
-            >
-              Pass (keep hand)
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!canPlay || playing.myHand.length !== 1}
-            onClick={() => send({ type: "uno:declareUno", payload: {} })}
-          >
-            UNO!
-          </button>
-          {canCatchNow && catchTargetId && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={!canPlay}
-              onClick={() =>
-                send({ type: "uno:catchPlayer", payload: { targetParticipantId: catchTargetId } })
-              }
-            >
-              Catch missed UNO ({catchName})
-            </button>
-          )}
-          {canCatch && catchDelayActive && (
-            <span className="uno-catch-wait-hint" aria-live="polite">
-              Missed UNO can be called in {catchWaitSeconds}s…
-            </span>
-          )}
-        </div>
-
-        {wildPickId && isMyTurn && (
-          <div className="uno-wild-picker" role="group" aria-label="Choose wild color">
-            <p className="uno-wild-hint">Pick a color for your wild card.</p>
-            <div className="uno-wild-colors">
-              {(["red", "yellow", "green", "blue"] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={`btn uno-wild-color-btn uno-wild-color-btn--${c}`}
-                  disabled={!canPlay}
-                  onClick={() => playWild(wildPickId, c)}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setWildPickId(null)}>
-              Cancel
-            </button>
-          </div>
-        )}
-
-        <div className="uno-my-hand" aria-label="Your hand">
-          <h3 className="uno-hand-title">Your cards</h3>
-          <ul className="uno-hand-list">
-            {playing.myHand.map((card) => (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  className={`uno-card uno-card--hand ${cardToneClass(card)}${
-                    wildPickId === card.id ? " uno-card--picked" : ""
-                  }`}
-                  disabled={!canPlay || !isMyTurn}
-                  onClick={() => onCardClick(card)}
-                >
-                  <span className="uno-card-face">{cardLabel(card)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {!canPlay && <p className="mode-option-hint">You are benched and cannot play this round.</p>}
-        {isHost && (
-          <p className="mode-option-hint">Host can restart or end the game from the player panel.</p>
-        )}
-      </div>
+      <UnoTable
+        session={session}
+        playing={playing}
+        currentParticipantId={currentParticipantId}
+        canPlay={canPlay}
+        isMyTurn={isMyTurn}
+        isHost={isHost}
+        wildPickId={wildPickId}
+        catchTargetId={catchTargetId}
+        catchDelayActive={catchDelayActive}
+        catchWaitSeconds={catchWaitSeconds}
+        canCatchNow={canCatchNow}
+        onCardClick={onCardClick}
+        onPlayWild={playWild}
+        onCancelWild={() => setWildPickId(null)}
+        onDraw={() => send({ type: "uno:draw", payload: {} })}
+        onPass={() => send({ type: "uno:passAfterDraw", payload: {} })}
+        onDeclareUno={() => send({ type: "uno:declareUno", payload: {} })}
+        onCatch={() => {
+          if (catchTargetId) {
+            send({ type: "uno:catchPlayer", payload: { targetParticipantId: catchTargetId } });
+          }
+        }}
+      />
     </section>
   );
 }

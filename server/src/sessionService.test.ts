@@ -2717,6 +2717,7 @@ describe("SessionService", () => {
     expect(b.gameState.state.myHand.length).toBe(7);
     expect(a.gameState.state.drawPileCount).toBe(108 - 7 * 2 - 1);
     expect(a.gameState.state.topDiscard.id).toBeTruthy();
+    expect(a.gameState.state.playerOrder).toEqual([host.participantId, p2.participantId]);
   });
 
   it("UNO: rejects play out of turn", async () => {

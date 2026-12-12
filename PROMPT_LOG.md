@@ -283,3 +283,7 @@
 ## 2026-11-25
 
 150. User asked whether player limits are a concern and whether a session of about 16 people would perform okay. Answered from the current architecture: no session cap and 16 connections are fine; a few games refuse or break above their deck or rules cap, and turn-based modes get long rather than slow.
+
+## 2026-12-12
+
+151. User asked for an Uno UI facelift: players seated in a circle with the discard in the middle, so skip, reverse, and hand sizes are obvious at a glance. Assistant added public `playerOrder`, shared the turn rules, and replaced the pile row with a top-down felt table, direction arrow, and skip/reverse hover preview.

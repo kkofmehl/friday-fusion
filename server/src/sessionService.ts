@@ -9971,6 +9971,7 @@ export class SessionService {
           state: {
             status: "playing",
             currentPlayerId,
+            playerOrder: [...game.playerOrder],
             direction: game.direction,
             activeColor: game.activeColor,
             topDiscard,

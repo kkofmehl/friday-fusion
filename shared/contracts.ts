@@ -1553,6 +1553,8 @@ export const unoStateSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("playing"),
     currentPlayerId: z.string(),
+    /** Seating order around the table. Index increases clockwise; `direction` chooses which way play travels. */
+    playerOrder: z.array(z.string().min(1)),
     direction: z.union([z.literal(1), z.literal(-1)]),
     activeColor: unoActiveColorSchema,
     topDiscard: unoCardSchema,
