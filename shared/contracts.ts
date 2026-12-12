@@ -1057,15 +1057,22 @@ const applesToApplesRoundBaseSchema = z.object({
   topicId: z.string(),
   judgeId: z.string(),
   roundNumber: z.number().int().min(1),
-  isJudge: z.boolean()
+  isJudge: z.boolean(),
+  /** Judge rotation order, used to seat players around the table. */
+  seatOrder: z.array(z.string())
 });
+
+const applesHandCountsSchema = z.record(z.string(), z.number().int().nonnegative());
 
 export const applesToApplesStateSchema = z.discriminatedUnion("status", [
   applesToApplesRoundBaseSchema.extend({
     status: z.literal("collecting"),
     submittedNonJudgeIds: z.array(z.string()),
     allSubmissionsIn: z.boolean(),
-    myHand: z.array(applesToApplesHandCardSchema).nullable()
+    /** Viewer's unplayed cards. Null for the judge. Omits a card already on the table. */
+    myHand: z.array(applesToApplesHandCardSchema).nullable(),
+    /** Cards still in each seat's hand, not counting a submission on the table. */
+    handCounts: applesHandCountsSchema
   }),
   applesToApplesRoundBaseSchema.extend({
     status: z.literal("judging"),
@@ -1076,16 +1083,23 @@ export const applesToApplesStateSchema = z.discriminatedUnion("status", [
         text: z.string()
       })
     ),
-    waitingForJudge: z.boolean()
+    /** Entry ids the judge has moved from the center to the row in front of their seat. */
+    setAsideEntryIds: z.array(z.string()),
+    waitingForJudge: z.boolean(),
+    /** Remaining hand for non-judges so the rail stays up while the judge decides. */
+    myHand: z.array(applesToApplesHandCardSchema).nullable(),
+    handCounts: applesHandCountsSchema
   }),
   z.object({
     status: z.literal("roundResult"),
     mode: applesToApplesModeSchema,
     topicText: z.string(),
+    judgeId: z.string(),
     winningEntryId: z.string(),
     winnerParticipantId: z.string(),
     winningText: z.string(),
     roundNumber: z.number().int().min(1),
+    seatOrder: z.array(z.string()),
     /** Same shuffle order as judging; includes author ids for the reveal. */
     revealedSubmissions: z.array(
       z.object({
@@ -2644,6 +2658,14 @@ export const clientEventSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("applesToApples:judgePick"),
+    payload: z.object({ entryId: z.string().min(1) })
+  }),
+  z.object({
+    type: z.literal("applesToApples:setAside"),
+    payload: z.object({ entryId: z.string().min(1) })
+  }),
+  z.object({
+    type: z.literal("applesToApples:restore"),
     payload: z.object({ entryId: z.string().min(1) })
   }),
   z.object({ type: z.literal("applesToApples:beginNextRound"), payload: z.object({}) }),

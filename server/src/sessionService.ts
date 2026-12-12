@@ -569,6 +569,8 @@ type ApplesToApplesGameInternal = {
   roundWinningText: string | null;
   /** Snapshot for round-result reveal (display order); cleared when the next round starts. */
   roundResultReveal: { entryId: string; authorId: string; text: string }[] | null;
+  /** Judging-only: submissions moved from the center to the row in front of the judge. */
+  setAsideEntryIds: string[];
 };
 
 type UnoGameInternal = {
@@ -1172,6 +1174,7 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
       roundWinnerParticipantId: g.roundWinnerParticipantId ?? null,
       roundWinningText: g.roundWinningText ?? null,
       roundResultReveal: Array.isArray(g.roundResultReveal) ? g.roundResultReveal : null,
+      setAsideEntryIds: Array.isArray(g.setAsideEntryIds) ? g.setAsideEntryIds : [],
       status:
         g.status === "collecting" ||
         g.status === "judging" ||
@@ -1878,6 +1881,41 @@ const refillApplesHands = (session: SessionInternal, game: ApplesToApplesGameInt
     }
     game.hands[pid] = hand;
   }
+};
+
+/** Cards still held, not counting a submission that is already on the table. */
+const applesTableHandCount = (game: ApplesToApplesGameInternal, participantId: string): number => {
+  const hand = game.hands[participantId] ?? [];
+  const playedId = game.submissions[participantId];
+  const onTable = playedId !== undefined && hand.includes(playedId) ? 1 : 0;
+  return hand.length - onTable;
+};
+
+const applesHandCounts = (game: ApplesToApplesGameInternal): Record<string, number> => {
+  const counts: Record<string, number> = {};
+  for (const participantId of game.judgeOrder) {
+    counts[participantId] = applesTableHandCount(game, participantId);
+  }
+  return counts;
+};
+
+/** Judge sees no rail. Everyone else sees their hand without the card they already played. */
+const applesViewerHand = (
+  game: ApplesToApplesGameInternal,
+  viewerId: string,
+  isJudge: boolean
+): { id: string; text: string }[] | null => {
+  if (isJudge || viewerId.length === 0) {
+    return null;
+  }
+  const playedId = game.submissions[viewerId];
+  return (game.hands[viewerId] ?? [])
+    .filter((id) => id !== playedId)
+    .map((id) => {
+      const text = getApplesResponseText(id);
+      return text ? { id, text } : null;
+    })
+    .filter((card): card is { id: string; text: string } => card !== null);
 };
 
 const twentyQuestionsGuesserIds = (session: SessionInternal, game: TwentyQuestionsGameInternal): string[] =>
@@ -2783,7 +2821,8 @@ export class SessionService {
         roundWinnerEntryId: null,
         roundWinnerParticipantId: null,
         roundWinningText: null,
-        roundResultReveal: null
+        roundResultReveal: null,
+        setAsideEntryIds: []
       };
     } else if (game === "uno") {
       const actives = activeParticipants(session);
@@ -5993,6 +6032,7 @@ export class SessionService {
       cardId: game.submissions[pid]!
     }));
     game.displayOrder = shuffleEntryIds(game.entries.map((e) => e.entryId));
+    game.setAsideEntryIds = [];
     game.status = "judging";
   }
 
@@ -6020,6 +6060,51 @@ export class SessionService {
     await this.persist();
   }
 
+  public async applesToApplesSetAside(sessionId: string, participantId: string, entryId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "applesToApples" || game.status !== "judging") {
+      throw new Error("Cannot set a card aside right now.");
+    }
+    if (participantId !== applesJudgeId(game)) {
+      throw new Error("Only the judge can set a card aside.");
+    }
+    const entry = game.entries.find((e) => e.entryId === entryId);
+    if (!entry) {
+      throw new Error("Invalid entry.");
+    }
+    if (game.setAsideEntryIds.includes(entryId)) {
+      throw new Error("That card is already set aside.");
+    }
+    const centerCount = game.entries.length - game.setAsideEntryIds.length;
+    if (centerCount <= 1) {
+      throw new Error("Leave at least one card in the center.");
+    }
+    game.setAsideEntryIds.push(entryId);
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async applesToApplesRestore(sessionId: string, participantId: string, entryId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "applesToApples" || game.status !== "judging") {
+      throw new Error("Cannot return a card right now.");
+    }
+    if (participantId !== applesJudgeId(game)) {
+      throw new Error("Only the judge can return a card to the center.");
+    }
+    const index = game.setAsideEntryIds.indexOf(entryId);
+    if (index < 0) {
+      throw new Error("That card is not set aside.");
+    }
+    game.setAsideEntryIds.splice(index, 1);
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
   public async applesToApplesJudgePick(sessionId: string, participantId: string, entryId: string): Promise<void> {
     const session = this.getSessionOrThrow(sessionId);
     assertParticipantActiveForGameplay(session, participantId);
@@ -6033,6 +6118,9 @@ export class SessionService {
     const entry = game.entries.find((e) => e.entryId === entryId);
     if (!entry) {
       throw new Error("Invalid entry.");
+    }
+    if (game.setAsideEntryIds.includes(entryId)) {
+      throw new Error("That card has been set aside.");
     }
     const winner = session.participants.find((p) => p.id === entry.authorId);
     if (winner) {
@@ -6075,6 +6163,7 @@ export class SessionService {
     game.submissions = {};
     game.entries = [];
     game.displayOrder = [];
+    game.setAsideEntryIds = [];
     if (game.mode === "standard") {
       refillApplesHands(session, game);
     }
@@ -6113,6 +6202,7 @@ export class SessionService {
     game.roundWinnerParticipantId = null;
     game.roundWinningText = null;
     game.roundResultReveal = null;
+    game.setAsideEntryIds = [];
     game.status = "collecting";
     session.updatedAt = Date.now();
     await this.persist();
@@ -9274,10 +9364,12 @@ export class SessionService {
               status: "roundResult",
               mode: game.mode,
               topicText: game.topicText,
+              judgeId,
               winningEntryId: game.roundWinnerEntryId ?? "",
               winnerParticipantId: game.roundWinnerParticipantId ?? "",
               winningText: game.roundWinningText ?? "",
               roundNumber: game.roundNumber,
+              seatOrder: [...game.judgeOrder],
               revealedSubmissions,
               canContinue
             }
@@ -9308,8 +9400,12 @@ export class SessionService {
               judgeId,
               roundNumber: game.roundNumber,
               isJudge,
+              seatOrder: [...game.judgeOrder],
               anonymousOptions: options,
-              waitingForJudge: !isJudge
+              setAsideEntryIds: [...game.setAsideEntryIds],
+              waitingForJudge: !isJudge,
+              myHand: applesViewerHand(game, viewerId, isJudge),
+              handCounts: applesHandCounts(game)
             }
           }
         };
@@ -9318,13 +9414,6 @@ export class SessionService {
       const nonJudges = applesNonJudgeIds(session, game);
       const submitted = nonJudges.filter((id) => game.submissions[id] !== undefined);
       const isJudge = viewerId === judgeId;
-      const handIds = !isJudge && viewerId ? (game.hands[viewerId] ?? []) : [];
-      const myHand = handIds
-        .map((id) => {
-          const text = getApplesResponseText(id);
-          return text ? { id, text } : null;
-        })
-        .filter((c): c is { id: string; text: string } => c !== null);
 
       return {
         ...base,
@@ -9339,9 +9428,11 @@ export class SessionService {
             judgeId,
             roundNumber: game.roundNumber,
             isJudge,
+            seatOrder: [...game.judgeOrder],
             submittedNonJudgeIds: submitted,
             allSubmissionsIn: submitted.length === nonJudges.length && nonJudges.length > 0,
-            myHand: isJudge ? null : myHand
+            myHand: applesViewerHand(game, viewerId, isJudge),
+            handCounts: applesHandCounts(game)
           }
         }
       };

@@ -1356,6 +1356,18 @@ export const buildApp = async (options: BuildAppOptions = {}): Promise<{
             context.participantId,
             event.payload.entryId
           );
+        } else if (event.type === "applesToApples:setAside") {
+          await sessionService.applesToApplesSetAside(
+            context.sessionId,
+            context.participantId,
+            event.payload.entryId
+          );
+        } else if (event.type === "applesToApples:restore") {
+          await sessionService.applesToApplesRestore(
+            context.sessionId,
+            context.participantId,
+            event.payload.entryId
+          );
         } else if (event.type === "applesToApples:beginNextRound") {
           await sessionService.applesToApplesBeginNextRound(context.sessionId, context.participantId);
         } else if (event.type === "uno:playCard") {

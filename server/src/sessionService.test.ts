@@ -1905,6 +1905,108 @@ describe("SessionService", () => {
     }
   });
 
+  it("Apples to Apples: judge sets cards aside, and a pick must stay in the center", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const p2 = await setup.service.joinSession(host.joinCode, "Two");
+    const p3 = await setup.service.joinSession(host.joinCode, "Three");
+    await setup.service.startGame(host.sessionId, "applesToApples", { applesToApplesMode: "standard" });
+
+    const p2View = setup.service.getState(host.sessionId, p2.participantId);
+    if (p2View.gameState?.type !== "applesToApples" || p2View.gameState.state.status !== "collecting") {
+      throw new Error("expected collecting");
+    }
+    const playedId = p2View.gameState.state.myHand![0]!.id;
+    await setup.service.applesToApplesSubmitCard(host.sessionId, p2.participantId, playedId);
+
+    const afterOne = setup.service.getState(host.sessionId, p2.participantId);
+    if (afterOne.gameState?.type !== "applesToApples" || afterOne.gameState.state.status !== "collecting") {
+      throw new Error("expected still collecting");
+    }
+    expect(afterOne.gameState.state.myHand?.some((card) => card.id === playedId)).toBe(false);
+    expect(afterOne.gameState.state.myHand?.length).toBe(5);
+    expect(afterOne.gameState.state.handCounts[p2.participantId]).toBe(5);
+    expect(afterOne.gameState.state.handCounts[host.participantId]).toBe(6);
+    expect(afterOne.gameState.state.submittedNonJudgeIds).toContain(p2.participantId);
+    expect(afterOne.gameState.state.seatOrder).toEqual([
+      host.participantId,
+      p2.participantId,
+      p3.participantId
+    ]);
+
+    const p3View = setup.service.getState(host.sessionId, p3.participantId);
+    if (p3View.gameState?.type !== "applesToApples" || p3View.gameState.state.status !== "collecting") {
+      throw new Error("expected collecting for p3");
+    }
+    await setup.service.applesToApplesSubmitCard(host.sessionId, p3.participantId, p3View.gameState.state.myHand![0]!.id);
+
+    const judgeView = setup.service.getState(host.sessionId, host.participantId);
+    const guestView = setup.service.getState(host.sessionId, p2.participantId);
+    if (judgeView.gameState?.type !== "applesToApples" || judgeView.gameState.state.status !== "judging") {
+      throw new Error("expected judging");
+    }
+    if (guestView.gameState?.type !== "applesToApples" || guestView.gameState.state.status !== "judging") {
+      throw new Error("expected guest judging");
+    }
+    expect(judgeView.gameState.state.setAsideEntryIds).toEqual([]);
+    expect(guestView.gameState.state.myHand?.length).toBe(5);
+    expect(judgeView.gameState.state.myHand).toBeNull();
+
+    const [first, second] = judgeView.gameState.state.anonymousOptions;
+    if (!first || !second) {
+      throw new Error("expected two options");
+    }
+
+    await expect(
+      setup.service.applesToApplesSetAside(host.sessionId, p2.participantId, first.entryId)
+    ).rejects.toThrow("Only the judge can set a card aside.");
+
+    await setup.service.applesToApplesSetAside(host.sessionId, host.participantId, first.entryId);
+    const asideForGuest = setup.service.getState(host.sessionId, p3.participantId);
+    const asideForJudge = setup.service.getState(host.sessionId, host.participantId);
+    if (asideForGuest.gameState?.type !== "applesToApples" || asideForGuest.gameState.state.status !== "judging") {
+      throw new Error("expected guest still judging");
+    }
+    if (asideForJudge.gameState?.type !== "applesToApples" || asideForJudge.gameState.state.status !== "judging") {
+      throw new Error("expected judge still judging");
+    }
+    expect(asideForGuest.gameState.state.setAsideEntryIds).toEqual([first.entryId]);
+    expect(asideForJudge.gameState.state.setAsideEntryIds).toEqual([first.entryId]);
+
+    await expect(
+      setup.service.applesToApplesJudgePick(host.sessionId, host.participantId, first.entryId)
+    ).rejects.toThrow("That card has been set aside.");
+    await expect(
+      setup.service.applesToApplesSetAside(host.sessionId, host.participantId, second.entryId)
+    ).rejects.toThrow("Leave at least one card in the center.");
+    await expect(
+      setup.service.applesToApplesRestore(host.sessionId, p2.participantId, first.entryId)
+    ).rejects.toThrow("Only the judge can return a card to the center.");
+
+    await setup.service.applesToApplesRestore(host.sessionId, host.participantId, first.entryId);
+    const restored = setup.service.getState(host.sessionId, p3.participantId);
+    if (restored.gameState?.type !== "applesToApples" || restored.gameState.state.status !== "judging") {
+      throw new Error("expected restored judging");
+    }
+    expect(restored.gameState.state.setAsideEntryIds).toEqual([]);
+
+    await setup.service.applesToApplesSetAside(host.sessionId, host.participantId, first.entryId);
+    const before = new Map(setup.service.getState(host.sessionId).participants.map((p) => [p.id, p.score]));
+    await setup.service.applesToApplesJudgePick(host.sessionId, host.participantId, second.entryId);
+    const after = setup.service.getState(host.sessionId);
+    if (after.gameState?.type !== "applesToApples" || after.gameState.state.status !== "roundResult") {
+      throw new Error("expected roundResult");
+    }
+    const winnerId = after.gameState.state.winnerParticipantId;
+    expect(after.participants.find((p) => p.id === winnerId)?.score).toBe((before.get(winnerId) ?? 0) + 1);
+    expect(after.gameState.state.seatOrder).toEqual([
+      host.participantId,
+      p2.participantId,
+      p3.participantId
+    ]);
+  });
+
   it("Apples to Apples: standard mode refills hands to six after a round", async () => {
     const setup = await createService();
     tempDir = setup.tempDir;
