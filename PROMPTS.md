@@ -370,3 +370,11 @@ Return: files changed, brief summary of behavior, test commands run and results,
 ---
 
 **2026-12-12:** When ever there is an option to submit a picture as an answer (i.e. in icebreaker questions). I need to add a control that will allow the user to discard the picture.
+
+---
+
+**2026-12-13:** The UI for Wheel of Fortune is pretty basic. Can we try something bold? Really make it look like the game show. Doesn't have to be perfect but here is an image from another wheel of fortune game for inspiration.
+
+---
+
+**2026-12-13:** Looks good. Let's get rid of the person though.

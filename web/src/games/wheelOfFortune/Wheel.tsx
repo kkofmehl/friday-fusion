@@ -10,9 +10,10 @@ import "./wheel.css";
 const SIZE = 320;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
-const OUTER_R = 148;
-const INNER_R = 42;
-const LABEL_R = 98;
+const OUTER_R = 132;
+const INNER_R = 46;
+const LABEL_R = 90;
+const PEG_R = 139;
 
 function polar(cx: number, cy: number, r: number, angleDeg: number): { x: number; y: number } {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -49,11 +50,13 @@ export function WheelOfFortuneWheel({
         aria-label="Wheel of Fortune"
         style={{ transform: `rotate(${rotationDeg}deg)` }}
       >
-        <circle cx={CX} cy={CY} r={OUTER_R + 6} className="wof-outer-rim" />
+        <circle cx={CX} cy={CY} r={150} className="wof-gold-rim" />
+        <circle cx={CX} cy={CY} r={141} className="wof-outer-rim" />
+        <circle cx={CX} cy={CY} r={135} className="wof-gold-rim inner" />
         {WHEEL_WEDGES.map((wedge, index) => {
           const mid = index * WHEEL_DEGREES_PER_WEDGE + WHEEL_DEGREES_PER_WEDGE / 2;
           const labelPos = polar(CX, CY, LABEL_R, mid);
-          const peg = polar(CX, CY, OUTER_R + 2, index * WHEEL_DEGREES_PER_WEDGE);
+          const peg = polar(CX, CY, PEG_R, index * WHEEL_DEGREES_PER_WEDGE);
           const isHi = highlightIndex === index && !spinning;
           return (
             <g key={index}>
@@ -61,8 +64,8 @@ export function WheelOfFortuneWheel({
                 d={wedgePath(index)}
                 fill={wedge.color}
                 className={isHi ? "wof-wedge is-lit" : "wof-wedge"}
-                stroke="#1a237e"
-                strokeWidth={1}
+                stroke="#fff6cc"
+                strokeWidth={0.7}
               />
               <circle cx={peg.x} cy={peg.y} r={3.2} className="wof-peg" />
               <text
@@ -73,7 +76,7 @@ export function WheelOfFortuneWheel({
                     ? "wof-wedge-label special"
                     : "wof-wedge-label"
                 }
-                transform={`rotate(${mid} ${labelPos.x} ${labelPos.y})`}
+                transform={`rotate(${mid - 90} ${labelPos.x} ${labelPos.y})`}
                 textAnchor="middle"
                 dominantBaseline="middle"
               >
@@ -88,6 +91,7 @@ export function WheelOfFortuneWheel({
             </g>
           );
         })}
+        <circle cx={CX} cy={CY} r={INNER_R + 6} className="wof-hub-ring" />
         <circle cx={CX} cy={CY} r={INNER_R} className="wof-hub" />
         <text x={CX} y={CY - 6} className="wof-hub-text" textAnchor="middle">
           WHEEL

@@ -1,37 +1,84 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ClientEvent, SessionState, WheelOfFortuneState } from "../../../shared/contracts";
 import {
   WHEEL_OF_FORTUNE_ROUNDS,
   WHEEL_OF_FORTUNE_VOWEL_COST,
   WHEEL_DEGREES_PER_WEDGE,
-  isConsonant
+  isVowel
 } from "../../../shared/wheelOfFortuneLogic";
 import { PlayerName } from "../components/PlayerName";
 import { activeParticipants } from "../utils/participants";
+import { layoutPuzzleBoard, type BoardCell } from "./wheelOfFortune/boardLayout";
 import { WheelOfFortuneWheel, useSyncedWheelRotation } from "./wheelOfFortune/Wheel";
 import "./wheelOfFortune/wheel.css";
 
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const CONSONANTS = "BCDFGHJKLMNPQRSTVWXYZ".split("");
 const VOWELS = "AEIOU".split("");
 
-function BoardTile({ ch }: { ch: string }): JSX.Element {
-  if (ch === "_") {
-    return <span className="wof-board-char is-blank">_</span>;
+type MoneyState = Extract<
+  WheelOfFortuneState,
+  { status: "playing" | "spinning" | "bonusLetterPick" | "bonusSolve" | "finished" }
+>;
+
+function BoardTile({ cell }: { cell: Extract<BoardCell, { kind: "letter" }> }): JSX.Element {
+  const { ch, lead, trail } = cell.glyph;
+  const hidden = ch === "_";
+  return (
+    <span className="wof-tile-slot">
+      {lead ? <span className="wof-punct is-lead">{lead}</span> : null}
+      <span
+        className={`wof-tile is-letter${hidden ? " is-blank" : ""}`}
+        data-ch={ch}
+        aria-label={hidden ? "Blank" : ch}
+      >
+        {hidden ? "" : ch}
+      </span>
+      {trail ? <span className="wof-punct">{trail}</span> : null}
+    </span>
+  );
+}
+
+function BoardRow({ row }: { row: BoardCell[] }): JSX.Element {
+  const nodes: JSX.Element[] = [];
+  let index = 0;
+  while (index < row.length) {
+    const cell = row[index]!;
+    if (cell.kind === "empty") {
+      nodes.push(<span key={index} className="wof-tile is-empty" aria-hidden="true" />);
+      index += 1;
+      continue;
+    }
+    const wordIndex = cell.wordIndex;
+    const letters: Extract<BoardCell, { kind: "letter" }>[] = [];
+    while (index < row.length) {
+      const next = row[index]!;
+      if (next.kind !== "letter" || next.wordIndex !== wordIndex) {
+        break;
+      }
+      letters.push(next);
+      index += 1;
+    }
+    nodes.push(
+      <span key={`word-${wordIndex}`} className="wof-board-word">
+        {letters.map((letter, letterIndex) => (
+          <BoardTile key={letterIndex} cell={letter} />
+        ))}
+      </span>
+    );
   }
-  return <span className="wof-board-char">{ch}</span>;
+  return <div className="wof-board-row">{nodes}</div>;
 }
 
 function Board({ masked }: { masked: string }): JSX.Element {
-  const words = masked.split(" ");
+  const rows = useMemo(() => layoutPuzzleBoard(masked), [masked]);
   return (
-    <div className="wof-board" aria-label="Puzzle board">
-      {words.map((word, wordIndex) => (
-        <span key={wordIndex} className="wof-board-word">
-          {word.split("").map((ch, charIndex) => (
-            <BoardTile key={charIndex} ch={ch} />
-          ))}
-        </span>
-      ))}
+    <div className="wof-board-frame">
+      <div className="wof-board" aria-label="Puzzle board">
+        {rows.map((row, rowIndex) => (
+          <BoardRow key={rowIndex} row={row} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -41,10 +88,7 @@ function MoneyStrip({
   session,
   turnId
 }: {
-  state: Extract<
-    WheelOfFortuneState,
-    { status: "playing" | "spinning" | "bonusLetterPick" | "bonusSolve" | "finished" }
-  >;
+  state: MoneyState;
   session: SessionState;
   turnId: string | null;
 }): JSX.Element {
@@ -63,12 +107,102 @@ function MoneyStrip({
             <span>Round: ${(state.roundMoney[id] ?? 0).toLocaleString()}</span>
             <span>Banked: ${(state.bankedMoney[id] ?? 0).toLocaleString()}</span>
             {(state.freeSpinTokens[id] ?? 0) > 0 && (
-              <span>Free Spin ×{state.freeSpinTokens[id]}</span>
+              <span className="wof-free-spin">Free Spin ×{state.freeSpinTokens[id]}</span>
             )}
           </div>
         );
       })}
     </div>
+  );
+}
+
+function participantName(session: SessionState, id: string | null): string {
+  if (!id) return "";
+  return session.participants.find((p) => p.id === id)?.displayName ?? "";
+}
+
+function Ticker({ name, message }: { name: string; message: string }): JSX.Element {
+  return (
+    <div className="wof-ticker" role="status">
+      {name ? <span className="wof-ticker-name">{name}:</span> : null}
+      <p className="wof-outcome">{message}</p>
+    </div>
+  );
+}
+
+function Stage({
+  category,
+  masked,
+  showWheel,
+  rotation,
+  spinning,
+  highlightIndex,
+  session,
+  money,
+  turnId,
+  children
+}: {
+  category: string;
+  masked: string;
+  showWheel: boolean;
+  rotation: number;
+  spinning: boolean;
+  highlightIndex: number | null;
+  session: SessionState;
+  money: MoneyState;
+  turnId: string | null;
+  children: ReactNode;
+}): JSX.Element {
+  return (
+    <div className="wof-game wof-studio play-stage">
+      <div className="wof-sky">
+        <div className="wof-board-scroll">
+          <Board masked={masked} />
+        </div>
+        {category ? <p className="wof-category">{category}</p> : null}
+      </div>
+      <div className="wof-floor">
+        {showWheel ? (
+          <div className="wof-stage">
+            <div className="wof-platform">
+              <WheelOfFortuneWheel
+                rotationDeg={rotation}
+                spinning={spinning}
+                highlightIndex={highlightIndex}
+              />
+            </div>
+          </div>
+        ) : null}
+        <MoneyStrip state={money} session={session} turnId={turnId} />
+        <div className="wof-console">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function LetterKey({
+  letter,
+  used,
+  disabled,
+  selected,
+  onClick
+}: {
+  letter: string;
+  used: boolean;
+  disabled: boolean;
+  selected?: boolean;
+  onClick: () => void;
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      className={`wof-letter${isVowel(letter) ? " is-vowel" : ""}${used ? " is-used" : ""}${selected ? " is-selected" : ""}`}
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {letter}
+    </button>
   );
 }
 
@@ -127,72 +261,80 @@ export function WheelOfFortuneGame({
 
   if (state.status === "setup") {
     return (
-      <div className="wof-game play-stage">
-        <h3>Custom puzzles</h3>
-        <p>Enter four round puzzles and one bonus puzzle (category + answer).</p>
-        {!isHost ? (
-          <p>Waiting for the host to enter puzzles…</p>
-        ) : (
-          <form
-            className="wof-setup-grid"
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault();
-              send({
-                type: "wheelOfFortune:setPuzzles",
-                payload: { puzzles: customPuzzles }
-              });
-            }}
-          >
-            {customPuzzles.map((row, i) => (
-              <div key={i} className="wof-setup-row">
-                <label>
-                  {i < WHEEL_OF_FORTUNE_ROUNDS ? `Round ${i + 1}` : "Bonus"}
-                </label>
-                <div style={{ display: "grid", gap: "0.35rem" }}>
-                  <input
-                    placeholder="Category"
-                    value={row.category}
-                    onChange={(ev) => {
-                      const next = [...customPuzzles];
-                      next[i] = { ...next[i]!, category: ev.target.value };
-                      setCustomPuzzles(next);
-                    }}
-                    required
-                  />
-                  <input
-                    placeholder="Answer"
-                    value={row.answer}
-                    onChange={(ev) => {
-                      const next = [...customPuzzles];
-                      next[i] = { ...next[i]!, answer: ev.target.value };
-                      setCustomPuzzles(next);
-                    }}
-                    required
-                  />
-                </div>
-              </div>
-            ))}
-            <button type="submit" className="btn btn-primary">
-              Start game
-            </button>
-          </form>
-        )}
+      <div className="wof-game wof-studio play-stage">
+        <div className="wof-sky">
+          <div className="wof-panel">
+            <h3>Custom puzzles</h3>
+            <p>Enter four round puzzles and one bonus puzzle (category + answer).</p>
+            {!isHost ? (
+              <p>Waiting for the host to enter puzzles…</p>
+            ) : (
+              <form
+                className="wof-setup-grid"
+                onSubmit={(e: FormEvent) => {
+                  e.preventDefault();
+                  send({
+                    type: "wheelOfFortune:setPuzzles",
+                    payload: { puzzles: customPuzzles }
+                  });
+                }}
+              >
+                {customPuzzles.map((row, i) => (
+                  <div key={i} className="wof-setup-row">
+                    <label>
+                      {i < WHEEL_OF_FORTUNE_ROUNDS ? `Round ${i + 1}` : "Bonus"}
+                    </label>
+                    <div style={{ display: "grid", gap: "0.35rem" }}>
+                      <input
+                        placeholder="Category"
+                        value={row.category}
+                        onChange={(ev) => {
+                          const next = [...customPuzzles];
+                          next[i] = { ...next[i]!, category: ev.target.value };
+                          setCustomPuzzles(next);
+                        }}
+                        required
+                      />
+                      <input
+                        placeholder="Answer"
+                        value={row.answer}
+                        onChange={(ev) => {
+                          const next = [...customPuzzles];
+                          next[i] = { ...next[i]!, answer: ev.target.value };
+                          setCustomPuzzles(next);
+                        }}
+                        required
+                      />
+                    </div>
+                  </div>
+                ))}
+                <button type="submit" className="btn btn-primary">
+                  Start game
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (state.status === "finished") {
     return (
-      <div className="wof-game play-stage">
-        <h3>Game over</h3>
-        <p className="wof-outcome">{state.lastOutcome}</p>
-        {state.category && <p className="wof-category">{state.category}</p>}
-        {state.revealedBoard && <Board masked={state.revealedBoard} />}
-        <MoneyStrip state={state} session={session} turnId={null} />
-        <p>
-          Friday Fusion points: first place gets points equal to the number of players
-          {state.bonusSolved ? "; bonus solve awards the same again" : ""}.
-        </p>
+      <div className="wof-game wof-studio play-stage">
+        <div className="wof-sky">
+          <h3>Game over</h3>
+          {state.revealedBoard ? <Board masked={state.revealedBoard} /> : null}
+          {state.category ? <p className="wof-category">{state.category}</p> : null}
+        </div>
+        <div className="wof-floor">
+          <p className="wof-outcome">{state.lastOutcome}</p>
+          <MoneyStrip state={state} session={session} turnId={null} />
+          <p className="wof-points">
+            Friday Fusion points: first place gets points equal to the number of players
+            {state.bonusSolved ? "; bonus solve awards the same again" : ""}.
+          </p>
+        </div>
       </div>
     );
   }
@@ -201,25 +343,35 @@ export function WheelOfFortuneGame({
     const isBonusPlayer = state.bonusPlayerId === currentParticipantId;
     const used = new Set(state.usedLetters);
     return (
-      <div className="wof-game play-stage">
-        <p className="wof-category">Bonus — {state.category}</p>
-        <Board masked={state.maskedBoard} />
-        <p className="wof-outcome">{state.lastOutcome}</p>
-        <MoneyStrip state={state} session={session} turnId={state.bonusPlayerId} />
+      <Stage
+        category={`Bonus — ${state.category}`}
+        masked={state.maskedBoard}
+        showWheel
+        rotation={rotation}
+        spinning={false}
+        highlightIndex={null}
+        session={session}
+        money={state}
+        turnId={state.bonusPlayerId}
+      >
+        <Ticker
+          name={participantName(session, state.bonusPlayerId)}
+          message={state.lastOutcome ?? ""}
+        />
         {state.status === "bonusLetterPick" && isBonusPlayer && (
           <div>
-            <p>RSTLNE are revealed. Pick 3 consonants and 1 vowel.</p>
+            <p className="wof-pick-label">RSTLNE are revealed. Pick 3 consonants and 1 vowel.</p>
             <p className="wof-pick-label">Consonants ({bonusCons.length}/3)</p>
             <div className="wof-letter-row">
               {CONSONANTS.map((letter) => {
                 const selected = bonusCons.includes(letter);
                 const disabled = used.has(letter) || (!selected && bonusCons.length >= 3);
                 return (
-                  <button
+                  <LetterKey
                     key={letter}
-                    type="button"
-                    className={`wof-letter${selected ? " is-selected" : ""}`}
-                    aria-pressed={selected}
+                    letter={letter}
+                    used={used.has(letter)}
+                    selected={selected}
                     disabled={disabled}
                     onClick={() => {
                       setBonusCons((prev) =>
@@ -230,34 +382,27 @@ export function WheelOfFortuneGame({
                             : prev
                       );
                     }}
-                  >
-                    {letter}
-                  </button>
+                  />
                 );
               })}
             </div>
             <p className="wof-pick-label">Vowel</p>
             <div className="wof-letter-row">
-              {VOWELS.map((letter) => {
-                const selected = bonusVowel === letter;
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    className={`wof-letter${selected ? " is-selected" : ""}`}
-                    aria-pressed={selected}
-                    disabled={used.has(letter)}
-                    onClick={() => setBonusVowel(letter)}
-                  >
-                    {letter}
-                  </button>
-                );
-              })}
+              {VOWELS.map((letter) => (
+                <LetterKey
+                  key={letter}
+                  letter={letter}
+                  used={used.has(letter)}
+                  selected={bonusVowel === letter}
+                  disabled={used.has(letter)}
+                  onClick={() => setBonusVowel(letter)}
+                />
+              ))}
             </div>
             <div className="wof-actions">
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary wof-chunk"
                 disabled={bonusCons.length !== 3 || !bonusVowel}
                 onClick={() => {
                   if (!bonusVowel) return;
@@ -273,17 +418,16 @@ export function WheelOfFortuneGame({
           </div>
         )}
         {state.status === "bonusLetterPick" && !isBonusPlayer && (
-          <p>Waiting for bonus player to pick letters…</p>
+          <p className="wof-outcome">Waiting for bonus player to pick letters…</p>
         )}
         {state.status === "bonusSolve" && (
           <div>
-            <p>
-              Time left:{" "}
-              <BonusCountdown endsAt={state.bonusEndsAt} />
+            <p className="wof-pick-label">
+              Time left: <BonusCountdown endsAt={state.bonusEndsAt} />
             </p>
             {isBonusPlayer ? (
               <form
-                className="wof-actions"
+                className="wof-solve-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   send({ type: "wheelOfFortune:bonusSolve", payload: { guess: bonusGuess } });
@@ -295,170 +439,142 @@ export function WheelOfFortuneGame({
                   placeholder="Solve the puzzle"
                   aria-label="Bonus solve"
                 />
-                <button type="submit" className="btn btn-primary" disabled={!bonusGuess.trim()}>
+                <button type="submit" className="btn btn-primary wof-chunk" disabled={!bonusGuess.trim()}>
                   Solve
                 </button>
               </form>
             ) : (
-              <p>Bonus player is solving…</p>
+              <p className="wof-outcome">Bonus player is solving…</p>
             )}
           </div>
         )}
-      </div>
+      </Stage>
     );
   }
 
-  // playing | spinning
   const isMyTurn = state.currentTurnId === currentParticipantId;
   const used = new Set(state.usedLetters);
   const canAct = isMyTurn && state.status === "playing";
   const phase = state.phase;
+  const canCallConsonant = canAct && phase === "awaitingLetter";
+  const canBuyVowel =
+    canAct &&
+    phase === "awaitingAction" &&
+    (state.roundMoney[currentParticipantId] ?? 0) >= WHEEL_OF_FORTUNE_VOWEL_COST;
+  const canSolve = canAct && (phase === "awaitingAction" || phase === "awaitingLetter");
+  const canSpin = canAct && phase === "awaitingAction";
+  const tickerMessage = spinning ? "Wheel spinning…" : (state.lastOutcome ?? "");
 
   return (
-    <div className="wof-game play-stage">
-      <div className="wof-layout">
-        <WheelOfFortuneWheel
-          rotationDeg={rotation}
-          spinning={spinning}
-          highlightIndex={highlightIndex}
-        />
-        <div>
-          <p className="wof-category">
-            Round {state.roundIndex} — {state.category}
-          </p>
-          <Board masked={state.maskedBoard} />
-          <p className="wof-outcome">{state.lastOutcome}</p>
-          <MoneyStrip state={state} session={session} turnId={state.currentTurnId} />
-          <p className="wof-used">
-            Used: {state.usedLetters.length ? state.usedLetters.join(" ") : "—"}
-          </p>
-
-          {phase === "freeSpinPrompt" && isMyTurn && (
-            <div className="wof-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => send({ type: "wheelOfFortune:useFreeSpin", payload: { use: true } })}
-              >
-                Use Free Spin
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => send({ type: "wheelOfFortune:useFreeSpin", payload: { use: false } })}
-              >
-                Pass
-              </button>
-            </div>
-          )}
-
-          {phase === "roundSolved" && (
-            <div className="wof-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => send({ type: "wheelOfFortune:continue", payload: {} })}
-              >
-                Continue
-              </button>
-            </div>
-          )}
-
-          {canAct && phase === "awaitingAction" && (
-            <div className="wof-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => send({ type: "wheelOfFortune:spin", payload: {} })}
-              >
-                Spin
-              </button>
-              <details className="wof-vowel-panel">
-                <summary className="btn btn-secondary">Buy vowel (${WHEEL_OF_FORTUNE_VOWEL_COST})</summary>
-                <div className="wof-letter-row">
-                  {VOWELS.map((letter) => (
-                    <button
-                      key={letter}
-                      type="button"
-                      className="wof-letter"
-                      disabled={used.has(letter) || (state.roundMoney[currentParticipantId] ?? 0) < WHEEL_OF_FORTUNE_VOWEL_COST}
-                      onClick={() =>
-                        send({ type: "wheelOfFortune:buyVowel", payload: { letter } })
-                      }
-                    >
-                      {letter}
-                    </button>
-                  ))}
-                </div>
-              </details>
-              <form
-                className="wof-actions"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  send({ type: "wheelOfFortune:solve", payload: { guess: solveGuess } });
-                  setSolveGuess("");
+    <Stage
+      category={`Round ${state.roundIndex} — ${state.category}`}
+      masked={state.maskedBoard}
+      showWheel
+      rotation={rotation}
+      spinning={Boolean(spinning)}
+      highlightIndex={highlightIndex}
+      session={session}
+      money={state}
+      turnId={state.currentTurnId}
+    >
+      <Ticker name={participantName(session, state.currentTurnId)} message={tickerMessage} />
+      <div className="wof-keyboard">
+        <p className={`wof-vowel-cost${canBuyVowel ? "" : " is-disabled"}`}>
+          Buy vowel (${WHEEL_OF_FORTUNE_VOWEL_COST})
+        </p>
+        <div className="wof-letter-row">
+          {ALPHABET.map((letter) => {
+            const vowel = isVowel(letter);
+            const isUsed = used.has(letter);
+            const disabled = isUsed || (vowel ? !canBuyVowel : !canCallConsonant);
+            return (
+              <LetterKey
+                key={letter}
+                letter={letter}
+                used={isUsed}
+                disabled={disabled}
+                onClick={() => {
+                  if (vowel) {
+                    send({ type: "wheelOfFortune:buyVowel", payload: { letter } });
+                  } else {
+                    send({ type: "wheelOfFortune:callConsonant", payload: { letter } });
+                  }
                 }}
-              >
-                <input
-                  value={solveGuess}
-                  onChange={(ev) => setSolveGuess(ev.target.value)}
-                  placeholder="Solve puzzle"
-                  aria-label="Solve puzzle"
-                />
-                <button type="submit" className="btn btn-secondary" disabled={!solveGuess.trim()}>
-                  Solve
-                </button>
-              </form>
-            </div>
-          )}
-
-          {canAct && phase === "awaitingLetter" && (
-            <div>
-              <p className="wof-pick-label">Call a consonant</p>
-              <div className="wof-letter-row">
-                {CONSONANTS.map((letter) => (
-                  <button
-                    key={letter}
-                    type="button"
-                    className="wof-letter"
-                    disabled={used.has(letter) || !isConsonant(letter)}
-                    onClick={() =>
-                      send({ type: "wheelOfFortune:callConsonant", payload: { letter } })
-                    }
-                  >
-                    {letter}
-                  </button>
-                ))}
-              </div>
-              <form
-                className="wof-actions"
-                style={{ marginTop: "0.5rem" }}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  send({ type: "wheelOfFortune:solve", payload: { guess: solveGuess } });
-                  setSolveGuess("");
-                }}
-              >
-                <input
-                  value={solveGuess}
-                  onChange={(ev) => setSolveGuess(ev.target.value)}
-                  placeholder="Or solve"
-                  aria-label="Solve puzzle"
-                />
-                <button type="submit" className="btn btn-secondary" disabled={!solveGuess.trim()}>
-                  Solve
-                </button>
-              </form>
-            </div>
-          )}
-
-          {spinning && <p className="wof-outcome">Wheel spinning…</p>}
-          {!isMyTurn && state.status === "playing" && phase !== "roundSolved" && (
-            <p className="wof-outcome">Waiting for other players…</p>
-          )}
+              />
+            );
+          })}
         </div>
       </div>
-    </div>
+
+      {phase === "freeSpinPrompt" && isMyTurn && (
+        <div className="wof-actions">
+          <button
+            type="button"
+            className="btn btn-primary wof-chunk"
+            onClick={() => send({ type: "wheelOfFortune:useFreeSpin", payload: { use: true } })}
+          >
+            Use Free Spin
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary wof-chunk"
+            onClick={() => send({ type: "wheelOfFortune:useFreeSpin", payload: { use: false } })}
+          >
+            Pass
+          </button>
+        </div>
+      )}
+
+      {phase === "roundSolved" && (
+        <div className="wof-actions">
+          <button
+            type="button"
+            className="btn btn-primary wof-chunk"
+            onClick={() => send({ type: "wheelOfFortune:continue", payload: {} })}
+          >
+            Continue
+          </button>
+        </div>
+      )}
+
+      {(canSpin || canSolve) && (
+        <div className="wof-actions">
+          {canSpin && (
+            <button
+              type="button"
+              className="btn btn-primary btn-lg wof-chunk"
+              onClick={() => send({ type: "wheelOfFortune:spin", payload: {} })}
+            >
+              Spin
+            </button>
+          )}
+          {canSolve && (
+            <form
+              className="wof-solve-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send({ type: "wheelOfFortune:solve", payload: { guess: solveGuess } });
+                setSolveGuess("");
+              }}
+            >
+              <input
+                value={solveGuess}
+                onChange={(ev) => setSolveGuess(ev.target.value)}
+                placeholder="Solve puzzle"
+                aria-label="Solve puzzle"
+              />
+              <button type="submit" className="btn btn-secondary wof-chunk" disabled={!solveGuess.trim()}>
+                Solve
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+
+      {!isMyTurn && state.status === "playing" && phase !== "roundSolved" && (
+        <p className="wof-outcome">Waiting for other players…</p>
+      )}
+    </Stage>
   );
 }
 

@@ -33,6 +33,10 @@ const buildSession = (state: WheelOfFortuneState): SessionState => ({
   gameState: { type: "wheelOfFortune", state }
 });
 
+function wordLetters(word: Element): string {
+  return [...word.querySelectorAll(".wof-tile")].map((tile) => tile.getAttribute("data-ch") ?? "").join("");
+}
+
 describe("WheelOfFortuneGame", () => {
   it("lets the current player spin", () => {
     const send = vi.fn();
@@ -92,7 +96,7 @@ describe("WheelOfFortuneGame", () => {
     expect(mid).toBeLessThan(720);
   });
 
-  it("keeps each puzzle word on one line", () => {
+  it("keeps each puzzle word on one row", () => {
     render(
       <WheelOfFortuneGame
         session={buildSession(playingState({ maskedBoard: "_______ ______" }))}
@@ -101,10 +105,84 @@ describe("WheelOfFortuneGame", () => {
         send={vi.fn()}
       />
     );
-    const words = document.querySelectorAll(".wof-board-word");
-    expect(words).toHaveLength(2);
-    expect(words[0]?.textContent).toBe("_______");
-    expect(words[1]?.textContent).toBe("______");
+    const words = [...document.querySelectorAll(".wof-board-word")];
+    expect(words.map(wordLetters)).toEqual(["_______", "______"]);
+    expect(words.every((word) => word.parentElement?.classList.contains("wof-board-row"))).toBe(true);
+  });
+
+  it("fills the 52-tile show board and shows the category", () => {
+    render(
+      <WheelOfFortuneGame
+        session={buildSession(playingState({ maskedBoard: "___", category: "Phrase" }))}
+        currentParticipantId="p2"
+        isHost={false}
+        send={vi.fn()}
+      />
+    );
+    expect(document.querySelectorAll(".wof-tile")).toHaveLength(52);
+    expect(document.querySelectorAll(".wof-tile.is-letter")).toHaveLength(3);
+    expect(document.querySelectorAll(".wof-tile.is-empty")).toHaveLength(49);
+    expect(
+      [...document.querySelectorAll(".wof-board-row")].map((row) => row.querySelectorAll(".wof-tile").length)
+    ).toEqual([12, 14, 14, 12]);
+    expect(document.querySelector(".wof-category")?.textContent).toBe("Round 1 — Phrase");
+  });
+
+  it("grows the board instead of clipping a long puzzle", () => {
+    const word = "ABCDEFGHIJKLM";
+    const masked = Array.from({ length: 6 }, () => word).join(" ");
+    render(
+      <WheelOfFortuneGame
+        session={buildSession(playingState({ maskedBoard: masked }))}
+        currentParticipantId="p2"
+        isHost={false}
+        send={vi.fn()}
+      />
+    );
+    expect(document.querySelectorAll(".wof-tile").length).toBeGreaterThan(52);
+    expect([...document.querySelectorAll(".wof-board-word")].map(wordLetters)).toEqual(
+      Array.from({ length: 6 }, () => word)
+    );
+  });
+
+  it("buys a vowel from the keyboard when the player can afford it", () => {
+    const send = vi.fn();
+    render(
+      <WheelOfFortuneGame
+        session={buildSession(
+          playingState({
+            roundMoney: { p1: 500, p2: 0 }
+          })
+        )}
+        currentParticipantId="p1"
+        isHost
+        send={send}
+      />
+    );
+    expect(screen.getByText("Buy vowel ($250)")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "A" }));
+    expect(send).toHaveBeenCalledWith({ type: "wheelOfFortune:buyVowel", payload: { letter: "A" } });
+    expect((screen.getByRole("button", { name: "L" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("marks used letters on the keyboard", () => {
+    render(
+      <WheelOfFortuneGame
+        session={buildSession(
+          playingState({
+            phase: "awaitingLetter",
+            pendingWedgeIndex: 1,
+            usedLetters: ["S"]
+          })
+        )}
+        currentParticipantId="p1"
+        isHost
+        send={vi.fn()}
+      />
+    );
+    const used = screen.getByRole("button", { name: "S" }) as HTMLButtonElement;
+    expect(used.className).toContain("is-used");
+    expect(used.disabled).toBe(true);
   });
 
   it("selects bonus consonants and a vowel before revealing", () => {
