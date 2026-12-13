@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ClientEvent,
   SessionState,
   TriviaCategory,
-  TriviaDifficulty
+  TriviaDifficulty,
+  TriviaScoreEffect
 } from "../../../shared/contracts";
 import { PlayerName } from "../components/PlayerName";
 import { activeParticipants } from "../utils/participants";
@@ -12,6 +13,17 @@ const DIFFICULTY_ORDER: TriviaDifficulty[] = ["easy", "medium", "hard"];
 const clampQuestionCount = (value: number): number => {
   if (!Number.isFinite(value)) return 1;
   return Math.max(1, Math.min(500, Math.floor(value)));
+};
+
+const scoreEffectLabel = (effect: TriviaScoreEffect | undefined): string | null => {
+  if (!effect) return null;
+  if (effect.kind === "plus") return `+${effect.points}`;
+  if (effect.kind === "minus") return "-1";
+  if (effect.kind === "blocked") return "0";
+  if (effect.kind === "lostTriviaPoints") {
+    return effect.points === 1 ? "Lost 1 trivia point" : `Lost ${effect.points} trivia points`;
+  }
+  return "0";
 };
 
 export function TriviaGame({
@@ -37,6 +49,10 @@ export function TriviaGame({
   ]);
   const [categories, setCategories] = useState<TriviaCategory[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [includePowerUps, setIncludePowerUps] = useState(false);
+  const [swapCategoryId, setSwapCategoryId] = useState("");
+  const [blockTargetId, setBlockTargetId] = useState("");
+  const [powerUpPicker, setPowerUpPicker] = useState<null | "swap" | "block">(null);
 
   if (session.gameState?.type !== "trivia") return null;
   const state = session.gameState.state;
@@ -58,8 +74,22 @@ export function TriviaGame({
       ? "Reviewing"
       : "Finished";
 
+  const questionId = question?.id ?? null;
+  const previousQuestionId = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (!isHost) return;
+    if (previousQuestionId.current === undefined) {
+      previousQuestionId.current = questionId;
+      return;
+    }
+    if (previousQuestionId.current !== questionId) {
+      previousQuestionId.current = questionId;
+      setPickedAnswer(null);
+      setPowerUpPicker(null);
+    }
+  }, [questionId]);
+
+  useEffect(() => {
+    if (!isHost && !state.powerUpsEnabled) return;
     let cancelled = false;
     setIsLoadingCategories(true);
     fetch(`${apiBase}/api/trivia/categories`)
@@ -85,7 +115,7 @@ export function TriviaGame({
     return () => {
       cancelled = true;
     };
-  }, [apiBase, isHost]);
+  }, [apiBase, isHost, state.powerUpsEnabled]);
 
   const selectedDifficultySet = useMemo(() => new Set(selectedDifficulties), [selectedDifficulties]);
   const toggleDifficulty = (difficulty: TriviaDifficulty) => {
@@ -112,7 +142,8 @@ export function TriviaGame({
         totalQuestions: clampQuestionCount(triviaCount),
         categoryMode,
         categoryId: categoryMode === "single" ? Number(categorySelection) : undefined,
-        difficulties
+        difficulties,
+        powerUpsEnabled: includePowerUps
       }
     });
   };
@@ -169,6 +200,15 @@ export function TriviaGame({
                 </label>
               ))}
             </fieldset>
+            <label className="trivia-difficulty-option" htmlFor="trivia-power-ups">
+              <input
+                id="trivia-power-ups"
+                type="checkbox"
+                checked={includePowerUps}
+                onChange={(event) => setIncludePowerUps(event.target.checked)}
+              />
+              <span>Include power-ups</span>
+            </label>
             <button
               type="button"
               className="btn btn-primary"
@@ -245,7 +285,12 @@ export function TriviaGame({
           <h3 className="trivia-prompt">{question.question}</h3>
 
           <div className="trivia-options">
-            {question.options.map((option) => {
+            {question.options
+              .filter(
+                (option) =>
+                  state.status !== "questionOpen" || !state.myPowerUps?.hiddenOptions.includes(option)
+              )
+              .map((option) => {
               const isMyAnswer = myAnswer === option || pickedAnswer === option;
               const isCorrect = state.status === "questionClosed" && option === question.correctAnswer;
               const isWrongPick =
@@ -272,6 +317,182 @@ export function TriviaGame({
             })}
           </div>
 
+          {state.powerUpsEnabled && state.myPowerUps?.plusOneActive && state.status === "questionOpen" && (
+            <p className="trivia-powerup-note">A correct answer is worth one extra point.</p>
+          )}
+          {state.blocks.some((block) => block.targetId === currentParticipantId) && state.status === "questionOpen" && (
+            <p className="trivia-powerup-note">You are blocked for this question. A correct answer scores 0.</p>
+          )}
+          {state.blocks.length > 0 && state.status === "questionOpen" && (
+            <ul className="trivia-powerup-note">
+              {state.blocks.map((block) => (
+                <li key={block.targetId}>
+                  <PlayerName participantId={block.targetId} participants={session.participants} size="xs" inline /> is blocked.
+                </li>
+              ))}
+            </ul>
+          )}
+          {state.myPowerUps?.googleCard?.kind === "result" && (
+            <div className="trivia-google-card">
+              <a href={state.myPowerUps.googleCard.link} target="_blank" rel="noreferrer">
+                {state.myPowerUps.googleCard.title}
+              </a>
+              <p>{state.myPowerUps.googleCard.snippet}</p>
+            </div>
+          )}
+          {state.myPowerUps?.googleCard?.kind === "browser" && (
+            <div className="trivia-google-card">
+              <p>{state.myPowerUps.googleCard.message}</p>
+              <a href={state.myPowerUps.googleCard.searchUrl} target="_blank" rel="noreferrer">
+                Search Google
+              </a>
+            </div>
+          )}
+
+          {state.powerUpsEnabled && state.myPowerUps && state.status === "questionOpen" && (
+            <div className="trivia-powerups">
+              <p className="trivia-powerup-note">Power-ups left: {state.myPowerUps.usesRemaining}</p>
+              <div className="trivia-powerup-actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={
+                    state.myPowerUps.usesRemaining <= 0
+                    || state.myPowerUps.usedOnThisQuestion
+                    || state.myPowerUps.usedKinds.includes("google")
+                    || Boolean(myAnswer)
+                  }
+                  onClick={() => send({ type: "trivia:usePowerUp", payload: { kind: "google" } })}
+                >
+                  Google
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={
+                    state.myPowerUps.usesRemaining <= 0
+                    || state.myPowerUps.usedOnThisQuestion
+                    || state.myPowerUps.usedKinds.includes("fiftyFifty")
+                    || Boolean(myAnswer)
+                  }
+                  onClick={() => send({ type: "trivia:usePowerUp", payload: { kind: "fiftyFifty" } })}
+                >
+                  Fifty-fifty
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={
+                    state.myPowerUps.usesRemaining <= 0
+                    || state.myPowerUps.usedOnThisQuestion
+                    || state.myPowerUps.usedKinds.includes("poison")
+                  }
+                  onClick={() => send({ type: "trivia:usePowerUp", payload: { kind: "poison" } })}
+                >
+                  Poison
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={
+                    state.myPowerUps.usesRemaining <= 0
+                    || state.myPowerUps.usedOnThisQuestion
+                    || state.myPowerUps.usedKinds.includes("plusOne")
+                  }
+                  onClick={() => send({ type: "trivia:usePowerUp", payload: { kind: "plusOne" } })}
+                >
+                  +1
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={
+                    state.myPowerUps.usesRemaining <= 0
+                    || state.myPowerUps.usedOnThisQuestion
+                    || state.myPowerUps.usedKinds.includes("swap")
+                  }
+                  onClick={() => setPowerUpPicker("swap")}
+                >
+                  Question swap
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={
+                    state.myPowerUps.usesRemaining <= 0
+                    || state.myPowerUps.usedOnThisQuestion
+                    || state.myPowerUps.usedKinds.includes("block")
+                  }
+                  onClick={() => setPowerUpPicker("block")}
+                >
+                  Block
+                </button>
+              </div>
+              {powerUpPicker === "swap" && (
+                <div className="trivia-powerup-form">
+                  <label htmlFor="trivia-swap-category">Swap category</label>
+                  <select
+                    id="trivia-swap-category"
+                    value={swapCategoryId}
+                    onChange={(event) => setSwapCategoryId(event.target.value)}
+                  >
+                    <option value="">Choose a category</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={String(category.id)}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={swapCategoryId === ""}
+                    onClick={() =>
+                      send({
+                        type: "trivia:usePowerUp",
+                        payload: { kind: "swap", categoryId: Number(swapCategoryId) }
+                      })
+                    }
+                  >
+                    Swap question
+                  </button>
+                </div>
+              )}
+              {powerUpPicker === "block" && (
+                <div className="trivia-powerup-form">
+                  <label htmlFor="trivia-block-target">Player</label>
+                  <select
+                    id="trivia-block-target"
+                    value={blockTargetId}
+                    onChange={(event) => setBlockTargetId(event.target.value)}
+                  >
+                    <option value="">Choose a player</option>
+                    {roster
+                      .filter((participant) => participant.id !== currentParticipantId)
+                      .map((participant) => (
+                        <option key={participant.id} value={participant.id}>
+                          {participant.displayName}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={blockTargetId === ""}
+                    onClick={() =>
+                      send({
+                        type: "trivia:usePowerUp",
+                        payload: { kind: "block", targetParticipantId: blockTargetId }
+                      })
+                    }
+                  >
+                    Block player
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {state.status === "questionOpen" && (
             <p>
               {everyoneAnswered
@@ -284,20 +505,37 @@ export function TriviaGame({
 
           {state.status === "questionClosed" && (
             <div className="trivia-review">
+              {state.poison && (
+                <p>
+                  This question was poisoned by{" "}
+                  <PlayerName
+                    participantId={state.poison.poisonerId}
+                    participants={session.participants}
+                    size="xs"
+                    inline
+                  />
+                  .
+                </p>
+              )}
               <p>
                 Correct answer: <strong>{question.correctAnswer}</strong>
               </p>
               <ul className="trivia-review-list">
                 {Object.entries(state.answers).map(([participantId, answer]) => {
-                  const participant = session.participants.find((p) => p.id === participantId);
                   const correct = answer === question.correctAnswer;
+                  const effectLabel = state.powerUpsEnabled
+                    ? scoreEffectLabel(state.scoreEffects[participantId])
+                    : null;
                   return (
                     <li key={participantId}>
                       <span>
                         <PlayerName participantId={participantId} participants={session.participants} size="xs" inline />
                       </span>
-                      <span className={correct ? "tag tag-truth" : "tag tag-lie"}>
-                        {correct ? "Correct" : answer}
+                      <span>
+                        <span className={correct ? "tag tag-truth" : "tag tag-lie"}>
+                          {correct ? "Correct" : answer}
+                        </span>
+                        {effectLabel && <span className="tag tag-neutral">{effectLabel}</span>}
                       </span>
                     </li>
                   );

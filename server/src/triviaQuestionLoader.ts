@@ -80,11 +80,48 @@ export type TriviaQuestionLoadProgress = {
   message: string;
 };
 
+export type TriviaQuestionLoadConfig = {
+  totalQuestions: number;
+  categoryMode: TriviaRoundConfig["categoryMode"];
+  categoryId?: number;
+  difficulties: TriviaRoundConfig["difficulties"];
+};
+
 export type TriviaQuestionLoader = (
-  config: TriviaRoundConfig,
+  config: TriviaQuestionLoadConfig,
   excludedQuestionIds: Set<string>,
   onProgress?: (progress: TriviaQuestionLoadProgress) => Promise<void> | void
 ) => Promise<TriviaQuestion[]>;
+
+const LOCAL_CATEGORY_BY_OPENTDB_ID: Record<number, string> = {
+  9: "entertainment",
+  10: "entertainment",
+  11: "entertainment",
+  12: "entertainment",
+  13: "entertainment",
+  14: "entertainment",
+  15: "entertainment",
+  16: "entertainment",
+  17: "science",
+  18: "science",
+  19: "math",
+  20: "entertainment",
+  21: "sports",
+  22: "geography",
+  23: "history",
+  24: "history",
+  25: "entertainment",
+  26: "entertainment",
+  27: "science",
+  28: "entertainment",
+  29: "entertainment",
+  30: "science",
+  31: "entertainment",
+  32: "entertainment"
+};
+
+export const localCategoryForOpenTdbId = (categoryId: number): string | undefined =>
+  LOCAL_CATEGORY_BY_OPENTDB_ID[categoryId];
 
 export const resetTriviaQuestionLoaderCache = (): void => {
   cachedToken = null;
@@ -130,14 +167,22 @@ const normalizeDifficulties = (difficulties: TriviaDifficulty[]): TriviaDifficul
 const pickFromFallback = (
   amount: number,
   excludedQuestionIds: Set<string>,
-  config: TriviaRoundConfig
+  config: TriviaQuestionLoadConfig
 ): TriviaQuestion[] => {
   const selectedDifficulties = normalizeDifficulties(config.difficulties);
+  const requiredLocalCategory =
+    config.categoryMode === "single" && typeof config.categoryId === "number"
+      ? localCategoryForOpenTdbId(config.categoryId)
+      : undefined;
+  const categoryFilterActive = config.categoryMode === "single" && typeof config.categoryId === "number";
   const availableFallback = shuffle(FALLBACK_TRIVIA).filter((question) => {
     if (excludedQuestionIds.has(question.id)) {
       return false;
     }
     if (!selectedDifficulties.includes(question.difficulty)) {
+      return false;
+    }
+    if (categoryFilterActive && question.category !== requiredLocalCategory) {
       return false;
     }
     return true;
@@ -199,7 +244,7 @@ const allocateQuestionCounts = (
 };
 
 const buildOpenTdbCallPlan = (
-  config: TriviaRoundConfig
+  config: TriviaQuestionLoadConfig
 ): Array<{ amount: number; difficulty: TriviaDifficulty; categoryId: number | null }> => {
   const perDifficulty = allocateQuestionCounts(config.totalQuestions, config.difficulties).filter(
     (entry) => entry.amount > 0
@@ -281,7 +326,7 @@ export const createTriviaQuestionLoader = (
   sleepImpl: (ms: number) => Promise<void> = sleep
 ): TriviaQuestionLoader => {
   return async (
-    config: TriviaRoundConfig,
+    config: TriviaQuestionLoadConfig,
     excludedQuestionIds: Set<string>,
     onProgress?: (progress: TriviaQuestionLoadProgress) => Promise<void> | void
   ): Promise<TriviaQuestion[]> => {

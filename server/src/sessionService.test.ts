@@ -19,6 +19,120 @@ const createService = async (): Promise<{ service: SessionService; tempDir: stri
   return { service, tempDir };
 };
 
+const powerUpQuestions = {
+  water: {
+    id: "q-water",
+    category: "Science & Nature",
+    difficulty: "easy" as const,
+    question: "What is H2O?",
+    options: ["Water", "Rock", "Air", "Fire"],
+    correctAnswer: "Water"
+  },
+  sports: {
+    id: "q-sports",
+    category: "Sports",
+    difficulty: "easy" as const,
+    question: "How many players start a soccer match for one team?",
+    options: ["11", "9", "7", "5"],
+    correctAnswer: "11"
+  },
+  geo: {
+    id: "q-geo",
+    category: "Geography",
+    difficulty: "easy" as const,
+    question: "What is the capital of France?",
+    options: ["Paris", "Lyon", "Nice", "Lille"],
+    correctAnswer: "Paris"
+  },
+  history: {
+    id: "q-history",
+    category: "History",
+    difficulty: "easy" as const,
+    question: "Who was the first US president?",
+    options: ["Washington", "Lincoln", "Adams", "Jefferson"],
+    correctAnswer: "Washington"
+  },
+  math: {
+    id: "q-math",
+    category: "Math",
+    difficulty: "easy" as const,
+    question: "What is 2 + 2?",
+    options: ["4", "3", "5", "6"],
+    correctAnswer: "4"
+  }
+};
+
+const createPowerUpTrivia = async (
+  search: (questionText: string) => Promise<
+    | { kind: "result"; title: string; link: string; snippet: string }
+    | { kind: "browser"; message: string; searchUrl: string }
+  > = async () => ({
+    kind: "result",
+    title: "Top result",
+    link: "https://example.com/water",
+    snippet: "Water is H2O."
+  })
+) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "fusion-test-"));
+  const store = new FileStore<{ sessions: any[] }>(path.join(directory, "sessions.json"));
+  const service = new SessionService(
+    store,
+    async (config) => {
+      if (config.categoryMode === "single") {
+        return config.categoryId === 21 ? [powerUpQuestions.sports] : [];
+      }
+      return [
+        powerUpQuestions.water,
+        powerUpQuestions.sports,
+        powerUpQuestions.geo,
+        powerUpQuestions.history,
+        powerUpQuestions.math
+      ];
+    },
+    directory,
+    search
+  );
+  await service.load();
+  const host = await service.createSession("Host");
+  const player = await service.joinSession(host.joinCode, "Player");
+  await service.startGame(host.sessionId, "trivia");
+  await service.startTrivia(host.sessionId, host.participantId, {
+    totalQuestions: 5,
+    categoryMode: "all",
+    difficulties: ["easy"],
+    powerUpsEnabled: true
+  });
+  return { service, tempDir: directory, host, player };
+};
+
+const triviaState = (service: SessionService, sessionId: string, viewerId?: string) => {
+  const state = service.getState(sessionId, viewerId);
+  if (state.gameState?.type !== "trivia") {
+    throw new Error("Expected trivia");
+  }
+  return state.gameState.state;
+};
+
+const participantScore = (service: SessionService, sessionId: string, participantId: string): number => {
+  const score = service.getState(sessionId).participants.find((participant) => participant.id === participantId)?.score;
+  if (typeof score !== "number") {
+    throw new Error("Missing participant");
+  }
+  return score;
+};
+
+const answerTrivia = async (
+  service: SessionService,
+  sessionId: string,
+  hostId: string,
+  playerId: string,
+  hostAnswer: string,
+  playerAnswer: string
+): Promise<void> => {
+  await service.submitTriviaAnswer(sessionId, hostId, hostAnswer);
+  await service.submitTriviaAnswer(sessionId, playerId, playerAnswer);
+};
+
 describe("SessionService", () => {
   let tempDir = "";
 
@@ -385,6 +499,212 @@ describe("SessionService", () => {
     expect(finalState.gameState.state.status).toBe("questionOpen");
     expect(finalState.gameState.state.totalQuestions).toBe(10);
     expect(finalState.gameState.state.loading).toBeNull();
+    expect(finalState.gameState.state.powerUpsEnabled).toBe(false);
+  });
+
+  it("limits trivia power-ups to three uses, one type, and one per question", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    const view = () => triviaState(service, host.sessionId, player.participantId);
+
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "google" });
+    await expect(
+      service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "fiftyFifty" })
+    ).rejects.toThrow("You already used a power-up on this question.");
+    expect(view().myPowerUps?.usesRemaining).toBe(2);
+
+    await service.nextTriviaQuestion(host.sessionId, host.participantId);
+    await expect(
+      service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "google" })
+    ).rejects.toThrow("You already used that power-up.");
+
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "fiftyFifty" });
+    await service.nextTriviaQuestion(host.sessionId, host.participantId);
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "poison" });
+    await service.nextTriviaQuestion(host.sessionId, host.participantId);
+    await expect(
+      service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "plusOne" })
+    ).rejects.toThrow("You have no power-ups left.");
+  });
+
+  it("shows a Google result only to the player who used it", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "google" });
+    const playerView = triviaState(service, host.sessionId, player.participantId);
+    const hostView = triviaState(service, host.sessionId, host.participantId);
+    expect(playerView.myPowerUps?.googleCard).toEqual({
+      kind: "result",
+      title: "Top result",
+      link: "https://example.com/water",
+      snippet: "Water is H2O."
+    });
+    expect(hostView.myPowerUps?.googleCard).toBeNull();
+    expect(hostView.poison).toBeNull();
+  });
+
+  it("spends Google when search is not configured and keeps the use when search fails", async () => {
+    const unconfigured = await createPowerUpTrivia(async (questionText) => ({
+      kind: "browser",
+      message: "Google search isn't set up on this server. You can look this question up in your browser.",
+      searchUrl: `https://www.google.com/search?q=${encodeURIComponent(questionText)}`
+    }));
+    tempDir = unconfigured.tempDir;
+    await unconfigured.service.useTriviaPowerUp(unconfigured.host.sessionId, unconfigured.player.participantId, {
+      kind: "google"
+    });
+    const browserView = triviaState(
+      unconfigured.service,
+      unconfigured.host.sessionId,
+      unconfigured.player.participantId
+    );
+    expect(browserView.myPowerUps?.usesRemaining).toBe(2);
+    expect(browserView.myPowerUps?.googleCard?.kind).toBe("browser");
+
+    const failed = await createPowerUpTrivia(async () => {
+      throw new Error("Google search failed.");
+    });
+    tempDir = failed.tempDir;
+    await rm(unconfigured.tempDir, { recursive: true, force: true });
+    await expect(
+      failed.service.useTriviaPowerUp(failed.host.sessionId, failed.player.participantId, { kind: "google" })
+    ).rejects.toThrow("Google search failed.");
+    const failedView = triviaState(failed.service, failed.host.sessionId, failed.player.participantId);
+    expect(failedView.myPowerUps?.usesRemaining).toBe(3);
+    expect(failedView.myPowerUps?.googleCard).toBeNull();
+  });
+
+  it("hides two wrong trivia answers only for the player who uses fifty-fifty", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "fiftyFifty" });
+    const playerView = triviaState(service, host.sessionId, player.participantId);
+    const hostView = triviaState(service, host.sessionId, host.participantId);
+    const hidden = playerView.myPowerUps?.hiddenOptions ?? [];
+    expect(hidden).toHaveLength(2);
+    expect(hidden).not.toContain("Water");
+    expect(hostView.activeQuestion?.options).toEqual(expect.arrayContaining(hidden));
+    expect(hostView.myPowerUps?.hiddenOptions).toEqual([]);
+  });
+
+  it("gives a blocked player no points, including when they used +1", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, {
+      kind: "block",
+      targetParticipantId: host.participantId
+    });
+    await service.useTriviaPowerUp(host.sessionId, host.participantId, { kind: "plusOne" });
+    const open = triviaState(service, host.sessionId, host.participantId);
+    expect(open.blocks).toEqual([{ blockerId: player.participantId, targetId: host.participantId }]);
+    expect(open.myPowerUps?.plusOneActive).toBe(true);
+    await answerTrivia(service, host.sessionId, host.participantId, player.participantId, "Water", "Water");
+    await service.closeTriviaQuestion(host.sessionId, host.participantId);
+    expect(participantScore(service, host.sessionId, host.participantId)).toBe(0);
+    expect(participantScore(service, host.sessionId, player.participantId)).toBe(1);
+    const closed = triviaState(service, host.sessionId);
+    expect(closed.scoreEffects[host.participantId]).toEqual({ kind: "blocked", points: 0 });
+  });
+
+  it("scores poison, +1, and a wrong poison against only this trivia game", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.setParticipantScore(host.sessionId, host.participantId, host.participantId, 10);
+
+    for (let index = 0; index < 4; index += 1) {
+      const current = triviaState(service, host.sessionId);
+      const correct = current.activeQuestion?.correctAnswer;
+      if (!correct) throw new Error("Expected a question");
+      await answerTrivia(service, host.sessionId, host.participantId, player.participantId, correct, "wrong");
+      await service.closeTriviaQuestion(host.sessionId, host.participantId);
+      await service.nextTriviaQuestion(host.sessionId, host.participantId);
+    }
+    expect(participantScore(service, host.sessionId, host.participantId)).toBe(14);
+
+    await service.useTriviaPowerUp(host.sessionId, host.participantId, { kind: "poison" });
+    const hidden = triviaState(service, host.sessionId, player.participantId);
+    expect(hidden.poison).toBeNull();
+    const poisoned = triviaState(service, host.sessionId);
+    const wrong = poisoned.activeQuestion?.options.find((option) => option !== poisoned.activeQuestion?.correctAnswer);
+    if (!wrong || !poisoned.activeQuestion) throw new Error("Expected a wrong option");
+    await answerTrivia(
+      service,
+      host.sessionId,
+      host.participantId,
+      player.participantId,
+      wrong,
+      poisoned.activeQuestion.correctAnswer
+    );
+    await service.closeTriviaQuestion(host.sessionId, host.participantId);
+    expect(participantScore(service, host.sessionId, host.participantId)).toBe(10);
+    expect(participantScore(service, host.sessionId, player.participantId)).toBe(-1);
+    const revealed = triviaState(service, host.sessionId);
+    expect(revealed.poison).toEqual({ poisonerId: host.participantId });
+    expect(revealed.scoreEffects[host.participantId]).toEqual({ kind: "lostTriviaPoints", points: 4 });
+    expect(revealed.scoreEffects[player.participantId]).toEqual({ kind: "minus", points: 1 });
+  });
+
+  it("adds one extra point for a correct +1 and nothing for a miss", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.useTriviaPowerUp(host.sessionId, host.participantId, { kind: "plusOne" });
+    await answerTrivia(service, host.sessionId, host.participantId, player.participantId, "Water", "Rock");
+    await service.closeTriviaQuestion(host.sessionId, host.participantId);
+    expect(participantScore(service, host.sessionId, host.participantId)).toBe(2);
+    expect(participantScore(service, host.sessionId, player.participantId)).toBe(0);
+    expect(triviaState(service, host.sessionId).scoreEffects[host.participantId]).toEqual({ kind: "plus", points: 2 });
+  });
+
+  it("lets +1 cancel a poison penalty without awarding a point", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "poison" });
+    await service.useTriviaPowerUp(host.sessionId, host.participantId, { kind: "plusOne" });
+    await answerTrivia(service, host.sessionId, host.participantId, player.participantId, "Water", "Rock");
+    await service.closeTriviaQuestion(host.sessionId, host.participantId);
+    expect(participantScore(service, host.sessionId, host.participantId)).toBe(0);
+    expect(participantScore(service, host.sessionId, player.participantId)).toBe(0);
+    expect(triviaState(service, host.sessionId).scoreEffects[host.participantId]).toEqual({ kind: "none", points: 0 });
+    expect(triviaState(service, host.sessionId).scoreEffects[player.participantId]).toEqual({
+      kind: "lostTriviaPoints",
+      points: 0
+    });
+  });
+
+  it("replaces the question on swap and refunds power-ups spent on it", async () => {
+    const setup = await createPowerUpTrivia();
+    tempDir = setup.tempDir;
+    const { service, host, player } = setup;
+    await service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "fiftyFifty" });
+    await service.submitTriviaAnswer(host.sessionId, host.participantId, "Water");
+    await service.useTriviaPowerUp(host.sessionId, host.participantId, { kind: "swap", categoryId: 21 });
+    const swapped = triviaState(service, host.sessionId, player.participantId);
+    expect(swapped.activeQuestion?.id).toBe("q-sports");
+    expect(swapped.questionIndex).toBe(0);
+    expect(swapped.answers).toEqual({});
+    expect(swapped.myPowerUps?.usesRemaining).toBe(3);
+    expect(swapped.myPowerUps?.usedKinds).toEqual([]);
+    expect(swapped.myPowerUps?.hiddenOptions).toEqual([]);
+    const hostView = triviaState(service, host.sessionId, host.participantId);
+    expect(hostView.myPowerUps?.usesRemaining).toBe(2);
+    expect(hostView.myPowerUps?.usedKinds).toEqual(["swap"]);
+
+    await expect(
+      service.useTriviaPowerUp(host.sessionId, host.participantId, { kind: "swap", categoryId: 99 })
+    ).rejects.toThrow("You already used a power-up on this question.");
+    await service.nextTriviaQuestion(host.sessionId, host.participantId);
+    await expect(
+      service.useTriviaPowerUp(host.sessionId, player.participantId, { kind: "swap", categoryId: 99 })
+    ).rejects.toThrow("No question is available in that category.");
+    expect(triviaState(service, host.sessionId, player.participantId).myPowerUps?.usesRemaining).toBe(3);
+    expect(triviaState(service, host.sessionId, host.participantId).myPowerUps?.usesRemaining).toBe(2);
   });
 
   it("removes participant and deletes session when last participant leaves", async () => {

@@ -110,12 +110,75 @@ export type TriviaDifficulty = z.infer<typeof triviaDifficultySchema>;
 export const triviaCategoryModeSchema = z.enum(["all", "single"]);
 export type TriviaCategoryMode = z.infer<typeof triviaCategoryModeSchema>;
 
+export const triviaPowerUpKindSchema = z.enum([
+  "google",
+  "fiftyFifty",
+  "swap",
+  "block",
+  "poison",
+  "plusOne"
+]);
+export type TriviaPowerUpKind = z.infer<typeof triviaPowerUpKindSchema>;
+
+export const triviaUsePowerUpPayloadSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("google") }),
+  z.object({ kind: z.literal("fiftyFifty") }),
+  z.object({ kind: z.literal("swap"), categoryId: z.number().int().positive() }),
+  z.object({ kind: z.literal("block"), targetParticipantId: z.string().min(1) }),
+  z.object({ kind: z.literal("poison") }),
+  z.object({ kind: z.literal("plusOne") })
+]);
+export type TriviaUsePowerUpPayload = z.infer<typeof triviaUsePowerUpPayloadSchema>;
+
+export const triviaGoogleCardSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("result"),
+    title: z.string(),
+    link: z.string(),
+    snippet: z.string()
+  }),
+  z.object({
+    kind: z.literal("browser"),
+    message: z.string(),
+    searchUrl: z.string()
+  })
+]);
+export type TriviaGoogleCard = z.infer<typeof triviaGoogleCardSchema>;
+
+export const triviaScoreEffectSchema = z.object({
+  kind: z.enum(["plus", "minus", "blocked", "none", "lostTriviaPoints"]),
+  points: z.number().int().nonnegative()
+});
+export type TriviaScoreEffect = z.infer<typeof triviaScoreEffectSchema>;
+
+export const triviaMyPowerUpsSchema = z.object({
+  usesRemaining: z.number().int().min(0).max(3),
+  usedKinds: z.array(triviaPowerUpKindSchema),
+  usedOnThisQuestion: z.boolean(),
+  hiddenOptions: z.array(z.string()),
+  googleCard: triviaGoogleCardSchema.nullable(),
+  plusOneActive: z.boolean()
+});
+export type TriviaMyPowerUps = z.infer<typeof triviaMyPowerUpsSchema>;
+
+export const triviaBlockSchema = z.object({
+  blockerId: z.string(),
+  targetId: z.string()
+});
+export type TriviaBlock = z.infer<typeof triviaBlockSchema>;
+
+export const triviaPoisonRevealSchema = z.object({
+  poisonerId: z.string()
+});
+export type TriviaPoisonReveal = z.infer<typeof triviaPoisonRevealSchema>;
+
 export const triviaRoundConfigSchema = z
   .object({
     totalQuestions: z.number().int().positive(),
     categoryMode: triviaCategoryModeSchema,
     categoryId: z.number().int().positive().optional(),
-    difficulties: z.array(triviaDifficultySchema).min(1)
+    difficulties: z.array(triviaDifficultySchema).min(1),
+    powerUpsEnabled: z.boolean().default(false)
   })
   .superRefine((value, ctx) => {
     if (value.categoryMode === "single" && typeof value.categoryId !== "number") {
@@ -147,7 +210,12 @@ export const triviaStateSchema = z.object({
   activeQuestion: triviaQuestionSchema.nullable(),
   answers: z.record(z.string(), z.string()),
   loading: triviaLoadingSchema.nullable(),
-  status: z.enum(["idle", "loading", "questionOpen", "questionClosed", "finished"])
+  status: z.enum(["idle", "loading", "questionOpen", "questionClosed", "finished"]),
+  powerUpsEnabled: z.boolean(),
+  myPowerUps: triviaMyPowerUpsSchema.nullable(),
+  blocks: z.array(triviaBlockSchema),
+  poison: triviaPoisonRevealSchema.nullable(),
+  scoreEffects: z.record(z.string(), triviaScoreEffectSchema)
 });
 export type TriviaState = z.infer<typeof triviaStateSchema>;
 
@@ -2603,6 +2671,7 @@ export const clientEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("trivia:answer"), payload: z.object({ answer: z.string() }) }),
   z.object({ type: z.literal("trivia:closeQuestion"), payload: z.object({}) }),
   z.object({ type: z.literal("trivia:nextQuestion"), payload: z.object({}) }),
+  z.object({ type: z.literal("trivia:usePowerUp"), payload: triviaUsePowerUpPayloadSchema }),
   z.object({
     type: z.literal("wouldYouRather:answer"),
     payload: z.object({ choice: wouldYouRatherChoiceSchema })

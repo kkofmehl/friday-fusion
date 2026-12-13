@@ -291,3 +291,8 @@
 153. User could not read the cards in their hand because they overlapped too much. Assistant separated the hand into a shallow fan with a small gap so each phrase is visible, and lets the row scroll on a narrow screen.
 154. User asked to add Taboo: find a card library first, then make each player's role obvious (clue giver, guesser, or the one buzzer), with large buttons and spoken guesses. Public decks were incomplete or unlicensed, so Friday Fusion got an original US-English deck. One opponent holds the buzzer. Guessers do not type.
 155. User reported the host End game confirmation sometimes sits behind other UI. The dialog is portaled to `document.body` with a z-index above existing overlays so it stays on top of the game board.
+156. User asked for an optional trivia power-up round. Each player may use three of Google, Fifty-fifty, Question swap, Block, Poison, and +1, once each and once per question. A wrong poison removes only points earned in that trivia game. If Google search is not configured, the player is told they can look the question up in their browser.
+
+## 2026-12-13
+
+157. User asked that the Block and Question swap dropdowns appear only after the player clicks that power-up.

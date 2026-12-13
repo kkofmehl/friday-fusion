@@ -1150,6 +1150,8 @@ export const buildApp = async (options: BuildAppOptions = {}): Promise<{
             throw new Error("Only host can move to the next question.");
           }
           await sessionService.nextTriviaQuestion(context.sessionId, context.participantId);
+        } else if (event.type === "trivia:usePowerUp") {
+          await sessionService.useTriviaPowerUp(context.sessionId, context.participantId, event.payload);
         } else if (event.type === "wouldYouRather:answer") {
           await sessionService.submitWouldYouRatherAnswer(
             context.sessionId,

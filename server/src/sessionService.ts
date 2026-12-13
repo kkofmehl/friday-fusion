@@ -51,8 +51,14 @@ import {
   type PictionaryStrokePayload,
   type QueuedGame,
   type SessionState,
+  type TriviaBlock,
+  type TriviaDifficulty,
+  type TriviaGoogleCard,
   type TriviaLoadingState,
+  type TriviaPowerUpKind,
   type TriviaQuestion,
+  type TriviaScoreEffect,
+  type TriviaUsePowerUpPayload,
   type BsCard,
   type MadlibsBlankPrompt,
   type BsRank,
@@ -254,6 +260,7 @@ import {
   type TriviaQuestionLoadProgress,
   type TriviaQuestionLoader
 } from "./triviaQuestionLoader";
+import { createTriviaWebSearch, type TriviaWebSearch } from "./triviaWebSearch";
 
 type ParticipantInternal = {
   id: string;
@@ -290,6 +297,65 @@ type TwoTruthsGameInternal = {
   status: "collecting" | "voting" | "revealed" | "finished";
 };
 
+type TriviaPlayerPowerUps = {
+  usedKinds: TriviaPowerUpKind[];
+  kindThisQuestion: TriviaPowerUpKind | null;
+};
+
+const TRIVIA_POWER_UP_LIMIT = 3;
+
+const freshTriviaPowerUpBookkeeping = (): Pick<
+  TriviaGameInternal,
+  | "powerUpsEnabled"
+  | "difficulties"
+  | "powerUpsByPlayer"
+  | "pointsEarnedThisGame"
+  | "hiddenOptionsByPlayer"
+  | "googleCardByPlayer"
+  | "blocks"
+  | "poisonerId"
+  | "plusOnePlayerIds"
+  | "scoreEffects"
+> => ({
+  powerUpsEnabled: false,
+  difficulties: ["easy", "medium", "hard"],
+  powerUpsByPlayer: {},
+  pointsEarnedThisGame: {},
+  hiddenOptionsByPlayer: {},
+  googleCardByPlayer: {},
+  blocks: [],
+  poisonerId: null,
+  plusOnePlayerIds: [],
+  scoreEffects: {}
+});
+
+const clearTriviaQuestionEffects = (game: TriviaGameInternal): void => {
+  game.hiddenOptionsByPlayer = {};
+  game.googleCardByPlayer = {};
+  game.blocks = [];
+  game.poisonerId = null;
+  game.plusOnePlayerIds = [];
+  game.scoreEffects = {};
+};
+
+const resetTriviaPowerUpsForNextQuestion = (game: TriviaGameInternal): void => {
+  clearTriviaQuestionEffects(game);
+  for (const entry of Object.values(game.powerUpsByPlayer)) {
+    entry.kindThisQuestion = null;
+  }
+};
+
+const shuffleTriviaOptions = <T>(input: T[]): T[] => {
+  const copy = [...input];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const current = copy[i]!;
+    copy[i] = copy[j]!;
+    copy[j] = current;
+  }
+  return copy;
+};
+
 type TriviaGameInternal = {
   id: string;
   type: "trivia";
@@ -301,6 +367,16 @@ type TriviaGameInternal = {
   usedQuestionIds: string[];
   loading: TriviaLoadingState | null;
   status: "idle" | "loading" | "questionOpen" | "questionClosed" | "finished";
+  powerUpsEnabled: boolean;
+  difficulties: TriviaDifficulty[];
+  powerUpsByPlayer: Record<string, TriviaPlayerPowerUps>;
+  pointsEarnedThisGame: Record<string, number>;
+  hiddenOptionsByPlayer: Record<string, string[]>;
+  googleCardByPlayer: Record<string, TriviaGoogleCard>;
+  blocks: TriviaBlock[];
+  poisonerId: string | null;
+  plusOnePlayerIds: string[];
+  scoreEffects: Record<string, TriviaScoreEffect>;
 };
 
 type WouldYouRatherChoiceInternal = "optionA" | "optionB" | "pass";
@@ -1005,12 +1081,23 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
     };
   }
   if (game.type === "trivia") {
+    const powerUps = freshTriviaPowerUpBookkeeping();
     return {
       ...game,
       id: game.id ?? nanoid(6),
       usedQuestionIds: game.usedQuestionIds ?? [],
       loading: game.loading ?? null,
-      totalQuestions: game.totalQuestions ?? (game.questions.length || 1)
+      totalQuestions: game.totalQuestions ?? (game.questions.length || 1),
+      powerUpsEnabled: game.powerUpsEnabled === true,
+      difficulties: game.difficulties ?? powerUps.difficulties,
+      powerUpsByPlayer: game.powerUpsByPlayer ?? {},
+      pointsEarnedThisGame: game.pointsEarnedThisGame ?? {},
+      hiddenOptionsByPlayer: game.hiddenOptionsByPlayer ?? {},
+      googleCardByPlayer: game.googleCardByPlayer ?? {},
+      blocks: game.blocks ?? [],
+      poisonerId: game.poisonerId ?? null,
+      plusOnePlayerIds: game.plusOnePlayerIds ?? [],
+      scoreEffects: game.scoreEffects ?? {}
     };
   }
   if (game.type === "wouldYouRather") {
@@ -2271,6 +2358,7 @@ export class SessionService {
   private sessions = new Map<string, SessionInternal>();
   private readonly store: FileStore<PersistedState>;
   private readonly triviaQuestionLoader: TriviaQuestionLoader;
+  private readonly triviaWebSearch: TriviaWebSearch;
   private readonly dataDirectory: string;
   private onSessionUpdated?: (sessionId: string) => void;
   private profileService?: Pick<ProfileService, "getAvatarViewByUsername" | "normalizeUsername">;
@@ -2288,11 +2376,13 @@ export class SessionService {
   public constructor(
     store: FileStore<PersistedState>,
     triviaQuestionLoader: TriviaQuestionLoader = createTriviaQuestionLoader(),
-    dataDirectory: string = process.env.DATA_DIR ?? "./data"
+    dataDirectory: string = process.env.DATA_DIR ?? "./data",
+    triviaWebSearch: TriviaWebSearch = createTriviaWebSearch()
   ) {
     this.store = store;
     this.triviaQuestionLoader = triviaQuestionLoader;
     this.dataDirectory = dataDirectory;
+    this.triviaWebSearch = triviaWebSearch;
   }
 
   public getDataDirectory(): string {
@@ -2722,7 +2812,8 @@ export class SessionService {
         answers: {},
         usedQuestionIds: previousTrivia?.usedQuestionIds ?? [],
         loading: null,
-        status: "idle"
+        status: "idle",
+        ...freshTriviaPowerUpBookkeeping()
       };
     } else if (game === "wouldYouRather") {
       const previousWouldYouRather = session.games.find(
@@ -4346,6 +4437,7 @@ export class SessionService {
         categoryMode: "all" | "single";
         categoryId?: number;
         difficulties: Array<"easy" | "medium" | "hard">;
+        powerUpsEnabled?: boolean;
       }
   ): Promise<void> {
     const session = this.getSessionOrThrow(sessionId);
@@ -4361,7 +4453,11 @@ export class SessionService {
         difficulties: ["easy", "medium", "hard"] as Array<"easy" | "medium" | "hard">
       }
       : config;
+    const powerUpsEnabled = typeof config === "number" ? false : config.powerUpsEnabled === true;
 
+    Object.assign(game, freshTriviaPowerUpBookkeeping());
+    game.powerUpsEnabled = powerUpsEnabled;
+    game.difficulties = [...roundConfig.difficulties];
     game.totalQuestions = roundConfig.totalQuestions;
     game.questions = [];
     game.questionIndex = 0;
@@ -4425,15 +4521,7 @@ export class SessionService {
     if (!allParticipantsAnswered) {
       throw new Error("Not all participants have answered.");
     }
-    const correctAnswer = game.activeQuestion.correctAnswer;
-    Object.entries(game.answers).forEach(([participantId, answer]) => {
-      if (answer === correctAnswer) {
-        const participant = session.participants.find((item) => item.id === participantId);
-        if (participant) {
-          participant.score += 1;
-        }
-      }
-    });
+    this.applyTriviaScores(session, game);
     game.status = "questionClosed";
     session.updatedAt = Date.now();
     await this.persist();
@@ -4456,9 +4544,244 @@ export class SessionService {
     game.questionIndex = nextIndex;
     game.activeQuestion = nextQuestion ?? null;
     game.answers = {};
+    resetTriviaPowerUpsForNextQuestion(game);
     game.status = nextQuestion ? "questionOpen" : "finished";
     session.updatedAt = Date.now();
     await this.persist();
+  }
+
+  public async useTriviaPowerUp(
+    sessionId: string,
+    participantId: string,
+    payload: TriviaUsePowerUpPayload
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const game = session.games[0];
+    if (game?.type !== "trivia") {
+      throw new Error("Trivia game is not active.");
+    }
+    const entry = this.assertTriviaPowerUpAvailable(game, participantId, payload.kind);
+    const question = game.activeQuestion;
+    if (!question) {
+      throw new Error("No trivia question is open.");
+    }
+
+    if (payload.kind === "google" || payload.kind === "fiftyFifty") {
+      if (typeof game.answers[participantId] === "string") {
+        throw new Error("Use this power-up before you answer.");
+      }
+    }
+
+    if (payload.kind === "google") {
+      const card = await this.triviaWebSearch(question.question);
+      this.spendTriviaPowerUp(entry, payload.kind);
+      game.googleCardByPlayer[participantId] = card;
+    } else if (payload.kind === "fiftyFifty") {
+      const wrongOptions = question.options.filter((option) => option !== question.correctAnswer);
+      game.hiddenOptionsByPlayer[participantId] = shuffleTriviaOptions(wrongOptions).slice(0, 2);
+      this.spendTriviaPowerUp(entry, payload.kind);
+    } else if (payload.kind === "swap") {
+      const excluded = new Set(game.usedQuestionIds);
+      excluded.add(question.id);
+      const picked = await this.triviaQuestionLoader(
+        {
+          totalQuestions: 1,
+          categoryMode: "single",
+          categoryId: payload.categoryId,
+          difficulties: game.difficulties.length > 0 ? game.difficulties : ["easy", "medium", "hard"]
+        },
+        excluded
+      );
+      const replacement = picked[0];
+      if (!replacement) {
+        throw new Error("No question is available in that category.");
+      }
+      this.spendTriviaPowerUp(entry, payload.kind);
+      this.refundOtherTriviaPowerUps(game, participantId);
+      clearTriviaQuestionEffects(game);
+      const usedQuestionIds = new Set(game.usedQuestionIds);
+      usedQuestionIds.add(replacement.id);
+      game.usedQuestionIds = [...usedQuestionIds];
+      game.questions[game.questionIndex] = replacement;
+      game.activeQuestion = replacement;
+      game.answers = {};
+    } else if (payload.kind === "block") {
+      const target = activeParticipants(session).find((player) => player.id === payload.targetParticipantId);
+      if (!target) {
+        throw new Error("Choose an active player to block.");
+      }
+      if (target.id === participantId) {
+        throw new Error("You cannot block yourself.");
+      }
+      if (game.blocks.some((block) => block.targetId === target.id)) {
+        throw new Error("That player is already blocked.");
+      }
+      this.spendTriviaPowerUp(entry, payload.kind);
+      game.blocks = [...game.blocks, { blockerId: participantId, targetId: target.id }];
+    } else if (payload.kind === "poison") {
+      if (game.poisonerId) {
+        throw new Error("This question is already poisoned.");
+      }
+      this.spendTriviaPowerUp(entry, payload.kind);
+      game.poisonerId = participantId;
+    } else {
+      this.spendTriviaPowerUp(entry, payload.kind);
+      if (!game.plusOnePlayerIds.includes(participantId)) {
+        game.plusOnePlayerIds = [...game.plusOnePlayerIds, participantId];
+      }
+    }
+
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  private toPublicTriviaState(game: TriviaGameInternal, viewerParticipantId?: string) {
+    const viewerEntry = viewerParticipantId ? game.powerUpsByPlayer[viewerParticipantId] : undefined;
+    const questionClosed = game.status === "questionClosed";
+    return {
+      questionIndex: game.questionIndex,
+      totalQuestions: game.totalQuestions,
+      activeQuestion: game.activeQuestion,
+      answers: game.answers,
+      loading: game.loading,
+      status: game.status,
+      powerUpsEnabled: game.powerUpsEnabled,
+      myPowerUps:
+        game.powerUpsEnabled && viewerParticipantId
+          ? {
+            usesRemaining: Math.max(0, TRIVIA_POWER_UP_LIMIT - (viewerEntry?.usedKinds.length ?? 0)),
+            usedKinds: viewerEntry?.usedKinds ?? [],
+            usedOnThisQuestion: Boolean(viewerEntry?.kindThisQuestion),
+            hiddenOptions: game.hiddenOptionsByPlayer[viewerParticipantId] ?? [],
+            googleCard: game.googleCardByPlayer[viewerParticipantId] ?? null,
+            plusOneActive: game.plusOnePlayerIds.includes(viewerParticipantId)
+          }
+          : null,
+      blocks: game.blocks,
+      poison: questionClosed && game.poisonerId ? { poisonerId: game.poisonerId } : null,
+      scoreEffects: questionClosed && game.powerUpsEnabled ? game.scoreEffects : {}
+    };
+  }
+
+  private applyTriviaScores(session: SessionInternal, game: TriviaGameInternal): void {
+    const correctAnswer = game.activeQuestion?.correctAnswer;
+    if (!correctAnswer) {
+      return;
+    }
+    if (!game.powerUpsEnabled) {
+      Object.entries(game.answers).forEach(([answerParticipantId, answer]) => {
+        if (answer !== correctAnswer) {
+          return;
+        }
+        const participant = session.participants.find((item) => item.id === answerParticipantId);
+        if (participant) {
+          participant.score += 1;
+        }
+      });
+      game.scoreEffects = {};
+      return;
+    }
+
+    const blocked = new Set(game.blocks.map((block) => block.targetId));
+    const effects: Record<string, TriviaScoreEffect> = {};
+    for (const [answerParticipantId, answer] of Object.entries(game.answers)) {
+      const participant = session.participants.find((item) => item.id === answerParticipantId);
+      if (!participant) {
+        continue;
+      }
+      const correct = answer === correctAnswer;
+      const plusOne = game.plusOnePlayerIds.includes(answerParticipantId);
+      if (blocked.has(answerParticipantId)) {
+        effects[answerParticipantId] = { kind: "blocked", points: 0 };
+        continue;
+      }
+      const addEarned = (points: number): void => {
+        game.pointsEarnedThisGame[answerParticipantId] =
+          (game.pointsEarnedThisGame[answerParticipantId] ?? 0) + points;
+      };
+      if (!game.poisonerId) {
+        if (correct) {
+          const points = plusOne ? 2 : 1;
+          participant.score += points;
+          addEarned(points);
+          effects[answerParticipantId] = { kind: "plus", points };
+        } else {
+          effects[answerParticipantId] = { kind: "none", points: 0 };
+        }
+        continue;
+      }
+      if (answerParticipantId === game.poisonerId) {
+        if (correct) {
+          participant.score += 1;
+          addEarned(1);
+          effects[answerParticipantId] = { kind: "plus", points: 1 };
+        } else {
+          const lost = game.pointsEarnedThisGame[answerParticipantId] ?? 0;
+          participant.score -= lost;
+          game.pointsEarnedThisGame[answerParticipantId] = 0;
+          effects[answerParticipantId] = { kind: "lostTriviaPoints", points: lost };
+        }
+        continue;
+      }
+      if (correct) {
+        participant.score -= 1;
+        if (plusOne) {
+          participant.score += 1;
+          addEarned(1);
+          effects[answerParticipantId] = { kind: "none", points: 0 };
+        } else {
+          effects[answerParticipantId] = { kind: "minus", points: 1 };
+        }
+      } else {
+        effects[answerParticipantId] = { kind: "none", points: 0 };
+      }
+    }
+    game.scoreEffects = effects;
+  }
+
+  private assertTriviaPowerUpAvailable(
+    game: TriviaGameInternal,
+    participantId: string,
+    kind: TriviaPowerUpKind
+  ): TriviaPlayerPowerUps {
+    if (!game.powerUpsEnabled) {
+      throw new Error("Power-ups are not enabled for this round.");
+    }
+    if (game.status !== "questionOpen" || !game.activeQuestion) {
+      throw new Error("No trivia question is open.");
+    }
+    const existing = game.powerUpsByPlayer[participantId];
+    const entry = existing ?? { usedKinds: [], kindThisQuestion: null };
+    if (!existing) {
+      game.powerUpsByPlayer[participantId] = entry;
+    }
+    if (entry.kindThisQuestion) {
+      throw new Error("You already used a power-up on this question.");
+    }
+    if (entry.usedKinds.includes(kind)) {
+      throw new Error("You already used that power-up.");
+    }
+    if (entry.usedKinds.length >= TRIVIA_POWER_UP_LIMIT) {
+      throw new Error("You have no power-ups left.");
+    }
+    return entry;
+  }
+
+  private spendTriviaPowerUp(entry: TriviaPlayerPowerUps, kind: TriviaPowerUpKind): void {
+    entry.usedKinds = [...entry.usedKinds, kind];
+    entry.kindThisQuestion = kind;
+  }
+
+  private refundOtherTriviaPowerUps(game: TriviaGameInternal, keeperId: string): void {
+    for (const [playerId, entry] of Object.entries(game.powerUpsByPlayer)) {
+      if (playerId === keeperId || !entry.kindThisQuestion) {
+        continue;
+      }
+      const used = entry.kindThisQuestion;
+      entry.usedKinds = entry.usedKinds.filter((kind) => kind !== used);
+      entry.kindThisQuestion = null;
+    }
   }
 
   private wouldYouRatherResultsFor(
@@ -8945,14 +9268,7 @@ export class SessionService {
         activeGame: "trivia",
         gameState: {
           type: "trivia",
-          state: {
-            questionIndex: game.questionIndex,
-            totalQuestions: game.totalQuestions,
-            activeQuestion: game.activeQuestion,
-            answers: game.answers,
-            loading: game.loading,
-            status: game.status
-          }
+          state: this.toPublicTriviaState(game, viewerParticipantId)
         }
       };
     }

@@ -3,6 +3,14 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import type { Participant, SessionState, TriviaState } from "../../../shared/contracts";
 import { TriviaGame } from "./TriviaGame";
 
+const noPowerUps = {
+  powerUpsEnabled: false,
+  myPowerUps: null,
+  blocks: [],
+  poison: null,
+  scoreEffects: {}
+};
+
 const question = {
   id: "q1",
   category: "science",
@@ -29,7 +37,8 @@ const session: SessionState = {
       activeQuestion: question,
       answers: {},
       loading: null,
-      status: "questionOpen"
+      status: "questionOpen",
+      ...noPowerUps
     }
   }
 };
@@ -102,6 +111,7 @@ describe("TriviaGame", () => {
           answers: {},
           loading: null,
           status: "questionOpen",
+          ...noPowerUps,
           ...stateOverrides
         }
       }
@@ -147,7 +157,8 @@ describe("TriviaGame", () => {
           activeQuestion: question,
           answers,
           loading: null,
-          status: "questionOpen"
+          status: "questionOpen",
+          ...noPowerUps
         }
       }
     });
@@ -194,7 +205,8 @@ describe("TriviaGame", () => {
           activeQuestion: null,
           answers: {},
           loading: null,
-          status: "idle"
+          status: "idle",
+          ...noPowerUps
         }
       }
     };
@@ -217,7 +229,8 @@ describe("TriviaGame", () => {
         totalQuestions: 10,
         categoryMode: "all",
         categoryId: undefined,
-        difficulties: ["easy"]
+        difficulties: ["easy"],
+        powerUpsEnabled: false
       }
     });
   });
@@ -237,7 +250,8 @@ describe("TriviaGame", () => {
             completedCalls: 1,
             message: "Loaded batch 1 of 3."
           },
-          status: "loading"
+          status: "loading",
+          ...noPowerUps
         }
       }
     };
@@ -253,5 +267,164 @@ describe("TriviaGame", () => {
     expect(screen.getByText("Loaded batch 1 of 3.")).toBeDefined();
     expect(screen.getByText("1/3 API calls complete (33%)")).toBeDefined();
     expect(screen.getByRole("progressbar")).toBeDefined();
+  });
+
+  it("sends power-ups when the host includes them", async () => {
+    const send = vi.fn();
+    const poweredSession: SessionState = {
+      ...session,
+      gameState: {
+        type: "trivia",
+        state: {
+          ...requireTriviaState(session),
+          powerUpsEnabled: true,
+          myPowerUps: {
+            usesRemaining: 3,
+            usedKinds: [],
+            usedOnThisQuestion: false,
+            hiddenOptions: ["Earth", "Jupiter"],
+            googleCard: {
+              kind: "result",
+              title: "Red Planet",
+              link: "https://example.com/mars",
+              snippet: "Mars is red."
+            },
+            plusOneActive: true
+          }
+        }
+      }
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [{ id: 21, name: "Sports" }]
+      } as Response)
+    );
+    render(
+      <TriviaGame
+        session={poweredSession}
+        currentParticipantId="p2"
+        isHost={false}
+        send={send}
+        apiBase="http://localhost:3000"
+      />
+    );
+
+    expect(screen.queryByRole("button", { name: "Earth" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Mars" })).toBeDefined();
+    expect(screen.getByText("A correct answer is worth one extra point.")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Red Planet" })).toBeDefined();
+    expect(screen.getByText("Mars is red.")).toBeDefined();
+
+    expect(screen.queryByLabelText("Swap category")).toBeNull();
+    expect(screen.queryByLabelText("Player")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Google" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fifty-fifty" }));
+    fireEvent.click(screen.getByRole("button", { name: "Poison" }));
+    fireEvent.click(screen.getByRole("button", { name: "+1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Question swap" }));
+    expect(await screen.findByRole("option", { name: "Sports" })).toBeDefined();
+    expect(screen.queryByLabelText("Player")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Swap category"), { target: { value: "21" } });
+    fireEvent.click(screen.getByRole("button", { name: "Swap question" }));
+    fireEvent.click(screen.getByRole("button", { name: "Block" }));
+    expect(screen.queryByLabelText("Swap category")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Player"), { target: { value: "p1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Block player" }));
+
+    expect(send).toHaveBeenCalledWith({ type: "trivia:usePowerUp", payload: { kind: "google" } });
+    expect(send).toHaveBeenCalledWith({ type: "trivia:usePowerUp", payload: { kind: "fiftyFifty" } });
+    expect(send).toHaveBeenCalledWith({ type: "trivia:usePowerUp", payload: { kind: "poison" } });
+    expect(send).toHaveBeenCalledWith({ type: "trivia:usePowerUp", payload: { kind: "plusOne" } });
+    expect(send).toHaveBeenCalledWith({
+      type: "trivia:usePowerUp",
+      payload: { kind: "swap", categoryId: 21 }
+    });
+    expect(send).toHaveBeenCalledWith({
+      type: "trivia:usePowerUp",
+      payload: { kind: "block", targetParticipantId: "p1" }
+    });
+  });
+
+  it("shows the browser fallback and a poisoned review", () => {
+    const closedSession: SessionState = {
+      ...session,
+      gameState: {
+        type: "trivia",
+        state: {
+          ...requireTriviaState(session),
+          powerUpsEnabled: true,
+          status: "questionClosed",
+          answers: { p1: "Earth", p2: "Mars" },
+          myPowerUps: {
+            usesRemaining: 2,
+            usedKinds: ["google"],
+            usedOnThisQuestion: true,
+            hiddenOptions: [],
+            googleCard: {
+              kind: "browser",
+              message: "Google search isn't set up on this server. You can look this question up in your browser.",
+              searchUrl: "https://www.google.com/search?q=mars"
+            },
+            plusOneActive: false
+          },
+          blocks: [{ blockerId: "p2", targetId: "p1" }],
+          poison: { poisonerId: "p2" },
+          scoreEffects: {
+            p1: { kind: "minus", points: 1 },
+            p2: { kind: "lostTriviaPoints", points: 4 }
+          }
+        }
+      }
+    };
+    render(
+      <TriviaGame
+        session={closedSession}
+        currentParticipantId="p2"
+        isHost={false}
+        send={vi.fn()}
+        apiBase="http://localhost:3000"
+      />
+    );
+    expect(screen.getByText(/look this question up in your browser/)).toBeDefined();
+    expect(screen.getByRole("link", { name: "Search Google" }).getAttribute("href")).toBe(
+      "https://www.google.com/search?q=mars"
+    );
+    expect(screen.getByText(/This question was poisoned by/)).toBeDefined();
+    expect(screen.getByText("-1")).toBeDefined();
+    expect(screen.getByText("Lost 4 trivia points")).toBeDefined();
+  });
+
+  it("includes power-ups when the host checks the option", () => {
+    const send = vi.fn();
+    const idleSession: SessionState = {
+      ...session,
+      gameState: {
+        type: "trivia",
+        state: {
+          ...requireTriviaState(session),
+          activeQuestion: null,
+          status: "idle"
+        }
+      }
+    };
+    render(
+      <TriviaGame session={idleSession} currentParticipantId="p1" isHost={true} send={send} apiBase="http://localhost:3000" />
+    );
+    fireEvent.click(screen.getByLabelText("Include power-ups"));
+    fireEvent.click(screen.getByRole("button", { name: "Start round" }));
+    expect(send).toHaveBeenCalledWith({
+      type: "trivia:start",
+      payload: {
+        totalQuestions: 5,
+        categoryMode: "all",
+        categoryId: undefined,
+        difficulties: ["easy", "medium", "hard"],
+        powerUpsEnabled: true
+      }
+    });
   });
 });

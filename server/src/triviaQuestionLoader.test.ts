@@ -279,6 +279,33 @@ describe("createTriviaQuestionLoader", () => {
     expect(questions).toHaveLength(1);
     expect(questions[0]?.correctAnswer).toBe("Blue");
   });
+
+  it("filters local fallback questions when a single category is requested", async () => {
+    process.env.NODE_ENV = "test";
+    process.env.TRIVIA_SOURCE = "local";
+    const loader = createTriviaQuestionLoader();
+    const sports = await loader(
+      {
+        totalQuestions: 20,
+        categoryMode: "single",
+        categoryId: 21,
+        difficulties: ["easy", "medium", "hard"]
+      },
+      new Set()
+    );
+    expect(sports.length).toBeGreaterThan(0);
+    expect(sports.every((question) => question.category === "sports")).toBe(true);
+
+    const mixed = await loader(
+      {
+        totalQuestions: 70,
+        categoryMode: "all",
+        difficulties: ["easy", "medium", "hard"]
+      },
+      new Set()
+    );
+    expect(new Set(mixed.map((question) => question.category)).size).toBeGreaterThan(1);
+  });
 });
 
 describe("createTriviaCategoryLoader", () => {
