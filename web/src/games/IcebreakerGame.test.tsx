@@ -171,6 +171,59 @@ describe("IcebreakerGame", () => {
     });
   });
 
+  it("discards a pending picture and submits text without uploading", () => {
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      writable: true,
+      value: () => "blob:preview"
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      writable: true,
+      value: () => undefined
+    });
+    const send = vi.fn();
+    const session: SessionState = {
+      ...baseSession(),
+      gameState: {
+        type: "icebreaker",
+        state: {
+          questionIndex: 0,
+          totalQuestions: 2,
+          activeQuestion: { id: "ib-1", text: "What makes you smile?" },
+          submittedParticipantIds: [],
+          revealed: [],
+          usedQuestionIds: ["ib-1"],
+          status: "collecting"
+        }
+      }
+    };
+    const { container } = render(
+      <IcebreakerGame
+        session={session}
+        currentParticipantId="p2"
+        isHost={false}
+        send={send}
+        apiBase="http://localhost:3000"
+      />
+    );
+    const input = screen.getByLabelText("Optional image") as HTMLInputElement;
+    const file = new File(["pixels"], "smile.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(container.querySelector(".icebreaker-preview")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Discard picture" }));
+    expect(container.querySelector(".icebreaker-preview")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Discard picture" })).toBeNull();
+    expect(input.value).toBe("");
+    fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "Sunshine" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(send).toHaveBeenCalledWith({
+      type: "icebreaker:submit",
+      payload: { text: "Sunshine", imageFileId: null }
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("confirms before next question when a submitted player has not been revealed", () => {
     const send = vi.fn();
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);

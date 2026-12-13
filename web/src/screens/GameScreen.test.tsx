@@ -126,7 +126,11 @@ describe("GameScreen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "End game" }));
     expect(send).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: /end game/i })).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: /end game/i });
+    const backdrop = dialog.parentElement;
+    expect(backdrop).toBeTruthy();
+    expect(backdrop?.parentElement).toBe(document.body);
+    expect(backdrop?.classList.contains("confirm-modal-backdrop--front")).toBe(true);
     expect(screen.getByText(/returns everyone to the lobby/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));

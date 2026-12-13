@@ -366,3 +366,7 @@ Return: files changed, brief summary of behavior, test commands run and results,
 ---
 
 **2026-12-12:** Let's update the UI for Catchphrase. This game is traditionally played with a plastic device that has the word and a button to press and is passed around. Every other player in the circle is on a team. Let's use a similiar UI to Apples to apples. Players in a circle and the "device" moving around the table. When it's a person's turn with the device, make it look like they are looking at the device. Make it very clear for each guesser that they should be guessing and very clear for the members of the other team to stay quiet because it isn't their turn.
+
+---
+
+**2026-12-12:** When ever there is an option to submit a picture as an answer (i.e. in icebreaker questions). I need to add a control that will allow the user to discard the picture.

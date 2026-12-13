@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { ClientEvent, GameType, SessionState } from "../../../shared/contracts";
 import { PlayerList } from "../components/PlayerList";
 import { SessionQueuePanel } from "../components/SessionQueuePanel";
@@ -628,43 +629,46 @@ export function GameScreen({
             )}
           </div>
         </aside>
-        {showEndGameConfirm ? (
-          <div
-            className="confirm-modal-backdrop"
-            role="presentation"
-            onClick={() => setShowEndGameConfirm(false)}
-          >
-            <div
-              className="confirm-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="end-game-confirm-title"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <h3 id="end-game-confirm-title">End game?</h3>
-              <p>This ends the current game and returns everyone to the lobby.</p>
-              <div className="confirm-modal-actions">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setShowEndGameConfirm(false)}
+        {showEndGameConfirm
+          ? createPortal(
+              <div
+                className="confirm-modal-backdrop confirm-modal-backdrop--front"
+                role="presentation"
+                onClick={() => setShowEndGameConfirm(false)}
+              >
+                <div
+                  className="confirm-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="end-game-confirm-title"
+                  onClick={(event) => event.stopPropagation()}
                 >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => {
-                    setShowEndGameConfirm(false);
-                    send({ type: "game:end", payload: {} });
-                  }}
-                >
-                  End game
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
+                  <h3 id="end-game-confirm-title">End game?</h3>
+                  <p>This ends the current game and returns everyone to the lobby.</p>
+                  <div className="confirm-modal-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setShowEndGameConfirm(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        setShowEndGameConfirm(false);
+                        send({ type: "game:end", payload: {} });
+                      }}
+                    >
+                      End game
+                    </button>
+                  </div>
+                </div>
+              </div>,
+              document.body
+            )
+          : null}
         {showMyProfile && (
           <MyProfilePanel
             apiBase={apiBase}

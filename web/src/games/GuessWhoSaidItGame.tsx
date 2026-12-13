@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent } from "react";
 import type { ClientEvent, SessionState } from "../../../shared/contracts";
 import { PlayerName } from "../components/PlayerName";
@@ -27,6 +27,7 @@ export function GuessWhoSaidItGame({
   const [answerText, setAnswerText] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [submitBusy, setSubmitBusy] = useState(false);
   const [draftVotes, setDraftVotes] = useState<Record<string, string>>({});
 
@@ -149,6 +150,13 @@ export function GuessWhoSaidItGame({
       return;
     }
     send({ type: "guessWhoSaidIt:submitAnswer", payload: { text, imageFileId } });
+  };
+
+  const discardPicture = () => {
+    setPendingFile(null);
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
   };
 
   const statusLabel =
@@ -458,11 +466,24 @@ export function GuessWhoSaidItGame({
                 </label>
                 <input
                   id="guess-who-image"
+                  ref={imageInputRef}
                   type="file"
                   accept="image/jpeg,image/png,image/gif,image/webp"
                   onChange={(event) => setPendingFile(event.target.files?.[0] ?? null)}
                 />
-                {previewUrl && <img className="icebreaker-preview" src={previewUrl} alt="" />}
+                {previewUrl && (
+                  <div className="icebreaker-preview-row">
+                    <img className="icebreaker-preview" src={previewUrl} alt="" />
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={submitBusy}
+                      onClick={discardPicture}
+                    >
+                      Discard picture
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn btn-primary"

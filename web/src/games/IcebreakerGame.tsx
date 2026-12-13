@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClipboardEvent } from "react";
 import {
   ICEBREAKER_PROMPT_MAX_CHARS,
@@ -31,6 +31,7 @@ export function IcebreakerGame({
   const [answerText, setAnswerText] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [revealTargetId, setRevealTargetId] = useState("");
   const [submitBusy, setSubmitBusy] = useState(false);
   const [idleSetup, setIdleSetup] = useState<"mode" | "stock" | "custom">("mode");
@@ -173,6 +174,13 @@ export function IcebreakerGame({
       return;
     }
     send({ type: "icebreaker:submit", payload: { text, imageFileId } });
+  };
+
+  const discardPicture = () => {
+    setPendingFile(null);
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
   };
 
   const statusLabel =
@@ -406,12 +414,23 @@ export function IcebreakerGame({
                   </label>
                   <input
                     id="icebreaker-image"
+                    ref={imageInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/gif,image/webp"
                     onChange={(event) => setPendingFile(event.target.files?.[0] ?? null)}
                   />
                   {previewUrl && (
-                    <img className="icebreaker-preview" src={previewUrl} alt="" />
+                    <div className="icebreaker-preview-row">
+                      <img className="icebreaker-preview" src={previewUrl} alt="" />
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        disabled={submitBusy}
+                        onClick={discardPicture}
+                      >
+                        Discard picture
+                      </button>
+                    </div>
                   )}
                   <button
                     type="button"
