@@ -191,6 +191,14 @@ const GAMES: GameOption[] = [
     beta: true
   },
   {
+    id: "clue",
+    title: "Clue",
+    description:
+      "Solve the mansion murder: who, where, and with what. Roll one die, move, and suggest. A wrong accusation knocks you out. 3–6 players.",
+    iconSrc: "/game_icons/clue.png",
+    beta: true
+  },
+  {
     id: "yahtzee",
     title: "Yahtzee",
     description:

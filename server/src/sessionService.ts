@@ -179,6 +179,25 @@ import {
   type CodenamesGameInternal
 } from "./codenamesGame";
 import { CODENAMES_MIN_PLAYERS } from "../../shared/codenamesLogic";
+import { CLUE_MAX_PLAYERS, CLUE_MIN_PLAYERS } from "../../shared/clueLogic";
+import type { ClueLocation, ClueRoomId, ClueSuspectId, ClueWeaponId } from "../../shared/clueLogic";
+import {
+  applyClueScores,
+  clueAccuse,
+  clueAssignRemaining,
+  clueClaim,
+  clueEndTurn,
+  clueMove,
+  clueNote,
+  cluePassage,
+  clueRoll,
+  clueShow,
+  clueSuggest,
+  createClueGame,
+  hydrateClueGame,
+  toPublicClueState,
+  type ClueGameInternal
+} from "./clueGame";
 import { pickFriendlyFeudWinners } from "../../shared/friendlyFeudLogic";
 import {
   applyWheelOfFortuneScores,
@@ -907,7 +926,8 @@ type GameInternal =
   | BadAdviceGameInternal
   | WheelOfFortuneGameInternal
   | TrivialPursuitGameInternal
-  | CodenamesGameInternal;
+  | CodenamesGameInternal
+  | ClueGameInternal;
 
 // NOTE: Stored as an array even though the UI currently only allows one active
 // game at a time. This keeps the room open for true multi-game-per-session
@@ -1802,6 +1822,9 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
   }
   if (game.type === "codenames") {
     return hydrateCodenamesGame(game as CodenamesGameInternal);
+  }
+  if (game.type === "clue") {
+    return hydrateClueGame(game);
   }
   if (game.type === "badAdvice") {
     const g = game as BadAdviceGameInternal;
@@ -3470,6 +3493,12 @@ export class SessionService {
         throw new Error("Codenames needs at least four active players.");
       }
       next = createCodenamesGame();
+    } else if (game === "clue") {
+      const actives = activeParticipants(session);
+      if (actives.length < CLUE_MIN_PLAYERS || actives.length > CLUE_MAX_PLAYERS) {
+        throw new Error("Clue needs three to six active players.");
+      }
+      next = createClueGame(actives.map((participant) => participant.id));
     } else {
       throw new Error(`Unknown game type: ${String(game)}`);
     }
@@ -11028,6 +11057,18 @@ export class SessionService {
       };
     }
 
+    if (game.type === "clue") {
+      applyClueScores(session.participants, game);
+      return {
+        ...base,
+        activeGame: "clue",
+        gameState: {
+          type: "clue",
+          state: toPublicClueState(game, viewerParticipantId ?? null)
+        }
+      };
+    }
+
     if (game.type === "taboo") {
       if (game.status === "teamSetup") {
         return {
@@ -12155,6 +12196,107 @@ export class SessionService {
     this.applyCodenamesScores(session, game);
     codenamesNewBoard(game);
     await this.codenamesPersist(session);
+  }
+
+  private getClueGame(session: SessionInternal): ClueGameInternal {
+    const game = session.games[0];
+    if (game?.type !== "clue") {
+      throw new Error("Clue is not active.");
+    }
+    return game;
+  }
+
+  private async cluePersist(session: SessionInternal): Promise<void> {
+    const game = session.games[0];
+    if (game?.type === "clue") {
+      applyClueScores(session.participants, game);
+    }
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async clueClaim(sessionId: string, participantId: string, suspectId: ClueSuspectId): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueClaim(this.getClueGame(session), participantId, suspectId);
+    await this.cluePersist(session);
+  }
+
+  public async clueDeal(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    if (!session.participants.some((participant) => participant.id === participantId && participant.isHost)) {
+      throw new Error("Only the host can assign the remaining suspects.");
+    }
+    clueAssignRemaining(this.getClueGame(session));
+    await this.cluePersist(session);
+  }
+
+  public async clueRoll(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueRoll(this.getClueGame(session), participantId);
+    await this.cluePersist(session);
+  }
+
+  public async clueMove(sessionId: string, participantId: string, location: ClueLocation): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueMove(this.getClueGame(session), participantId, location);
+    await this.cluePersist(session);
+  }
+
+  public async cluePassage(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    cluePassage(this.getClueGame(session), participantId);
+    await this.cluePersist(session);
+  }
+
+  public async clueSuggest(
+    sessionId: string,
+    participantId: string,
+    suspectId: ClueSuspectId,
+    weaponId: ClueWeaponId
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueSuggest(this.getClueGame(session), participantId, suspectId, weaponId);
+    await this.cluePersist(session);
+  }
+
+  public async clueShow(sessionId: string, participantId: string, cardId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueShow(this.getClueGame(session), participantId, cardId);
+    await this.cluePersist(session);
+  }
+
+  public async clueAccuse(
+    sessionId: string,
+    participantId: string,
+    suspectId: ClueSuspectId,
+    weaponId: ClueWeaponId,
+    roomId: ClueRoomId
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueAccuse(this.getClueGame(session), participantId, suspectId, weaponId, roomId);
+    await this.cluePersist(session);
+  }
+
+  public async clueNote(sessionId: string, participantId: string, cardId: string, checked: boolean): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueNote(this.getClueGame(session), participantId, cardId, checked);
+    await this.cluePersist(session);
+  }
+
+  public async clueEndTurn(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    clueEndTurn(this.getClueGame(session), participantId);
+    await this.cluePersist(session);
   }
 }
 

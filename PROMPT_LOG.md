@@ -296,3 +296,4 @@
 ## 2026-12-13
 
 157. User asked that the Block and Question swap dropdowns appear only after the player clicks that power-up.
+158. User asked to add classic Clue: a mansion board, private hands, suggestions and accusations, and a way to read the rules at any time. Assistant added the classic 3–6 player game with one die, secret passages, a per-player notebook, and an always-available rules dialog.

@@ -1481,6 +1481,42 @@ export const buildApp = async (options: BuildAppOptions = {}): Promise<{
           await sessionService.codenamesEndTurn(context.sessionId, context.participantId);
         } else if (event.type === "codenames:newBoard") {
           await sessionService.codenamesNewBoard(context.sessionId, context.participantId);
+        } else if (event.type === "clue:claim") {
+          await sessionService.clueClaim(context.sessionId, context.participantId, event.payload.suspectId);
+        } else if (event.type === "clue:deal") {
+          await sessionService.clueDeal(context.sessionId, context.participantId);
+        } else if (event.type === "clue:roll") {
+          await sessionService.clueRoll(context.sessionId, context.participantId);
+        } else if (event.type === "clue:move") {
+          await sessionService.clueMove(context.sessionId, context.participantId, event.payload.location);
+        } else if (event.type === "clue:passage") {
+          await sessionService.cluePassage(context.sessionId, context.participantId);
+        } else if (event.type === "clue:suggest") {
+          await sessionService.clueSuggest(
+            context.sessionId,
+            context.participantId,
+            event.payload.suspectId,
+            event.payload.weaponId
+          );
+        } else if (event.type === "clue:show") {
+          await sessionService.clueShow(context.sessionId, context.participantId, event.payload.cardId);
+        } else if (event.type === "clue:accuse") {
+          await sessionService.clueAccuse(
+            context.sessionId,
+            context.participantId,
+            event.payload.suspectId,
+            event.payload.weaponId,
+            event.payload.roomId
+          );
+        } else if (event.type === "clue:note") {
+          await sessionService.clueNote(
+            context.sessionId,
+            context.participantId,
+            event.payload.cardId,
+            event.payload.checked
+          );
+        } else if (event.type === "clue:endTurn") {
+          await sessionService.clueEndTurn(context.sessionId, context.participantId);
         } else if (event.type === "monopolyDeal:setWager") {
           await sessionService.monopolyDealSetWager(
             context.sessionId,

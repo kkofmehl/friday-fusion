@@ -131,6 +131,18 @@ const resolveTurnTag = (session: SessionState, participantId: string): TurnTag |
       return { label: "Challenging", tone: "voter" };
     }
   }
+  if (session.gameState.type === "clue") {
+    const st = session.gameState.state;
+    if (st.eliminatedParticipantIds.includes(participantId) && st.status !== "finished") {
+      return { label: "Out", tone: "voter" };
+    }
+    if (st.status === "playing" && st.phase === "disprove" && st.disproverId === participantId) {
+      return { label: "Show a card", tone: "answerer" };
+    }
+    if (st.status === "playing" && st.currentParticipantId === participantId) {
+      return { label: "Your turn", tone: "answerer" };
+    }
+  }
   return null;
 };
 

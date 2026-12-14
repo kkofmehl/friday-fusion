@@ -29,7 +29,8 @@ export const gameTypeSchema = z.enum([
   "wheelOfFortune",
   "trivialPursuit",
   "typeRace",
-  "codenames"
+  "codenames",
+  "clue"
 ]);
 export type GameType = z.infer<typeof gameTypeSchema>;
 
@@ -2229,6 +2230,104 @@ export const codenamesStateSchema = z.discriminatedUnion("status", [
 ]);
 export type CodenamesState = z.infer<typeof codenamesStateSchema>;
 
+export const clueSuspectIdSchema = z.enum(["scarlet", "mustard", "white", "green", "peacock", "plum"]);
+export type ClueSuspectId = z.infer<typeof clueSuspectIdSchema>;
+
+export const clueWeaponIdSchema = z.enum(["knife", "candlestick", "revolver", "rope", "pipe", "wrench"]);
+export type ClueWeaponId = z.infer<typeof clueWeaponIdSchema>;
+
+export const clueRoomIdSchema = z.enum([
+  "study",
+  "hall",
+  "lounge",
+  "library",
+  "billiard",
+  "dining",
+  "conservatory",
+  "ballroom",
+  "kitchen"
+]);
+export type ClueRoomId = z.infer<typeof clueRoomIdSchema>;
+
+export const clueCardIdSchema = z.string().regex(
+  /^(suspect:(scarlet|mustard|white|green|peacock|plum)|weapon:(knife|candlestick|revolver|rope|pipe|wrench)|room:(study|hall|lounge|library|billiard|dining|conservatory|ballroom|kitchen))$/
+);
+export type ClueCardId = z.infer<typeof clueCardIdSchema>;
+
+export const cluePlayPhaseSchema = z.enum([
+  "choose",
+  "moving",
+  "room",
+  "disprove",
+  "settled",
+  "afterSuggestion"
+]);
+export type CluePlayPhase = z.infer<typeof cluePlayPhaseSchema>;
+
+export const clueLocationSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("hall"), square: z.string().regex(/^\d+,\d+$/) }),
+  z.object({ kind: z.literal("room"), room: clueRoomIdSchema })
+]);
+export type ClueLocation = z.infer<typeof clueLocationSchema>;
+
+export const clueLogEntrySchema = z.object({
+  id: z.string(),
+  text: z.string()
+});
+export type ClueLogEntry = z.infer<typeof clueLogEntrySchema>;
+
+export const clueSolutionSchema = z.object({
+  suspect: clueSuspectIdSchema,
+  weapon: clueWeaponIdSchema,
+  room: clueRoomIdSchema
+});
+export type ClueSolution = z.infer<typeof clueSolutionSchema>;
+
+const clueSuspectPublicSchema = z.object({
+  id: clueSuspectIdSchema,
+  participantId: z.string().nullable(),
+  location: clueLocationSchema,
+  maySuggest: z.boolean()
+});
+
+const clueWeaponPublicSchema = z.object({
+  id: clueWeaponIdSchema,
+  room: clueRoomIdSchema
+});
+
+const clueSuggestionPublicSchema = z.object({
+  suspect: clueSuspectIdSchema,
+  weapon: clueWeaponIdSchema,
+  room: clueRoomIdSchema,
+  suggesterId: z.string()
+});
+
+export const clueStateSchema = z.object({
+  status: z.enum(["claiming", "playing", "finished"]),
+  phase: cluePlayPhaseSchema.nullable(),
+  suspects: z.array(clueSuspectPublicSchema),
+  weapons: z.array(clueWeaponPublicSchema),
+  mySuspectId: clueSuspectIdSchema.nullable(),
+  myHand: z.array(clueCardIdSchema),
+  myKnown: z.array(clueCardIdSchema),
+  myNotes: z.array(clueCardIdSchema),
+  handCounts: z.record(z.string(), z.number().int().nonnegative()),
+  log: z.array(clueLogEntrySchema),
+  currentParticipantId: z.string().nullable(),
+  dieRoll: z.number().int().min(1).max(6).nullable(),
+  legalMoves: z.array(clueLocationSchema),
+  suggestion: clueSuggestionPublicSchema.nullable(),
+  disproverId: z.string().nullable(),
+  matchingCards: z.array(clueCardIdSchema),
+  shownCard: clueCardIdSchema.nullable(),
+  eliminatedParticipantIds: z.array(z.string()),
+  solution: clueSolutionSchema.nullable(),
+  winnerId: z.string().nullable(),
+  unsolved: z.boolean(),
+  winnerPoints: z.number().int().nonnegative()
+});
+export type ClueState = z.infer<typeof clueStateSchema>;
+
 export const gameStateSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("hangman"),
@@ -2345,6 +2444,10 @@ export const gameStateSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("codenames"),
     state: codenamesStateSchema
+  }),
+  z.object({
+    type: z.literal("clue"),
+    state: clueStateSchema
   })
 ]);
 export type GameState = z.infer<typeof gameStateSchema>;
@@ -3163,7 +3266,39 @@ export const clientEventSchema = z.discriminatedUnion("type", [
     payload: z.object({ cardId: z.string().min(1) })
   }),
   z.object({ type: z.literal("codenames:endTurn"), payload: z.object({}) }),
-  z.object({ type: z.literal("codenames:newBoard"), payload: z.object({}) })
+  z.object({ type: z.literal("codenames:newBoard"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("clue:claim"),
+    payload: z.object({ suspectId: clueSuspectIdSchema })
+  }),
+  z.object({ type: z.literal("clue:deal"), payload: z.object({}) }),
+  z.object({ type: z.literal("clue:roll"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("clue:move"),
+    payload: z.object({ location: clueLocationSchema })
+  }),
+  z.object({ type: z.literal("clue:passage"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("clue:suggest"),
+    payload: z.object({ suspectId: clueSuspectIdSchema, weaponId: clueWeaponIdSchema })
+  }),
+  z.object({
+    type: z.literal("clue:show"),
+    payload: z.object({ cardId: clueCardIdSchema })
+  }),
+  z.object({
+    type: z.literal("clue:accuse"),
+    payload: z.object({
+      suspectId: clueSuspectIdSchema,
+      weaponId: clueWeaponIdSchema,
+      roomId: clueRoomIdSchema
+    })
+  }),
+  z.object({
+    type: z.literal("clue:note"),
+    payload: z.object({ cardId: clueCardIdSchema, checked: z.boolean() })
+  }),
+  z.object({ type: z.literal("clue:endTurn"), payload: z.object({}) })
 ]);
 export type ClientEvent = z.infer<typeof clientEventSchema>;
 

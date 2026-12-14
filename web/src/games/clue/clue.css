@@ -1,0 +1,161 @@
+.clue-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 0.7fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.clue-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.clue-turn {
+  margin: 0;
+  font-weight: 650;
+}
+
+.clue-reminder {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.clue-board-wrap {
+  background: #143d2c;
+  border-radius: 14px;
+  padding: 0.55rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.12);
+}
+
+.clue-board {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.clue-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.clue-card,
+.clue-log,
+.clue-hand {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 0.85rem;
+}
+
+.clue-card h3,
+.clue-log h3,
+.clue-hand h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+
+.clue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.clue-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.45rem 0;
+}
+
+.clue-selects select {
+  min-width: 8.5rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.clue-die {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  background: #fffdf8;
+  color: #2b2118;
+  font-weight: 750;
+  border: 1px solid #c4a574;
+}
+
+.clue-hand ul,
+.clue-log ol {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.clue-log {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.clue-log li + li {
+  margin-top: 0.3rem;
+}
+
+.clue-rules-modal,
+.clue-notebook-modal {
+  width: min(42rem, 94vw);
+  max-height: min(82vh, 44rem);
+  overflow: auto;
+}
+
+.clue-rules-modal h4 {
+  margin: 0.85rem 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.clue-rules-modal p,
+.clue-notebook-modal p {
+  margin: 0 0 0.45rem;
+}
+
+.clue-notebook {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.clue-notebook h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+}
+
+.clue-notebook label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  margin: 0.2rem 0;
+  font-size: 0.88rem;
+}
+
+.clue-shown {
+  margin: 0.35rem 0 0;
+  font-weight: 650;
+}
+
+@media (max-width: 900px) {
+  .clue-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .clue-notebook {
+    grid-template-columns: 1fr;
+  }
+}

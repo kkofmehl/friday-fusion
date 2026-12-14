@@ -1,11 +1,12 @@
 import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 import {
   SCATTERGORIES_COUNTDOWN_MS,
   TYPE_RACE_COUNTDOWN_MS,
   WORDLE_COUNTDOWN_MS,
+  sessionStateSchema,
   type SessionState
 } from "../../shared/contracts";
 import { SessionService } from "./sessionService";
@@ -4793,5 +4794,61 @@ describe("SessionService", () => {
         globalThis.fetch = prevFetch;
       }
     });
+  });
+});
+
+describe("Clue", () => {
+  let tempDir = "";
+
+  afterEach(async () => {
+    if (tempDir) {
+      await rm(tempDir, { recursive: true, force: true });
+      tempDir = "";
+    }
+  });
+
+  it("needs three to six active players", async () => {
+    const tooSmall = await createService();
+    tempDir = tooSmall.tempDir;
+    const host = await tooSmall.service.createSession("Host");
+    await tooSmall.service.joinSession(host.joinCode, "Guest");
+    await expect(tooSmall.service.startGame(host.sessionId, "clue")).rejects.toThrow(
+      "Clue needs three to six active players."
+    );
+  });
+
+  it("rejects a seventh active player", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    for (let i = 0; i < 6; i += 1) {
+      await setup.service.joinSession(host.joinCode, `Guest ${i}`);
+    }
+    await expect(setup.service.startGame(host.sessionId, "clue")).rejects.toThrow(
+      "Clue needs three to six active players."
+    );
+  });
+
+  it("hides the envelope and gives each player a different hand", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const second = await setup.service.joinSession(host.joinCode, "Second");
+    await setup.service.joinSession(host.joinCode, "Third");
+    await setup.service.startGame(host.sessionId, "clue");
+    await setup.service.clueDeal(host.sessionId, host.participantId);
+    const hostView = sessionStateSchema.parse(setup.service.getState(host.sessionId, host.participantId));
+    const otherView = sessionStateSchema.parse(setup.service.getState(host.sessionId, second.participantId));
+    if (hostView.gameState?.type !== "clue" || otherView.gameState?.type !== "clue") {
+      throw new Error("expected clue");
+    }
+    expect(hostView.gameState.state.status).toBe("playing");
+    expect(hostView.gameState.state.solution).toBeNull();
+    expect(JSON.stringify(hostView.gameState.state)).not.toContain("envelope");
+    expect(JSON.stringify(otherView.gameState.state)).not.toContain("envelope");
+    expect(hostView.gameState.state.myHand).not.toEqual(otherView.gameState.state.myHand);
+    expect(otherView.gameState.state.myHand.some((card) => hostView.gameState?.type === "clue" && hostView.gameState.state.myHand.includes(card))).toBe(
+      false
+    );
   });
 });

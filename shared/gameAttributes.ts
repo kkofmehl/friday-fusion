@@ -80,7 +80,8 @@ export const GAME_ATTRIBUTES_BY_TYPE: Record<GameType, readonly GameAttribute[]>
   wheelOfFortune: ["scorable", "game", "long"],
   trivialPursuit: ["scorable", "game", "long"],
   typeRace: ["scorable", "game", "short"],
-  codenames: ["scorable", "game", "team", "long"]
+  codenames: ["scorable", "game", "team", "long"],
+  clue: ["scorable", "game", "long"]
 };
 
 export function getGameAttributes(game: GameType): readonly GameAttribute[] {
