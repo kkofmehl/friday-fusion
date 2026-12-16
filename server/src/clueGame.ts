@@ -65,9 +65,15 @@ export type ClueGameInternal = {
   dieRoll: number | null;
   suggestion: ClueSuggestion | null;
   reveal: { suggesterId: string; showerId: string; card: ClueCardId } | null;
-  log: { id: string; text: string }[];
+  log: {
+    id: string;
+    text: string;
+    participantId: string | null;
+    suspectId: ClueSuspectId | null;
+  }[];
   winnerId: string | null;
   unsolved: boolean;
+  abandoned: boolean;
   winnerPoints: number;
   scoresApplied: boolean;
 };
@@ -78,8 +84,19 @@ const emptySuspectMap = <T>(value: T): Record<ClueSuspectId, T> => {
   return out;
 };
 
-function addLog(game: ClueGameInternal, text: string): void {
-  game.log.push({ id: nanoid(8), text });
+function addLog(
+  game: ClueGameInternal,
+  text: string,
+  actor?: { participantId: string; suspectId?: ClueSuspectId | null }
+): void {
+  const participantId = actor?.participantId ?? null;
+  const suspectId =
+    actor == null
+      ? null
+      : actor.suspectId !== undefined
+        ? actor.suspectId
+        : suspectFor(game, actor.participantId);
+  game.log.push({ id: nanoid(8), text, participantId, suspectId });
   if (game.log.length > LOG_LIMIT) {
     game.log.splice(0, game.log.length - LOG_LIMIT);
   }
@@ -90,11 +107,6 @@ function suspectFor(game: ClueGameInternal, participantId: string): ClueSuspectI
     if (game.assignments[id] === participantId) return id;
   }
   return null;
-}
-
-function suspectNameForPlayer(game: ClueGameInternal, participantId: string): string {
-  const suspect = suspectFor(game, participantId);
-  return suspect ? clueSuspectName(suspect) : "A detective";
 }
 
 export function createClueGame(playerIds: string[], rng: () => number = Math.random): ClueGameInternal {
@@ -132,6 +144,7 @@ export function createClueGame(playerIds: string[], rng: () => number = Math.ran
     log: [],
     winnerId: null,
     unsolved: false,
+    abandoned: false,
     winnerPoints: 0,
     scoresApplied: false
   };
@@ -242,7 +255,9 @@ export function hydrateClueGame(raw: unknown): ClueGameInternal {
         .filter((entry) => entry && typeof entry.text === "string")
         .map((entry) => ({
           id: typeof entry.id === "string" && entry.id ? entry.id : nanoid(8),
-          text: entry.text
+          text: entry.text,
+          participantId: typeof entry.participantId === "string" ? entry.participantId : null,
+          suspectId: isSuspectId(entry.suspectId) ? entry.suspectId : null
         }))
         .slice(-LOG_LIMIT)
     : [];
@@ -260,6 +275,7 @@ export function hydrateClueGame(raw: unknown): ClueGameInternal {
       : null;
   fallback.winnerId = typeof source.winnerId === "string" ? source.winnerId : null;
   fallback.unsolved = source.unsolved === true;
+  fallback.abandoned = source.abandoned === true;
   fallback.winnerPoints =
     typeof source.winnerPoints === "number" && source.winnerPoints > 0
       ? Math.floor(source.winnerPoints)
@@ -315,9 +331,17 @@ function beginPlay(game: ClueGameInternal, rng: () => number): void {
   game.suggestion = null;
   game.reveal = null;
   game.eliminated = [];
+  game.winnerId = null;
+  game.unsolved = false;
+  game.abandoned = false;
+  game.winnerPoints = 0;
+  game.scoresApplied = false;
   game.maySuggest = emptySuspectMap(false);
-  const first = game.currentParticipantId ? suspectFor(game, game.currentParticipantId) : null;
-  addLog(game, `${first ? clueSuspectName(first) : "The first detective"} goes first.`);
+  if (game.currentParticipantId) {
+    addLog(game, "goes first.", { participantId: game.currentParticipantId });
+  } else {
+    addLog(game, "The first detective goes first.");
+  }
 }
 
 export function clueClaim(
@@ -407,10 +431,139 @@ function finishUnsolved(game: ClueGameInternal): void {
   game.phase = null;
   game.winnerId = null;
   game.unsolved = true;
+  game.abandoned = false;
   game.winnerPoints = 0;
   game.dieRoll = null;
   game.suggestion = null;
+  game.reveal = null;
   addLog(game, "Everyone accused wrongly. The case goes unsolved.");
+}
+
+function finishAbandoned(game: ClueGameInternal): void {
+  game.status = "finished";
+  game.phase = null;
+  game.winnerId = null;
+  game.unsolved = true;
+  game.abandoned = true;
+  game.winnerPoints = 0;
+  game.dieRoll = null;
+  game.suggestion = null;
+  game.reveal = null;
+  addLog(game, "Too few detectives remain. The case file is opened.");
+}
+
+function clearPlayerAssignment(game: ClueGameInternal, participantId: string): void {
+  for (const id of CLUE_SUSPECT_IDS) {
+    if (game.assignments[id] === participantId) {
+      game.assignments[id] = null;
+    }
+  }
+}
+
+function redistributeHand(
+  game: ClueGameInternal,
+  cards: readonly ClueCardId[],
+  recipients: readonly string[],
+  rng: () => number
+): void {
+  if (cards.length === 0 || recipients.length === 0) return;
+  const shuffled = shuffleClue(cards, rng);
+  for (const card of shuffled) {
+    const pick = Math.min(recipients.length - 1, Math.max(0, Math.floor(rng() * recipients.length)));
+    const recipient = recipients[pick];
+    if (!recipient) continue;
+    const hand = game.hands[recipient] ?? [];
+    hand.push(card);
+    game.hands[recipient] = hand;
+    const known = game.known[recipient] ?? [];
+    if (!known.includes(card)) known.push(card);
+    game.known[recipient] = known;
+  }
+}
+
+/**
+ * Drop a player mid-case: deal their cards randomly to whoever remains.
+ * With fewer than three detectives left, the case ends with no winner.
+ */
+export function clueRemovePlayer(
+  game: ClueGameInternal,
+  participantId: string,
+  rng: () => number = Math.random
+): { clearGame: boolean } {
+  if (!game.playerIds.includes(participantId)) {
+    return { clearGame: false };
+  }
+
+  const wasCurrent = game.currentParticipantId === participantId;
+  const wasDisprover =
+    game.phase === "disprove" && game.suggestion?.disproverId === participantId;
+  const wasSuggester = game.suggestion?.suggesterId === participantId;
+  const pendingSuggestion =
+    wasDisprover && game.suggestion ? { ...game.suggestion, disproverId: null } : null;
+  const cards = [...(game.hands[participantId] ?? [])];
+  const previousOrder = cluePlayerOrder(game.assignments);
+  const leaveIndex = previousOrder.indexOf(participantId);
+
+  clearPlayerAssignment(game, participantId);
+  game.playerIds = game.playerIds.filter((id) => id !== participantId);
+  game.eliminated = game.eliminated.filter((id) => id !== participantId);
+  delete game.hands[participantId];
+  delete game.known[participantId];
+  delete game.notes[participantId];
+
+  if (game.status === "finished") {
+    return { clearGame: false };
+  }
+
+  if (game.status === "claiming") {
+    return { clearGame: game.playerIds.length < CLUE_MIN_PLAYERS };
+  }
+
+  const remaining = cluePlayerOrder(game.assignments);
+  redistributeHand(game, cards, remaining, rng);
+  addLog(game, "A detective left. Their cards were dealt to the remaining players.");
+
+  if (remaining.length < CLUE_MIN_PLAYERS) {
+    finishAbandoned(game);
+    return { clearGame: false };
+  }
+
+  if (wasSuggester) {
+    game.suggestion = null;
+    game.reveal = null;
+    if (game.phase === "disprove" || game.phase === "afterSuggestion") {
+      game.phase = "choose";
+      game.dieRoll = null;
+    }
+  } else if (pendingSuggestion) {
+    askForDisproof(game, pendingSuggestion);
+  }
+
+  const currentStillSeated =
+    game.currentParticipantId != null && remaining.includes(game.currentParticipantId);
+
+  if (wasCurrent || !currentStillSeated) {
+    const start = leaveIndex >= 0 ? leaveIndex : Math.max(0, previousOrder.indexOf(game.currentParticipantId ?? ""));
+    let next = remaining[0] ?? null;
+    for (let step = 1; step <= previousOrder.length; step += 1) {
+      const candidate = previousOrder[(start + step) % previousOrder.length];
+      if (candidate && remaining.includes(candidate) && !game.eliminated.includes(candidate)) {
+        next = candidate;
+        break;
+      }
+    }
+    game.currentParticipantId = next;
+    if (game.phase !== "disprove") {
+      game.phase = "choose";
+      game.dieRoll = null;
+      if (wasSuggester || !pendingSuggestion) {
+        game.suggestion = null;
+        game.reveal = null;
+      }
+    }
+  }
+
+  return { clearGame: false };
 }
 
 export function clueRoll(game: ClueGameInternal, participantId: string, rng: () => number = Math.random): void {
@@ -451,7 +604,10 @@ export function cluePassage(game: ClueGameInternal, participantId: string): void
   game.maySuggest[suspect] = true;
   game.dieRoll = null;
   game.reveal = null;
-  addLog(game, `${clueSuspectName(suspect)} took the secret passage to the ${clueRoomName(destination)}.`);
+  addLog(game, `took the secret passage to the ${clueRoomName(destination)}.`, {
+    participantId,
+    suspectId: suspect
+  });
 }
 
 function matchingCards(game: ClueGameInternal, participantId: string, suggestion: ClueSuggestion): ClueCardId[] {
@@ -466,7 +622,7 @@ function askForDisproof(game: ClueGameInternal, suggestion: ClueSuggestion): voi
     if (!playerId) continue;
     const matches = matchingCards(game, playerId, suggestion);
     if (matches.length === 0) {
-      addLog(game, `${suspectNameForPlayer(game, playerId)} could not show a card.`);
+      addLog(game, "could not show a card.", { participantId: playerId });
       continue;
     }
     suggestion.disproverId = playerId;
@@ -511,7 +667,8 @@ export function clueSuggest(
   };
   addLog(
     game,
-    `${clueSuspectName(suspect)} suggested ${clueSuspectName(suspectId)} with the ${clueWeaponName(weaponId)} in the ${clueRoomName(room)}.`
+    `suggested ${clueSuspectName(suspectId)} with the ${clueWeaponName(weaponId)} in the ${clueRoomName(room)}.`,
+    { participantId, suspectId: suspect }
   );
   askForDisproof(game, suggestion);
 }
@@ -529,7 +686,7 @@ export function clueShow(game: ClueGameInternal, participantId: string, cardId: 
   if (!known.includes(cardId)) known.push(cardId);
   game.known[suggesterId] = known;
   game.reveal = { suggesterId, showerId: participantId, card: cardId };
-  addLog(game, `${suspectNameForPlayer(game, participantId)} showed a card.`);
+  addLog(game, "showed a card.", { participantId });
   game.suggestion = { ...game.suggestion, disproverId: null };
   game.phase = "afterSuggestion";
 }
@@ -548,7 +705,7 @@ export function clueAccuse(
   if (!isSuspectId(suspectId) || !isWeaponId(weaponId) || !isRoomId(roomId)) {
     throw new Error("Unknown suspect, weapon, or room.");
   }
-  const statement = `${clueSuspectName(suspect)} accused ${clueSuspectName(suspectId)} with the ${clueWeaponName(weaponId)} in the ${clueRoomName(roomId)}.`;
+  const statement = `accused ${clueSuspectName(suspectId)} with the ${clueWeaponName(weaponId)} in the ${clueRoomName(roomId)}.`;
   const correct =
     game.envelope.suspect === suspectId &&
     game.envelope.weapon === weaponId &&
@@ -557,15 +714,16 @@ export function clueAccuse(
   game.dieRoll = null;
   game.reveal = null;
   if (correct) {
-    addLog(game, `${statement} That was the solution.`);
+    addLog(game, `${statement} That was the solution.`, { participantId, suspectId: suspect });
     game.status = "finished";
     game.phase = null;
     game.winnerId = participantId;
     game.unsolved = false;
+    game.abandoned = false;
     game.winnerPoints = clueWinPoints(game.playerIds.length);
     return;
   }
-  addLog(game, `${statement} The accusation was wrong.`);
+  addLog(game, `${statement} The accusation was wrong.`, { participantId, suspectId: suspect });
   if (!game.eliminated.includes(participantId)) game.eliminated.push(participantId);
   if (activePlayers(game).length === 0) {
     finishUnsolved(game);
@@ -656,6 +814,8 @@ export function toPublicClueState(game: ClueGameInternal, viewerParticipantId: s
     solution: game.status === "finished" && game.envelope ? { ...game.envelope } : null,
     winnerId: game.winnerId,
     unsolved: game.unsolved,
-    winnerPoints: game.winnerPoints
+    abandoned: game.abandoned,
+    winnerPoints: game.winnerPoints,
+    playerOrder: cluePlayerOrder(game.assignments)
   };
 }

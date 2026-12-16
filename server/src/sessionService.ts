@@ -190,6 +190,7 @@ import {
   clueMove,
   clueNote,
   cluePassage,
+  clueRemovePlayer,
   clueRoll,
   clueShow,
   clueSuggest,
@@ -3905,6 +3906,16 @@ export class SessionService {
       detachTrivialPursuitPlayer(activeTp, participantId);
       if (activeTp.status === "finished") {
         this.applyTrivialPursuitSessionScores(session, activeTp);
+      }
+    }
+
+    const activeClue = session.games[0];
+    if (activeClue?.type === "clue") {
+      const result = clueRemovePlayer(activeClue, participantId);
+      if (result.clearGame) {
+        session.games = [];
+      } else {
+        applyClueScores(session.participants, activeClue);
       }
     }
   }

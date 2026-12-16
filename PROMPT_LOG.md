@@ -297,3 +297,11 @@
 
 157. User asked that the Block and Question swap dropdowns appear only after the player clicks that power-up.
 158. User asked to add classic Clue: a mansion board, private hands, suggestions and accusations, and a way to read the rules at any time. Assistant added the classic 3–6 player game with one die, secret passages, a per-player notebook, and an always-available rules dialog.
+
+## 2026-12-15
+
+159. User confirmed Clue works and asked for board/UI polish: larger board, players seated around it (Uno-style), clearer who shows a card after a suggestion (turn-order walk), accusation behind a "Make An Accusation" modal with a permanent-out warning, a game-over screen highlighting the winner and FF points equal to player count, mid-game dropout that redistributes that player's cards, and ending with no winner (solution revealed) when only two players remain.
+160. User reported Clue player bubbles covering the board; seats were moved to a wider outer rim with more felt padding so chips sit around the mansion.
+161. User reported seat chips getting cut off and hard-to-read showing-order styling; fixed stacking/overflow so chips stay fully visible, and restyled the disprove order as high-contrast pills with a clear “showing now” state.
+162. User asked the Clue case log / activity feed to show the person’s name next to their avatar in the form “Colonel Mustard (George)”.
+163. User reported player pills covering the board again and case-log text too dark; seats moved to an outer frame around the felt, and log colors switched to theme text / muted text.

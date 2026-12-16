@@ -41,7 +41,9 @@ function playingState(overrides: Partial<ClueState> = {}): ClueState {
     solution: null,
     winnerId: null,
     unsolved: false,
+    abandoned: false,
     winnerPoints: 0,
+    playerOrder: ["p1", "p2", "p3"],
     ...overrides
   };
 }
@@ -111,5 +113,132 @@ describe("ClueGame", () => {
       type: "clue:move",
       payload: { location: { kind: "room", room: "study" } }
     });
+  });
+
+  it("opens an accusation modal instead of accusing inline", () => {
+    const send = vi.fn();
+    render(
+      <ClueGame
+        session={sessionWith(playingState({ currentParticipantId: "p1", mySuspectId: "scarlet" }))}
+        currentParticipantId="p1"
+        isHost
+        send={send}
+      />
+    );
+    expect(screen.queryByRole("button", { name: "Accuse" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Make An Accusation" }));
+    expect(screen.getByRole("dialog", { name: "Make an accusation" }).textContent).toMatch(
+      /cannot win this game/i
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Accuse" }));
+    expect(send).toHaveBeenCalledWith({
+      type: "clue:accuse",
+      payload: { suspectId: "scarlet", weaponId: "knife", roomId: "study" }
+    });
+  });
+
+  it("names who must show a card in turn order after a suggestion", () => {
+    render(
+      <ClueGame
+        session={sessionWith(
+          playingState({
+            currentParticipantId: "p1",
+            phase: "disprove",
+            suggestion: {
+              suspect: "mustard",
+              weapon: "rope",
+              room: "lounge",
+              suggesterId: "p1"
+            },
+            disproverId: "p2"
+          })
+        )}
+        currentParticipantId="p1"
+        isHost
+        send={vi.fn()}
+      />
+    );
+    expect(screen.getByTestId("clue-disprove-order").textContent).toMatch(/Bea/);
+    expect(screen.getByTestId("clue-disprove-order").textContent).toMatch(/showing now/i);
+    expect(screen.getByText(/Bea must show a card/i)).toBeTruthy();
+  });
+
+  it("shows a finished screen with the winner and Friday Fusion points", () => {
+    render(
+      <ClueGame
+        session={sessionWith(
+          playingState({
+            status: "finished",
+            phase: null,
+            winnerId: "p1",
+            winnerPoints: 3,
+            solution: { suspect: "plum", weapon: "wrench", room: "kitchen" },
+            unsolved: false,
+            abandoned: false
+          })
+        )}
+        currentParticipantId="p2"
+        isHost
+        send={vi.fn()}
+      />
+    );
+    const end = screen.getByTestId("clue-end-screen");
+    expect(end.textContent).toMatch(/Case solved/i);
+    expect(end.textContent).toMatch(/Ada/);
+    expect(end.textContent).toMatch(/\+3 Friday Fusion points/);
+    expect(end.textContent).toMatch(/Professor Plum/);
+  });
+
+  it("shows suspect and player name with the avatar in the case log", () => {
+    render(
+      <ClueGame
+        session={sessionWith(
+          playingState({
+            currentParticipantId: "p2",
+            log: [
+              {
+                id: "l1",
+                text: "suggested Colonel Mustard with the Rope in the Lounge.",
+                participantId: "p1",
+                suspectId: "scarlet"
+              }
+            ]
+          })
+        )}
+        currentParticipantId="p1"
+        isHost
+        send={vi.fn()}
+      />
+    );
+    const log = screen.getByLabelText("Case log");
+    expect(log.textContent).toMatch(/Miss Scarlet \(Ada\)/);
+    expect(log.textContent).toMatch(/suggested Colonel Mustard with the Rope in the Lounge/);
+  });
+
+  it("shows the solution with no winner when the case is abandoned", () => {
+    render(
+      <ClueGame
+        session={sessionWith(
+          playingState({
+            status: "finished",
+            phase: null,
+            winnerId: null,
+            winnerPoints: 0,
+            solution: { suspect: "green", weapon: "rope", room: "hall" },
+            unsolved: true,
+            abandoned: true,
+            playerOrder: ["p1", "p2"]
+          })
+        )}
+        currentParticipantId="p1"
+        isHost
+        send={vi.fn()}
+      />
+    );
+    const end = screen.getByTestId("clue-end-screen");
+    expect(end.textContent).toMatch(/Case closed early/i);
+    expect(end.textContent).toMatch(/No winner/);
+    expect(end.textContent).toMatch(/Mr\. Green/);
+    expect(end.textContent).toMatch(/Hall/);
   });
 });

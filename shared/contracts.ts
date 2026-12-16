@@ -2272,7 +2272,11 @@ export type ClueLocation = z.infer<typeof clueLocationSchema>;
 
 export const clueLogEntrySchema = z.object({
   id: z.string(),
-  text: z.string()
+  text: z.string(),
+  /** Detective who performed the action, when the row should show their avatar. */
+  participantId: z.string().nullable().optional(),
+  /** Suspect token for that detective, for "Colonel Mustard (George)" labels. */
+  suspectId: clueSuspectIdSchema.nullable().optional()
 });
 export type ClueLogEntry = z.infer<typeof clueLogEntrySchema>;
 
@@ -2324,7 +2328,11 @@ export const clueStateSchema = z.object({
   solution: clueSolutionSchema.nullable(),
   winnerId: z.string().nullable(),
   unsolved: z.boolean(),
-  winnerPoints: z.number().int().nonnegative()
+  /** True when the case ended because too few detectives remained. */
+  abandoned: z.boolean(),
+  winnerPoints: z.number().int().nonnegative(),
+  /** Suspect turn order of seated detectives (Miss Scarlet first, then clockwise). */
+  playerOrder: z.array(z.string())
 });
 export type ClueState = z.infer<typeof clueStateSchema>;
 

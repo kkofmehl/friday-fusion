@@ -15,7 +15,7 @@ import {
   type ClueWeaponId
 } from "../../../../shared/clueLogic";
 
-const CELL = 18;
+const CELL = 28;
 
 const TOKEN_LETTER: Record<ClueSuspectId, string> = {
   scarlet: "S",
@@ -165,10 +165,10 @@ export function ClueBoard({
             ) : null}
             <text
               x={x + w / 2}
-              y={y + 16}
+              y={y + 22}
               textAnchor="middle"
               fill="#fffdf8"
-              fontSize={11}
+              fontSize={14}
               fontWeight={700}
             >
               {room.name}
@@ -177,10 +177,10 @@ export function ClueBoard({
               <text
                 key={weapon.id}
                 x={x + w / 2}
-                y={y + 30 + index * 11}
+                y={y + 40 + index * 14}
                 textAnchor="middle"
                 fill="#fff8e8"
-                fontSize={8}
+                fontSize={11}
               >
                 {CLUE_WEAPONS.find((item) => item.id === weapon.id)?.name}
               </text>
@@ -209,7 +209,7 @@ export function ClueBoard({
         );
       })}
       {CASE_FILE ? (
-        <text x={CASE_FILE.x} y={CASE_FILE.y + 3} textAnchor="middle" fill="#f6e7c1" fontSize={8} fontWeight={700}>
+        <text x={CASE_FILE.x} y={CASE_FILE.y + 4} textAnchor="middle" fill="#f6e7c1" fontSize={11} fontWeight={700}>
           Case
         </text>
       ) : null}
@@ -252,16 +252,16 @@ export function ClueBoard({
             <circle
               cx={spot.x}
               cy={spot.y}
-              r={7}
+              r={10}
               fill={suspect.color}
               stroke={current ? "#ffe082" : "#2b2118"}
-              strokeWidth={current ? 2.4 : 1}
+              strokeWidth={current ? 3 : 1.4}
             />
             <text
               x={spot.x}
-              y={spot.y + 3}
+              y={spot.y + 4}
               textAnchor="middle"
-              fontSize={8}
+              fontSize={11}
               fontWeight={700}
               fill={tokenInk(suspect.id)}
             >
@@ -285,8 +285,8 @@ function tokenSpot(token: SuspectToken, suspects: SuspectToken[]): { x: number; 
   const roommates = suspects.filter((item) => item.location.kind === "room" && item.location.room === room);
   const index = Math.max(0, roommates.findIndex((item) => item.id === token.id));
   const cx = ((box.minX + box.maxX + 1) / 2) * CELL;
-  const cy = ((box.minY + box.maxY + 1) / 2) * CELL + 8;
-  const spread = 16;
+  const cy = ((box.minY + box.maxY + 1) / 2) * CELL + 12;
+  const spread = 22;
   const offset = (index - (roommates.length - 1) / 2) * spread;
   return { x: cx + offset, y: cy };
 }

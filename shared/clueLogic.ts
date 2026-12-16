@@ -404,6 +404,21 @@ export function clueWinPoints(playerCount: number): number {
   return Math.max(1, Math.floor(playerCount));
 }
 
+/**
+ * Players asked to disprove after a suggestion, in turn order (next after the
+ * suggester, wrapping until back to them). The first with a matching card shows.
+ */
+export function clueDisproveAskOrder(playerOrder: readonly string[], suggesterId: string): string[] {
+  const start = playerOrder.indexOf(suggesterId);
+  if (start < 0 || playerOrder.length < 2) return [];
+  const order: string[] = [];
+  for (let step = 1; step < playerOrder.length; step += 1) {
+    const playerId = playerOrder[(start + step) % playerOrder.length];
+    if (playerId) order.push(playerId);
+  }
+  return order;
+}
+
 export function clueCanSuggest(location: ClueLocation, maySuggest: boolean, phase: CluePlayPhase): boolean {
   return maySuggest && location.kind === "room" && (phase === "choose" || phase === "room");
 }

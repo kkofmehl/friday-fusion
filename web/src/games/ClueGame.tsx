@@ -6,6 +6,7 @@ import {
   CLUE_SUSPECTS,
   CLUE_WEAPONS,
   clueCardLabel,
+  clueDisproveAskOrder,
   clueRoomName,
   clueSuspectName,
   clueTurnOptions,
@@ -19,7 +20,9 @@ import {
   type ClueSuspectId,
   type ClueWeaponId
 } from "../../../shared/clueLogic";
-import { ClueBoard } from "./clue/Board";
+import { PlayerAvatar } from "../components/PlayerAvatar";
+import { PlayerName } from "../components/PlayerName";
+import { ClueTable } from "./clue/ClueTable";
 import "./clue/clue.css";
 
 const RULES: { title: string; body: string }[] = [
@@ -49,21 +52,61 @@ const RULES: { title: string; body: string }[] = [
   },
   {
     title: "Showing a card",
-    body: "The next player who holds one of the three cards must show exactly one of them, and they choose which if they have more than one. Only the suggester sees the card. Everyone else learns who showed a card, or that someone could not. Players with nothing to show are skipped."
+    body: "Starting with the next player in turn order (Miss Scarlet → Mustard → White → Green → Peacock → Plum), each detective is asked until someone holds one of the three cards. That player must show exactly one matching card, and they choose which if they have more than one. Only the suggester sees the card. Everyone else learns who showed a card, or that someone could not. Players with nothing to show are skipped."
   },
   {
     title: "Accusations",
-    body: "An accusation names any suspect, any weapon, and any room. It does not move pieces and it does not ask anyone to show a card. If all three match the case file, you win and the solution is revealed. If any one is wrong, you are out: you cannot move, suggest, or accuse, but you still show cards when asked. You are not told which card was wrong."
+    body: "An accusation names any suspect, any weapon, and any room. It does not move pieces and it does not ask anyone to show a card. If all three match the case file, you win and the solution is revealed. If any one is wrong, you are out for good: you cannot move, suggest, or accuse again, and you cannot win the game—but you still show cards when asked. You are not told which card was wrong."
   },
   {
     title: "Winning",
-    body: "The detective who accuses correctly solves the case. If every detective accuses wrongly, the case goes unsolved and the file is opened. Check cards off in your notebook. Cards in your hand, and cards shown to you, are marked for you."
+    body: "The detective who accuses correctly solves the case and earns Friday Fusion points equal to the number of players. If every detective accuses wrongly, or too few players remain, the case goes unsolved and the file is opened. Check cards off in your notebook. Cards in your hand, and cards shown to you, are marked for you."
   }
 ];
 
 function playerName(session: SessionState, participantId: string | null): string {
   if (!participantId) return "Someone";
   return session.participants.find((participant) => participant.id === participantId)?.displayName ?? "Someone";
+}
+
+function clueLogActorLabel(
+  session: SessionState,
+  entry: { participantId?: string | null; suspectId?: ClueSuspectId | null }
+): string | null {
+  const suspect = entry.suspectId ? clueSuspectName(entry.suspectId) : null;
+  const person = entry.participantId ? playerName(session, entry.participantId) : null;
+  if (suspect && person && person !== "Someone") return `${suspect} (${person})`;
+  if (suspect) return suspect;
+  if (person && person !== "Someone") return person;
+  return null;
+}
+
+function CaseLog({ session, state }: { session: SessionState; state: ClueState }): JSX.Element {
+  return (
+    <section className="clue-log" aria-label="Case log">
+      <h3>Case log</h3>
+      {state.log.length === 0 ? <p>No suggestions yet.</p> : null}
+      <ol>
+        {state.log.map((entry) => {
+          const actor = clueLogActorLabel(session, entry);
+          const participant = entry.participantId
+            ? session.participants.find((item) => item.id === entry.participantId)
+            : null;
+          return (
+            <li key={entry.id} className="clue-log-item">
+              {actor ? (
+                <span className="clue-log-actor">
+                  {participant ? <PlayerAvatar avatar={participant.avatar} size="xs" /> : null}
+                  <span className="clue-log-actor-name">{actor}</span>
+                </span>
+              ) : null}
+              <span className="clue-log-text">{entry.text}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
 }
 
 function RulesDialog({ onClose }: { onClose: () => void }): JSX.Element {
@@ -152,6 +195,150 @@ function NotebookDialog({
   );
 }
 
+function AccusationDialog({
+  suspect,
+  weapon,
+  room,
+  onSuspect,
+  onWeapon,
+  onRoom,
+  onConfirm,
+  onClose
+}: {
+  suspect: ClueSuspectId;
+  weapon: ClueWeaponId;
+  room: ClueRoomId;
+  onSuspect: (id: ClueSuspectId) => void;
+  onWeapon: (id: ClueWeaponId) => void;
+  onRoom: (id: ClueRoomId) => void;
+  onConfirm: () => void;
+  onClose: () => void;
+}): JSX.Element {
+  return createPortal(
+    <div className="confirm-modal-backdrop confirm-modal-backdrop--front" role="presentation" onClick={onClose}>
+      <div
+        className="confirm-modal clue-accuse-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clue-accuse-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h3 id="clue-accuse-title">Make an accusation</h3>
+        <p className="clue-accuse-warning">
+          If you are wrong, you are out of the investigation for good and cannot win this game. You will still show
+          cards when someone suggests them.
+        </p>
+        <div className="clue-selects clue-selects--stack">
+          <label>
+            Suspect
+            <select value={suspect} onChange={(event) => onSuspect(event.target.value as ClueSuspectId)}>
+              {CLUE_SUSPECTS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Weapon
+            <select value={weapon} onChange={(event) => onWeapon(event.target.value as ClueWeaponId)}>
+              {CLUE_WEAPONS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Room
+            <select value={room} onChange={(event) => onRoom(event.target.value as ClueRoomId)}>
+              {CLUE_ROOMS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="confirm-modal-actions">
+          <button type="button" className="btn btn-sm btn-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn-sm clue-accuse-confirm" onClick={onConfirm}>
+            Accuse
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+function EndScreen({
+  session,
+  state
+}: {
+  session: SessionState;
+  state: ClueState;
+}): JSX.Element {
+  const solution = state.solution;
+  const winner = state.winnerId
+    ? session.participants.find((participant) => participant.id === state.winnerId)
+    : null;
+  const title = state.abandoned
+    ? "Case closed early"
+    : state.unsolved
+      ? "Unsolved"
+      : "Case solved";
+  return (
+    <section className="clue-end" data-testid="clue-end-screen" aria-live="polite">
+      <p className="clue-end-eyebrow">Friday Fusion · Clue</p>
+      <h2 className="clue-end-title">{title}</h2>
+      {winner ? (
+        <div className="clue-end-winner">
+          <PlayerName participant={winner} size="lg" emphasis />
+          <p className="clue-end-points">+{state.winnerPoints} Friday Fusion points</p>
+        </div>
+      ) : (
+        <p className="clue-end-none">
+          {state.abandoned
+            ? "Too few detectives remained to finish the case. No winner."
+            : "Every accusation was wrong. No winner."}
+        </p>
+      )}
+      {solution ? (
+        <div className="clue-end-solution">
+          <h3>The solution</h3>
+          <p>
+            <strong>{clueSuspectName(solution.suspect)}</strong> with the{" "}
+            <strong>{clueWeaponName(solution.weapon)}</strong> in the{" "}
+            <strong>{clueRoomName(solution.room)}</strong>.
+          </p>
+        </div>
+      ) : null}
+      <ol className="clue-end-players">
+        {state.playerOrder.map((participantId) => {
+          const isWinner = participantId === state.winnerId;
+          const out = state.eliminatedParticipantIds.includes(participantId);
+          return (
+            <li key={participantId} className={isWinner ? "clue-end-players--winner" : out ? "clue-end-players--out" : ""}>
+              <PlayerName
+                participantId={participantId}
+                participants={session.participants}
+                size="sm"
+                inline
+                emphasis={isWinner}
+              />
+              {isWinner ? <span>Winner</span> : null}
+              {out && !isWinner ? <span>Out</span> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 export function ClueGame({
   session,
   currentParticipantId,
@@ -166,6 +353,7 @@ export function ClueGame({
   const state = session.gameState?.type === "clue" ? session.gameState.state : null;
   const [rulesOpen, setRulesOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
+  const [accuseOpen, setAccuseOpen] = useState(false);
   const [suggestSuspect, setSuggestSuspect] = useState<ClueSuspectId>("scarlet");
   const [suggestWeapon, setSuggestWeapon] = useState<ClueWeaponId>("knife");
   const [accuseSuspect, setAccuseSuspect] = useState<ClueSuspectId>("scarlet");
@@ -173,15 +361,22 @@ export function ClueGame({
   const [accuseRoom, setAccuseRoom] = useState<ClueRoomId>("study");
 
   useEffect(() => {
-    if (!rulesOpen && !notebookOpen) return;
+    if (!rulesOpen && !notebookOpen && !accuseOpen) return;
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== "Escape") return;
       setRulesOpen(false);
       setNotebookOpen(false);
+      setAccuseOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [rulesOpen, notebookOpen]);
+  }, [rulesOpen, notebookOpen, accuseOpen]);
+
+  useEffect(() => {
+    if (state?.status === "finished" || state?.phase === "disprove") {
+      setAccuseOpen(false);
+    }
+  }, [state?.status, state?.phase]);
 
   if (!state) return null;
 
@@ -209,18 +404,47 @@ export function ClueGame({
     ? `${playerName(session, current.participantId)} (${clueSuspectName(current.id)})`
     : "Nobody";
 
+  const disproveAsk = state.suggestion
+    ? clueDisproveAskOrder(state.playerOrder, state.suggestion.suggesterId)
+    : [];
+  const disproveLine =
+    state.phase === "disprove" && state.disproverId
+      ? `${playerName(session, state.disproverId)} must show a card (asked in turn order after ${playerName(
+          session,
+          state.suggestion?.suggesterId ?? null
+        )}).`
+      : null;
+
   const turnLine =
     state.status === "claiming"
       ? "Claim a suspect. Unused suspects stay on the board."
       : state.status === "finished"
-        ? state.unsolved
-          ? "The case goes unsolved."
-          : `${playerName(session, state.winnerId)} solved it.`
-        : state.phase === "disprove"
-          ? `${playerName(session, state.disproverId)} must show a card.`
+        ? state.abandoned
+          ? "Too few detectives remain."
+          : state.unsolved
+            ? "The case goes unsolved."
+            : `${playerName(session, state.winnerId)} solved it.`
+        : disproveLine
+          ? disproveLine
           : mine
             ? "Your turn."
             : `${currentLabel}'s turn.`;
+
+  if (state.status === "finished") {
+    return (
+      <div className="clue-layout clue-layout--end">
+        <div className="clue-toolbar">
+          <p className="clue-turn">{turnLine}</p>
+          <button type="button" className="btn btn-sm" onClick={() => setRulesOpen(true)}>
+            Rules
+          </button>
+        </div>
+        <EndScreen session={session} state={state} />
+        <CaseLog session={session} state={state} />
+        {rulesOpen ? <RulesDialog onClose={() => setRulesOpen(false)} /> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="clue-layout">
@@ -235,28 +459,40 @@ export function ClueGame({
           </button>
           {state.dieRoll ? <span className="clue-die">{state.dieRoll}</span> : null}
         </div>
-        <p className="clue-reminder">
-          A suggestion asks about the room you are in. An accusation is the guess that can win the game or knock you out.
-        </p>
-        <div className="clue-board-wrap">
-          <ClueBoard
-            suspects={state.suspects.map((suspect) => ({
-              id: suspect.id,
-              location: suspect.location,
-              label: suspect.participantId
-                ? `${clueSuspectName(suspect.id)} — ${playerName(session, suspect.participantId)}`
-                : clueSuspectName(suspect.id)
-            }))}
-            weapons={state.weapons}
-            legalMoves={mine ? state.legalMoves : []}
-            currentSuspectId={current?.id ?? null}
-            onMove={
-              mine && state.phase === "moving"
-                ? (location) => send({ type: "clue:move", payload: { location } })
-                : undefined
-            }
-          />
-        </div>
+        {state.phase === "disprove" && state.suggestion ? (
+          <div className="clue-disprove-order" data-testid="clue-disprove-order">
+            <span className="clue-disprove-order-label">Showing order</span>
+            <ol className="clue-disprove-order-list">
+              {disproveAsk.map((id, index) => {
+                const showing = id === state.disproverId;
+                return (
+                  <li key={id}>
+                    {index > 0 ? <span className="clue-disprove-arrow" aria-hidden>→</span> : null}
+                    <span className={showing ? "clue-disprove-pill clue-disprove-pill--now" : "clue-disprove-pill"}>
+                      <span>{playerName(session, id)}</span>
+                      {showing ? <span className="clue-disprove-now">showing now</span> : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ) : (
+          <p className="clue-reminder">
+            A suggestion asks about the room you are in. An accusation can win the game—or knock you out for good.
+          </p>
+        )}
+        <ClueTable
+          session={session}
+          state={state}
+          currentParticipantId={currentParticipantId}
+          legalMoves={mine ? state.legalMoves : []}
+          onMove={
+            mine && state.phase === "moving"
+              ? (location) => send({ type: "clue:move", payload: { location } })
+              : undefined
+          }
+        />
       </div>
       <div className="clue-panel">
         {state.status === "claiming" ? (
@@ -298,7 +534,9 @@ export function ClueGame({
         {state.status === "playing" && mine && options ? (
           <section className="clue-card">
             <h3>{eliminated ? "You are out" : "Your turn"}</h3>
-            {eliminated ? <p>You still show cards when someone suggests them. You cannot move or accuse.</p> : null}
+            {eliminated ? (
+              <p>You still show cards when someone suggests them. You cannot move, suggest, or accuse—and you cannot win.</p>
+            ) : null}
             {!eliminated && options.canRoll ? (
               <button type="button" className="btn btn-sm" onClick={() => send({ type: "clue:roll", payload: {} })}>
                 Roll
@@ -348,42 +586,12 @@ export function ClueGame({
               </form>
             ) : null}
             {options.canAccuse ? (
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  send({
-                    type: "clue:accuse",
-                    payload: { suspectId: accuseSuspect, weaponId: accuseWeapon, roomId: accuseRoom }
-                  });
-                }}
-              >
-                <div className="clue-selects">
-                  <select value={accuseSuspect} onChange={(event) => setAccuseSuspect(event.target.value as ClueSuspectId)}>
-                    {CLUE_SUSPECTS.map((suspect) => (
-                      <option key={suspect.id} value={suspect.id}>
-                        {suspect.name}
-                      </option>
-                    ))}
-                  </select>
-                  <select value={accuseWeapon} onChange={(event) => setAccuseWeapon(event.target.value as ClueWeaponId)}>
-                    {CLUE_WEAPONS.map((weapon) => (
-                      <option key={weapon.id} value={weapon.id}>
-                        {weapon.name}
-                      </option>
-                    ))}
-                  </select>
-                  <select value={accuseRoom} onChange={(event) => setAccuseRoom(event.target.value as ClueRoomId)}>
-                    {CLUE_ROOMS.map((room) => (
-                      <option key={room.id} value={room.id}>
-                        {room.name}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" className="btn btn-sm">
-                    Accuse
-                  </button>
-                </div>
-              </form>
+              <div className="clue-accuse-launch">
+                <button type="button" className="btn btn-sm" onClick={() => setAccuseOpen(true)}>
+                  Make An Accusation
+                </button>
+                <p className="clue-accuse-hint">Wrong guesses knock you out permanently.</p>
+              </div>
             ) : null}
             {options.canEnd ? (
               <button type="button" className="btn btn-sm" onClick={() => send({ type: "clue:endTurn", payload: {} })}>
@@ -395,7 +603,7 @@ export function ClueGame({
         ) : null}
 
         {state.status === "playing" && state.phase === "disprove" && state.disproverId === currentParticipantId ? (
-          <section className="clue-card">
+          <section className="clue-card clue-card--show">
             <h3>Show a card</h3>
             <p>
               {playerName(session, state.suggestion?.suggesterId ?? null)} suggested{" "}
@@ -419,14 +627,16 @@ export function ClueGame({
           </section>
         ) : null}
 
-        {state.status === "finished" && state.solution ? (
+        {state.status === "playing" &&
+        state.phase === "disprove" &&
+        state.disproverId &&
+        state.disproverId !== currentParticipantId ? (
           <section className="clue-card">
-            <h3>{state.unsolved ? "Unsolved" : "Solved"}</h3>
+            <h3>Waiting for a card</h3>
             <p>
-              {clueSuspectName(state.solution.suspect)} with the {clueWeaponName(state.solution.weapon)} in the{" "}
-              {clueRoomName(state.solution.room)}.
+              {playerName(session, state.disproverId)} is showing a card to{" "}
+              {playerName(session, state.suggestion?.suggesterId ?? null)}.
             </p>
-            {state.winnerPoints > 0 && !state.unsolved ? <p>+{state.winnerPoints} session points.</p> : null}
           </section>
         ) : null}
 
@@ -440,15 +650,7 @@ export function ClueGame({
           </ul>
         </section>
 
-        <section className="clue-log" aria-label="Case log">
-          <h3>Case log</h3>
-          {state.log.length === 0 ? <p>No suggestions yet.</p> : null}
-          <ol>
-            {state.log.map((entry) => (
-              <li key={entry.id}>{entry.text}</li>
-            ))}
-          </ol>
-        </section>
+        <CaseLog session={session} state={state} />
       </div>
       {rulesOpen ? <RulesDialog onClose={() => setRulesOpen(false)} /> : null}
       {notebookOpen ? (
@@ -456,6 +658,24 @@ export function ClueGame({
           state={state}
           onClose={() => setNotebookOpen(false)}
           onToggle={(cardId, checked) => send({ type: "clue:note", payload: { cardId, checked } })}
+        />
+      ) : null}
+      {accuseOpen && options?.canAccuse ? (
+        <AccusationDialog
+          suspect={accuseSuspect}
+          weapon={accuseWeapon}
+          room={accuseRoom}
+          onSuspect={setAccuseSuspect}
+          onWeapon={setAccuseWeapon}
+          onRoom={setAccuseRoom}
+          onClose={() => setAccuseOpen(false)}
+          onConfirm={() => {
+            send({
+              type: "clue:accuse",
+              payload: { suspectId: accuseSuspect, weaponId: accuseWeapon, roomId: accuseRoom }
+            });
+            setAccuseOpen(false);
+          }}
         />
       ) : null}
     </div>

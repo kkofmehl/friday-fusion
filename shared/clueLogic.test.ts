@@ -7,6 +7,7 @@ import {
   clueCanAccuse,
   clueCanSuggest,
   clueDestinations,
+  clueDisproveAskOrder,
   cluePlayerOrder,
   clueTurnOptions,
   clueWinPoints,
@@ -145,5 +146,10 @@ describe("turn order and scoring", () => {
 
   it("awards one session point per detective", () => {
     expect(clueWinPoints(4)).toBe(4);
+  });
+
+  it("asks the next players in turn order after a suggestion", () => {
+    expect(clueDisproveAskOrder(["a", "b", "c", "d"], "b")).toEqual(["c", "d", "a"]);
+    expect(clueDisproveAskOrder(["a", "b", "c"], "a")).toEqual(["b", "c"]);
   });
 });
