@@ -20,7 +20,8 @@ const baseOptions = {
   storyBuilderMode: "stock" as const,
   storyBuilderFirstTurnId: "p1",
   memoryBoardSize: "36" as const,
-  trivialPursuitWedgeMode: "fast" as const
+  trivialPursuitWedgeMode: "fast" as const,
+  unoMode: "classic" as const
 };
 
 describe("buildGameStartPayload", () => {
@@ -74,6 +75,17 @@ describe("buildGameStartPayload", () => {
     ).toEqual({
       game: "trivialPursuit",
       options: { trivialPursuitWedgeMode: "classic" }
+    });
+  });
+
+  it("builds UNO start payload from lobby options", () => {
+    expect(buildGameStartPayload("uno", baseOptions)).toEqual({
+      game: "uno",
+      options: { unoMode: "classic" }
+    });
+    expect(buildGameStartPayload("uno", { ...baseOptions, unoMode: "noMercy" })).toEqual({
+      game: "uno",
+      options: { unoMode: "noMercy" }
     });
   });
 });

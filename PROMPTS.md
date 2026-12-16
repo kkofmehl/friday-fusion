@@ -378,3 +378,15 @@ Return: files changed, brief summary of behavior, test commands run and results,
 ---
 
 **2026-12-13:** Looks good. Let's get rid of the person though.
+---
+
+**2026-12-15:** I would like to add the "No Mercy" varient to Uno. (Confirmed: full official Show ’Em No Mercy as Classic vs No Mercy lobby mode.)
+---
+
+**2026-12-15:** We have a display problem with cards in a large hand. Perhaps we need to use rows of 10 cards.
+---
+
+**2026-12-15:** While testing a few times I wasn't able to play a card that was indicated as playable. Not sure what was going on there. Also, create a "Card Key" button that will display a modal of what the various cards mean
+---
+
+**2026-12-15:** The Roulette controls are confusing. There's like a small circle that shows up that needs clicked. I feel like the person that is drawing just needs to see a button that reads "Draw until {color}"

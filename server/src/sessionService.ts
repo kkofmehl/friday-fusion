@@ -23,6 +23,7 @@ import {
   WHEEL_OF_FORTUNE_MIN_PLAYERS,
   WHEEL_OF_FORTUNE_ROUNDS,
   UNO_HAND_SIZE,
+  UNO_MERCY_ELIMINATION_HAND_SIZE,
   BAD_ADVICE_DEFAULT_ROUNDS,
   BAD_ADVICE_MAX_CHARS,
   BAD_ADVICE_MAX_ROUNDS,
@@ -64,6 +65,8 @@ import {
   type BsRank,
   type UnoActiveColor,
   type UnoCard,
+  type UnoMode,
+  type UnoPendingAction,
   type YahtzeeCategory,
   type YahtzeeMode,
   type YahtzeeSheetRow,
@@ -247,11 +250,14 @@ import { countLetterWords } from "../../shared/scattergoriesScoring";
 import {
   advanceTurnAfterPlay,
   isColoredNumberCard,
+  isUnoWildRank,
   normPlayerIndex,
   peekNextParticipantId,
   refillUnoDrawPileFromDiscard,
   shuffleUnoCardsInPlace,
-  unoCanPlayCard
+  unoCanPlayCardOnTurn,
+  unoCardRequiresChosenColor,
+  unoDrawCardValue
 } from "./unoGameHelpers";
 import { FileStore } from "./storage/fileStore";
 import type { ProfileService } from "./profileService";
@@ -661,6 +667,7 @@ type UnoGameInternal = {
   id: string;
   type: "uno";
   status: "playing" | "finished";
+  mode: UnoMode;
   playerOrder: string[];
   hands: Record<string, UnoCard[]>;
   drawPile: UnoCard[];
@@ -678,6 +685,14 @@ type UnoGameInternal = {
   unoAnnouncedParticipantId: string | null;
   /** After drawing one card on a turn, only this card id may be played (or pass). */
   pendingDrawnCardId: string | null;
+  /** No Mercy: accumulated draw-stack penalty for the current player. */
+  pendingDrawAmount: number;
+  /** No Mercy: minimum draw value required to continue the stack. */
+  pendingDrawMinValue: number;
+  eliminatedParticipantIds: string[];
+  /** Hands of eliminated players, returned to the draw pile on reshuffle. */
+  eliminatedHands: Record<string, UnoCard[]>;
+  pendingAction: UnoPendingAction | null;
 };
 
 type BsGameInternal = {
@@ -1317,6 +1332,7 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
     return {
       ...g,
       id: g.id ?? nanoid(6),
+      mode: g.mode === "noMercy" ? "noMercy" : "classic",
       playerOrder: Array.isArray(g.playerOrder) ? g.playerOrder : [],
       hands: g.hands && typeof g.hands === "object" ? g.hands : {},
       drawPile: Array.isArray(g.drawPile) ? g.drawPile : [],
@@ -1333,6 +1349,14 @@ const ensureGameShape = (game: GameInternal): GameInternal => {
           : null,
       unoAnnouncedParticipantId: g.unoAnnouncedParticipantId ?? null,
       pendingDrawnCardId: g.pendingDrawnCardId ?? null,
+      pendingDrawAmount: Math.max(0, Number(g.pendingDrawAmount) || 0),
+      pendingDrawMinValue: Math.max(0, Number(g.pendingDrawMinValue) || 0),
+      eliminatedParticipantIds: Array.isArray(g.eliminatedParticipantIds)
+        ? g.eliminatedParticipantIds.filter((id) => typeof id === "string" && id.length > 0)
+        : [],
+      eliminatedHands:
+        g.eliminatedHands && typeof g.eliminatedHands === "object" ? g.eliminatedHands : {},
+      pendingAction: g.pendingAction ?? null,
       status: g.status === "finished" || g.status === "playing" ? g.status : "playing"
     };
   }
@@ -3043,22 +3067,27 @@ export class SessionService {
       if (actives.length < 2) {
         throw new Error("UNO needs at least two active players.");
       }
+      const unoMode: UnoMode = options.unoMode === "noMercy" ? "noMercy" : "classic";
       const playerOrder = actives.map((p) => p.id);
-      const deck = shuffledUnoDeck();
+      const deck = shuffledUnoDeck(unoMode);
       const hands: Record<string, UnoCard[]> = {};
       for (const pid of playerOrder) {
         hands[pid] = [];
       }
       for (let h = 0; h < UNO_HAND_SIZE; h += 1) {
         for (const pid of playerOrder) {
-          hands[pid].push(deck.pop()!);
+          hands[pid]!.push(deck.pop()!);
         }
       }
       let guard = 0;
       while (deck.length > 0 && guard < 200) {
         guard += 1;
         const top = deck[deck.length - 1]!;
-        if (isColoredNumberCard(top)) {
+        if (unoMode === "noMercy") {
+          if (isColoredNumberCard(top)) {
+            break;
+          }
+        } else if (isColoredNumberCard(top)) {
           break;
         }
         deck.unshift(deck.pop()!);
@@ -3073,6 +3102,7 @@ export class SessionService {
         id: nanoid(6),
         type: "uno",
         status: "playing",
+        mode: unoMode,
         playerOrder,
         hands,
         drawPile: deck,
@@ -3085,7 +3115,12 @@ export class SessionService {
         unoCatchOpenFor: null,
         unoCatchAllowedAfterMs: null,
         unoAnnouncedParticipantId: null,
-        pendingDrawnCardId: null
+        pendingDrawnCardId: null,
+        pendingDrawAmount: 0,
+        pendingDrawMinValue: 0,
+        eliminatedParticipantIds: [],
+        eliminatedHands: {},
+        pendingAction: null
       };
     } else if (game === "bs") {
       const actives = activeParticipants(session);
@@ -6707,17 +6742,151 @@ export class SessionService {
     }
   }
 
+  private unoSetAsideHandsList(game: UnoGameInternal): UnoCard[][] {
+    return Object.values(game.eliminatedHands);
+  }
+
   private unoDrawNCards(game: UnoGameInternal, participantId: string, n: number): void {
     const hand = game.hands[participantId];
     if (!hand) {
       return;
     }
     for (let i = 0; i < n; i += 1) {
-      refillUnoDrawPileFromDiscard(game.drawPile, game.discardPile);
+      refillUnoDrawPileFromDiscard(game.drawPile, game.discardPile, this.unoSetAsideHandsList(game));
       if (game.drawPile.length === 0) {
         break;
       }
       hand.push(game.drawPile.pop()!);
+    }
+  }
+
+  private unoActivePlayerIds(game: UnoGameInternal): string[] {
+    return game.playerOrder.filter((pid) => !game.eliminatedParticipantIds.includes(pid));
+  }
+
+  private unoAdvanceToNextActive(
+    game: UnoGameInternal,
+    fromIndex: number,
+    direction: 1 | -1,
+    steps: number
+  ): number {
+    const n = game.playerOrder.length;
+    let idx = fromIndex;
+    let remaining = steps;
+    let guard = 0;
+    while (remaining > 0 && guard < n * 4) {
+      guard += 1;
+      idx = normPlayerIndex(idx + direction, n);
+      const pid = game.playerOrder[idx]!;
+      if (!game.eliminatedParticipantIds.includes(pid)) {
+        remaining -= 1;
+      }
+    }
+    return idx;
+  }
+
+  private unoFinishWithWinner(
+    session: SessionInternal,
+    game: UnoGameInternal,
+    winnerParticipantId: string
+  ): void {
+    game.status = "finished";
+    game.winnerParticipantId = winnerParticipantId;
+    game.pendingAction = null;
+    game.pendingDrawAmount = 0;
+    game.pendingDrawMinValue = 0;
+    game.pendingDrawnCardId = null;
+    if (!game.scoresApplied) {
+      game.scoresApplied = true;
+      const pts = Math.max(0, this.unoActivePlayerIds(game).length - 1);
+      const winner = session.participants.find((p) => p.id === winnerParticipantId);
+      if (winner) {
+        winner.score += pts;
+      }
+    }
+    this.unoSyncAnnouncementBanner(game);
+  }
+
+  /** Eliminate a player at 25+ cards (No Mercy). Returns true if the game ended. */
+  private unoMaybeMercyEliminate(
+    session: SessionInternal,
+    game: UnoGameInternal,
+    participantId: string
+  ): boolean {
+    if (game.mode !== "noMercy") {
+      return false;
+    }
+    if (game.eliminatedParticipantIds.includes(participantId)) {
+      return false;
+    }
+    const hand = game.hands[participantId];
+    if (!hand || hand.length < UNO_MERCY_ELIMINATION_HAND_SIZE) {
+      return false;
+    }
+    game.eliminatedParticipantIds.push(participantId);
+    game.eliminatedHands[participantId] = [...hand];
+    game.hands[participantId] = [];
+    if (game.unoCatchOpenFor === participantId) {
+      game.unoCatchOpenFor = null;
+      game.unoCatchAllowedAfterMs = null;
+    }
+    if (game.unoAnnouncedParticipantId === participantId) {
+      game.unoAnnouncedParticipantId = null;
+    }
+    const remaining = this.unoActivePlayerIds(game);
+    if (remaining.length === 1) {
+      this.unoFinishWithWinner(session, game, remaining[0]!);
+      return true;
+    }
+    if (remaining.length === 0) {
+      return false;
+    }
+    const currentId = game.playerOrder[game.currentPlayerIndex];
+    if (currentId && game.eliminatedParticipantIds.includes(currentId)) {
+      game.currentPlayerIndex = this.unoAdvanceToNextActive(
+        game,
+        game.currentPlayerIndex,
+        game.direction,
+        1
+      );
+    }
+    return false;
+  }
+
+  private unoRotateHandsZero(game: UnoGameInternal): void {
+    const active = this.unoActivePlayerIds(game);
+    if (active.length < 2) {
+      return;
+    }
+    const snapshots = active.map((pid) => [...(game.hands[pid] ?? [])]);
+    for (let i = 0; i < active.length; i += 1) {
+      const fromIdx = game.direction === 1 ? (i - 1 + active.length) % active.length : (i + 1) % active.length;
+      game.hands[active[i]!] = snapshots[fromIdx]!;
+    }
+  }
+
+  private unoApplyDiscardAll(game: UnoGameInternal, participantId: string, color: UnoActiveColor): void {
+    const hand = game.hands[participantId];
+    if (!hand) {
+      return;
+    }
+    const keep: UnoCard[] = [];
+    const dumped: UnoCard[] = [];
+    for (const card of hand) {
+      if (card.color === color) {
+        dumped.push(card);
+      } else {
+        keep.push(card);
+      }
+    }
+    game.hands[participantId] = keep;
+    // Place matching color cards under the Discard All (already on top).
+    if (dumped.length > 0) {
+      const top = game.discardPile.pop()!;
+      for (const card of dumped) {
+        game.discardPile.push(card);
+      }
+      game.discardPile.push(top);
     }
   }
 
@@ -6737,13 +6906,20 @@ export class SessionService {
     sessionId: string,
     participantId: string,
     cardId: string,
-    chosenColor?: UnoActiveColor
+    chosenColor?: UnoActiveColor,
+    swapWithParticipantId?: string
   ): Promise<void> {
     const session = this.getSessionOrThrow(sessionId);
     assertParticipantActiveForGameplay(session, participantId);
     const g = session.games[0];
     if (g?.type !== "uno" || g.status !== "playing") {
       throw new Error("UNO is not active.");
+    }
+    if (g.eliminatedParticipantIds.includes(participantId)) {
+      throw new Error("You are eliminated.");
+    }
+    if (g.pendingAction) {
+      throw new Error("Resolve the pending action first.");
     }
     this.unoMaybeClearCatchWindow(g, participantId);
     const currentId = g.playerOrder[g.currentPlayerIndex];
@@ -6763,62 +6939,153 @@ export class SessionService {
       throw new Error("You must play the drawn card or pass.");
     }
     const top = g.discardPile[g.discardPile.length - 1]!;
-    if (!unoCanPlayCard(played, top, g.activeColor, hand)) {
+    const mode = g.mode === "noMercy" ? "noMercy" : "classic";
+    if (
+      !unoCanPlayCardOnTurn(
+        played,
+        top,
+        g.activeColor,
+        hand,
+        mode,
+        g.pendingDrawAmount,
+        g.pendingDrawMinValue
+      )
+    ) {
       throw new Error("Illegal play.");
     }
     if (
-      (played.rank === "wild" || played.rank === "wildDrawFour") &&
-      (chosenColor === undefined ||
-        !["red", "yellow", "green", "blue"].includes(chosenColor))
+      unoCardRequiresChosenColor(played) &&
+      (chosenColor === undefined || !["red", "yellow", "green", "blue"].includes(chosenColor))
     ) {
       throw new Error("Choose a color for Wild.");
     }
+    if (mode === "noMercy" && played.rank === 7) {
+      if (
+        !swapWithParticipantId ||
+        swapWithParticipantId === participantId ||
+        !g.playerOrder.includes(swapWithParticipantId) ||
+        g.eliminatedParticipantIds.includes(swapWithParticipantId)
+      ) {
+        throw new Error("Choose a player to swap hands with.");
+      }
+    }
 
+    const stackingReply = mode === "noMercy" && g.pendingDrawAmount > 0;
     hand.splice(cardIdx, 1);
     g.discardPile.push(played);
     g.pendingDrawnCardId = null;
 
-    if (played.rank === "wild" || played.rank === "wildDrawFour") {
+    if (unoCardRequiresChosenColor(played)) {
       g.activeColor = chosenColor!;
     } else if (played.color !== "wild") {
       g.activeColor = played.color;
     }
 
-    if (played.rank === "drawTwo") {
-      const victim = peekNextParticipantId(g.playerOrder, g.currentPlayerIndex, g.direction, 1);
-      this.unoDrawNCards(g, victim, 2);
-    }
-    if (played.rank === "wildDrawFour") {
-      const victim = peekNextParticipantId(g.playerOrder, g.currentPlayerIndex, g.direction, 1);
-      this.unoDrawNCards(g, victim, 4);
+    if (mode === "noMercy" && played.rank === 7 && swapWithParticipantId) {
+      const other = g.hands[swapWithParticipantId] ?? [];
+      g.hands[swapWithParticipantId] = [...(g.hands[participantId] ?? [])];
+      g.hands[participantId] = [...other];
     }
 
-    if (hand.length === 0) {
-      g.status = "finished";
-      g.winnerParticipantId = participantId;
-      if (!g.scoresApplied) {
-        g.scoresApplied = true;
-        const pts = Math.max(0, activeParticipants(session).length - 1);
-        const winner = session.participants.find((p) => p.id === participantId);
-        if (winner) {
-          winner.score += pts;
-        }
+    if (mode === "noMercy" && played.rank === 0) {
+      this.unoRotateHandsZero(g);
+    }
+
+    if (mode === "noMercy" && played.rank === "discardAll" && played.color !== "wild") {
+      this.unoApplyDiscardAll(g, participantId, played.color);
+    }
+
+    // Re-read hand after discard-all / swaps.
+    const handAfter = g.hands[participantId] ?? [];
+
+    if (handAfter.length === 0) {
+      this.unoFinishWithWinner(session, g, participantId);
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
+
+    if (handAfter.length === 1) {
+      g.unoCatchOpenFor = participantId;
+      g.unoCatchAllowedAfterMs = Date.now() + UNO_MISS_CATCH_DELAY_MS;
+    }
+
+    if (mode === "classic") {
+      if (played.rank === "drawTwo") {
+        const victim = peekNextParticipantId(g.playerOrder, g.currentPlayerIndex, g.direction, 1);
+        this.unoDrawNCards(g, victim, 2);
       }
+      if (played.rank === "wildDrawFour") {
+        const victim = peekNextParticipantId(g.playerOrder, g.currentPlayerIndex, g.direction, 1);
+        this.unoDrawNCards(g, victim, 4);
+      }
+      const adv = advanceTurnAfterPlay(g.playerOrder, g.currentPlayerIndex, g.direction, played.rank, {
+        mode: "classic"
+      });
+      g.currentPlayerIndex = adv.currentPlayerIndex;
+      g.direction = adv.direction;
       this.unoSyncAnnouncementBanner(g);
       session.updatedAt = Date.now();
       await this.persist();
       return;
     }
 
-    if (hand.length === 1) {
-      g.unoCatchOpenFor = participantId;
-      g.unoCatchAllowedAfterMs = Date.now() + UNO_MISS_CATCH_DELAY_MS;
+    // --- No Mercy ---
+    const drawValue = unoDrawCardValue(played.rank);
+    if (stackingReply) {
+      g.pendingDrawAmount += drawValue;
+      g.pendingDrawMinValue = drawValue;
+      const adv = advanceTurnAfterPlay(g.playerOrder, g.currentPlayerIndex, g.direction, played.rank, {
+        mode: "noMercy",
+        openDrawStack: true,
+        eliminatedParticipantIds: g.eliminatedParticipantIds
+      });
+      g.currentPlayerIndex = adv.currentPlayerIndex;
+      g.direction = adv.direction;
+      this.unoSyncAnnouncementBanner(g);
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
     }
 
-    const adv = advanceTurnAfterPlay(g.playerOrder, g.currentPlayerIndex, g.direction, played.rank);
+    if (played.rank === "wildColorRoulette") {
+      const adv = advanceTurnAfterPlay(g.playerOrder, g.currentPlayerIndex, g.direction, played.rank, {
+        mode: "noMercy",
+        eliminatedParticipantIds: g.eliminatedParticipantIds
+      });
+      g.currentPlayerIndex = adv.currentPlayerIndex;
+      g.direction = adv.direction;
+      const victimId = g.playerOrder[g.currentPlayerIndex]!;
+      g.pendingAction = { kind: "colorRoulette", victimId };
+      this.unoSyncAnnouncementBanner(g);
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
+
+    if (drawValue > 0) {
+      const openDrawStack = true;
+      const adv = advanceTurnAfterPlay(g.playerOrder, g.currentPlayerIndex, g.direction, played.rank, {
+        mode: "noMercy",
+        openDrawStack,
+        eliminatedParticipantIds: g.eliminatedParticipantIds
+      });
+      g.pendingDrawAmount = drawValue;
+      g.pendingDrawMinValue = drawValue;
+      g.currentPlayerIndex = adv.currentPlayerIndex;
+      g.direction = adv.direction;
+      this.unoSyncAnnouncementBanner(g);
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
+
+    const adv = advanceTurnAfterPlay(g.playerOrder, g.currentPlayerIndex, g.direction, played.rank, {
+      mode: "noMercy",
+      eliminatedParticipantIds: g.eliminatedParticipantIds
+    });
     g.currentPlayerIndex = adv.currentPlayerIndex;
     g.direction = adv.direction;
-
     this.unoSyncAnnouncementBanner(g);
     session.updatedAt = Date.now();
     await this.persist();
@@ -6830,6 +7097,15 @@ export class SessionService {
     const g = session.games[0];
     if (g?.type !== "uno" || g.status !== "playing") {
       throw new Error("UNO is not active.");
+    }
+    if (g.eliminatedParticipantIds.includes(participantId)) {
+      throw new Error("You are eliminated.");
+    }
+    if (g.pendingAction) {
+      throw new Error("Resolve the pending action first.");
+    }
+    if (g.pendingDrawAmount > 0) {
+      throw new Error("Accept or stack the draw penalty.");
     }
     this.unoMaybeClearCatchWindow(g, participantId);
     const currentId = g.playerOrder[g.currentPlayerIndex];
@@ -6843,13 +7119,55 @@ export class SessionService {
     if (!hand) {
       throw new Error("No hand.");
     }
-    refillUnoDrawPileFromDiscard(g.drawPile, g.discardPile);
-    if (g.drawPile.length === 0) {
-      throw new Error("No cards to draw.");
+    const mode = g.mode === "noMercy" ? "noMercy" : "classic";
+    const top = g.discardPile[g.discardPile.length - 1]!;
+
+    if (mode === "classic") {
+      refillUnoDrawPileFromDiscard(g.drawPile, g.discardPile, this.unoSetAsideHandsList(g));
+      if (g.drawPile.length === 0) {
+        throw new Error("No cards to draw.");
+      }
+      const c = g.drawPile.pop()!;
+      hand.push(c);
+      g.pendingDrawnCardId = c.id;
+      this.unoSyncAnnouncementBanner(g);
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
     }
-    const c = g.drawPile.pop()!;
-    hand.push(c);
-    g.pendingDrawnCardId = c.id;
+
+    // No Mercy: draw until a playable card appears, then that card is pending.
+    let drawnPlayable: UnoCard | null = null;
+    let guard = 0;
+    while (guard < 400) {
+      guard += 1;
+      refillUnoDrawPileFromDiscard(g.drawPile, g.discardPile, this.unoSetAsideHandsList(g));
+      if (g.drawPile.length === 0) {
+        throw new Error("No cards to draw.");
+      }
+      const c = g.drawPile.pop()!;
+      hand.push(c);
+      if (
+        unoCanPlayCardOnTurn(c, top, g.activeColor, hand, "noMercy", 0, 0)
+      ) {
+        drawnPlayable = c;
+        break;
+      }
+      if (this.unoMaybeMercyEliminate(session, g, participantId)) {
+        session.updatedAt = Date.now();
+        await this.persist();
+        return;
+      }
+    }
+    if (!drawnPlayable) {
+      throw new Error("No playable card found while drawing.");
+    }
+    if (this.unoMaybeMercyEliminate(session, g, participantId)) {
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
+    g.pendingDrawnCardId = drawnPlayable.id;
     this.unoSyncAnnouncementBanner(g);
     session.updatedAt = Date.now();
     await this.persist();
@@ -6862,6 +7180,9 @@ export class SessionService {
     if (g?.type !== "uno" || g.status !== "playing") {
       throw new Error("UNO is not active.");
     }
+    if (g.mode === "noMercy") {
+      throw new Error("You must play the drawn card.");
+    }
     this.unoMaybeClearCatchWindow(g, participantId);
     const currentId = g.playerOrder[g.currentPlayerIndex];
     if (currentId !== participantId) {
@@ -6870,9 +7191,126 @@ export class SessionService {
     if (g.pendingDrawnCardId === null) {
       throw new Error("Nothing to pass.");
     }
-    const n = g.playerOrder.length;
-    g.currentPlayerIndex = normPlayerIndex(g.currentPlayerIndex + g.direction, n);
+    g.currentPlayerIndex = this.unoAdvanceToNextActive(g, g.currentPlayerIndex, g.direction, 1);
     g.pendingDrawnCardId = null;
+    this.unoSyncAnnouncementBanner(g);
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async unoAcceptDrawStack(sessionId: string, participantId: string): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const g = session.games[0];
+    if (g?.type !== "uno" || g.status !== "playing") {
+      throw new Error("UNO is not active.");
+    }
+    if (g.mode !== "noMercy") {
+      throw new Error("Draw stacking is only in No Mercy.");
+    }
+    if (g.pendingAction) {
+      throw new Error("Resolve the pending action first.");
+    }
+    this.unoMaybeClearCatchWindow(g, participantId);
+    const currentId = g.playerOrder[g.currentPlayerIndex];
+    if (currentId !== participantId) {
+      throw new Error("Not your turn.");
+    }
+    if (g.pendingDrawAmount <= 0) {
+      throw new Error("No draw stack to accept.");
+    }
+    const amount = g.pendingDrawAmount;
+    g.pendingDrawAmount = 0;
+    g.pendingDrawMinValue = 0;
+    this.unoDrawNCards(g, participantId, amount);
+    if (this.unoMaybeMercyEliminate(session, g, participantId)) {
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
+    // Accepting the stack ends the turn.
+    g.currentPlayerIndex = this.unoAdvanceToNextActive(g, g.currentPlayerIndex, g.direction, 1);
+    this.unoSyncAnnouncementBanner(g);
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async unoChooseSwapTarget(
+    sessionId: string,
+    participantId: string,
+    targetParticipantId: string
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const g = session.games[0];
+    if (g?.type !== "uno" || g.status !== "playing") {
+      throw new Error("UNO is not active.");
+    }
+    if (g.pendingAction?.kind !== "swapHands" || g.pendingAction.actorId !== participantId) {
+      throw new Error("No hand swap pending.");
+    }
+    if (
+      targetParticipantId === participantId ||
+      !g.playerOrder.includes(targetParticipantId) ||
+      g.eliminatedParticipantIds.includes(targetParticipantId)
+    ) {
+      throw new Error("Invalid swap target.");
+    }
+    const other = g.hands[targetParticipantId] ?? [];
+    g.hands[targetParticipantId] = [...(g.hands[participantId] ?? [])];
+    g.hands[participantId] = [...other];
+    g.pendingAction = null;
+    g.currentPlayerIndex = this.unoAdvanceToNextActive(g, g.currentPlayerIndex, g.direction, 1);
+    this.unoSyncAnnouncementBanner(g);
+    session.updatedAt = Date.now();
+    await this.persist();
+  }
+
+  public async unoColorRouletteChoose(
+    sessionId: string,
+    participantId: string,
+    color: UnoActiveColor
+  ): Promise<void> {
+    const session = this.getSessionOrThrow(sessionId);
+    assertParticipantActiveForGameplay(session, participantId);
+    const g = session.games[0];
+    if (g?.type !== "uno" || g.status !== "playing") {
+      throw new Error("UNO is not active.");
+    }
+    if (g.pendingAction?.kind !== "colorRoulette" || g.pendingAction.victimId !== participantId) {
+      throw new Error("No color roulette pending for you.");
+    }
+    if (!["red", "yellow", "green", "blue"].includes(color)) {
+      throw new Error("Choose a valid color.");
+    }
+    const revealed: UnoCard[] = [];
+    let guard = 0;
+    while (guard < 400) {
+      guard += 1;
+      refillUnoDrawPileFromDiscard(g.drawPile, g.discardPile, this.unoSetAsideHandsList(g));
+      if (g.drawPile.length === 0) {
+        break;
+      }
+      const c = g.drawPile.pop()!;
+      revealed.push(c);
+      if (c.color === color && !isUnoWildRank(c.rank)) {
+        break;
+      }
+    }
+    const hand = g.hands[participantId] ?? [];
+    for (const c of revealed) {
+      hand.push(c);
+    }
+    g.hands[participantId] = hand;
+    g.pendingAction = null;
+    g.activeColor = color;
+    if (this.unoMaybeMercyEliminate(session, g, participantId)) {
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
+    // Victim loses their turn.
+    g.currentPlayerIndex = this.unoAdvanceToNextActive(g, g.currentPlayerIndex, g.direction, 1);
     this.unoSyncAnnouncementBanner(g);
     session.updatedAt = Date.now();
     await this.persist();
@@ -6884,6 +7322,9 @@ export class SessionService {
     const g = session.games[0];
     if (g?.type !== "uno" || g.status !== "playing") {
       throw new Error("UNO is not active.");
+    }
+    if (g.eliminatedParticipantIds.includes(participantId)) {
+      throw new Error("You are eliminated.");
     }
     const hand = g.hands[participantId];
     if (!hand || hand.length !== 1) {
@@ -6926,6 +7367,11 @@ export class SessionService {
     this.unoDrawNCards(g, targetParticipantId, 2);
     g.unoCatchOpenFor = null;
     g.unoCatchAllowedAfterMs = null;
+    if (this.unoMaybeMercyEliminate(session, g, targetParticipantId)) {
+      session.updatedAt = Date.now();
+      await this.persist();
+      return;
+    }
     this.unoSyncAnnouncementBanner(g);
     session.updatedAt = Date.now();
     await this.persist();
@@ -10793,6 +11239,7 @@ export class SessionService {
 
     if (game.type === "uno") {
       const viewerId = viewerParticipantId ?? "";
+      const unoMode = game.mode === "noMercy" ? "noMercy" : "classic";
       if (game.status === "finished") {
         return {
           ...base,
@@ -10801,6 +11248,7 @@ export class SessionService {
             type: "uno",
             state: {
               status: "finished",
+              mode: unoMode,
               winnerParticipantId: game.winnerParticipantId ?? ""
             }
           }
@@ -10820,6 +11268,7 @@ export class SessionService {
           type: "uno",
           state: {
             status: "playing",
+            mode: unoMode,
             currentPlayerId,
             playerOrder: [...game.playerOrder],
             direction: game.direction,
@@ -10831,7 +11280,12 @@ export class SessionService {
             unoCatchOpenFor: game.unoCatchOpenFor,
             unoCatchAllowedAfterMs: game.unoCatchAllowedAfterMs,
             unoAnnouncedParticipantId: game.unoAnnouncedParticipantId,
-            currentHasDrawn: game.pendingDrawnCardId !== null
+            currentHasDrawn: game.pendingDrawnCardId !== null,
+            pendingDrawnCardId: game.pendingDrawnCardId ?? null,
+            pendingDrawAmount: game.pendingDrawAmount ?? 0,
+            pendingDrawMinValue: game.pendingDrawMinValue ?? 0,
+            eliminatedParticipantIds: [...(game.eliminatedParticipantIds ?? [])],
+            pendingAction: game.pendingAction ?? null
           }
         }
       };

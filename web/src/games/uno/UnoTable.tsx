@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import type { SessionState, UnoActiveColor, UnoCard, UnoState } from "../../../../shared/contracts";
-import { peekNextParticipantId, unoCanPlayCard } from "../../../../shared/unoRules";
+import { peekNextParticipantId, unoCanPlayCardOnTurn } from "../../../../shared/unoRules";
 import { PlayerName } from "../../components/PlayerName";
 import { UnoCardBack, UnoCardFace, cardAccessibleName } from "./UnoCardFace";
+import { chunkUnoHandRows } from "./handLayout";
 import { flowArrow, previewAction, seatRing, visibleBacks, type ActionPreview } from "./seating";
 
 type PlayingUno = Extract<UnoState, { status: "playing" }>;
@@ -52,6 +53,7 @@ export function UnoTable({
   onCancelWild,
   onDraw,
   onPass,
+  onAcceptDrawStack,
   onDeclareUno,
   onCatch
 }: {
@@ -71,6 +73,7 @@ export function UnoTable({
   onCancelWild: () => void;
   onDraw: () => void;
   onPass: () => void;
+  onAcceptDrawStack: () => void;
   onDeclareUno: () => void;
   onCatch: () => void;
 }): JSX.Element {
@@ -103,15 +106,30 @@ export function UnoTable({
   const seats = seatRing(playing.playerOrder, currentParticipantId);
   const viewerSeated = playing.playerOrder.includes(currentParticipantId);
   const currentIndex = playing.playerOrder.indexOf(playing.currentPlayerId);
+  const eliminatedIds = playing.eliminatedParticipantIds ?? [];
   const steadyNextId =
     currentIndex >= 0
-      ? peekNextParticipantId(playing.playerOrder, currentIndex, playing.direction, 1)
+      ? peekNextParticipantId(
+          playing.playerOrder,
+          currentIndex,
+          playing.direction,
+          1,
+          eliminatedIds
+        )
       : playing.currentPlayerId;
 
   const hovered = playing.myHand.find((card) => card.id === hoveredId) ?? null;
+  const tableMode = playing.mode === "noMercy" ? "noMercy" : "classic";
   const preview =
     isMyTurn && canPlay && hovered
-      ? previewAction(playing.playerOrder, playing.currentPlayerId, playing.direction, hovered.rank)
+      ? previewAction(
+          playing.playerOrder,
+          playing.currentPlayerId,
+          playing.direction,
+          hovered.rank,
+          tableMode,
+          eliminatedIds
+        )
       : null;
   const displayDirection = preview?.kind === "reverse" ? preview.direction : playing.direction;
   const aimId = preview ? preview.nextId : steadyNextId;
@@ -124,8 +142,20 @@ export function UnoTable({
       ? previewLine(preview, nameFor, currentParticipantId)
       : `Next: ${steadyNextId === currentParticipantId ? "You" : nameFor(steadyNextId)}`;
 
-  const canDraw = canPlay && isMyTurn && !playing.currentHasDrawn && playing.drawPileCount > 0;
-  const handCount = playing.myHand.length;
+  const mode = playing.mode === "noMercy" ? "noMercy" : "classic";
+  const pendingDrawAmount = playing.pendingDrawAmount ?? 0;
+  const pendingDrawMinValue = playing.pendingDrawMinValue ?? 0;
+  const eliminated = new Set(playing.eliminatedParticipantIds ?? []);
+  const stackOpen = mode === "noMercy" && pendingDrawAmount > 0;
+  const pendingAction = playing.pendingAction ?? null;
+  const canDraw =
+    canPlay &&
+    isMyTurn &&
+    !playing.currentHasDrawn &&
+    playing.drawPileCount > 0 &&
+    !stackOpen &&
+    !pendingAction;
+  const handRows = chunkUnoHandRows(playing.myHand);
 
   return (
     <div className="uno-board">
@@ -157,6 +187,7 @@ export function UnoTable({
             const isPlaysNext = preview !== null && preview.nextId === seat.participantId;
             const isNext = preview === null && seat.participantId === steadyNextId;
             const isUno = playing.unoAnnouncedParticipantId === seat.participantId;
+            const isEliminated = eliminated.has(seat.participantId);
             const backs = visibleBacks(count);
             const showFan = !(isYou && viewerSeated);
             const fanRot = ((Math.PI / 2 - seat.angle) * 180) / Math.PI;
@@ -169,7 +200,8 @@ export function UnoTable({
                   isNext ? "uno-seat--next" : "",
                   isSkipped ? "uno-seat--skipped" : "",
                   isPlaysNext ? "uno-seat--plays-next" : "",
-                  isUno ? "uno-seat--uno" : ""
+                  isUno ? "uno-seat--uno" : "",
+                  isEliminated ? "uno-seat--eliminated" : ""
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -210,6 +242,7 @@ export function UnoTable({
                   {isSkipped && <span className="uno-callout uno-callout--skip">Skipped</span>}
                   {isPlaysNext && <span className="uno-callout uno-callout--play">Plays next</span>}
                   {isUno && <span className="uno-callout uno-callout--uno">UNO</span>}
+                  {isEliminated && <span className="uno-callout uno-callout--out">Out</span>}
                 </span>
               </li>
             );
@@ -269,51 +302,91 @@ export function UnoTable({
         </div>
       </div>
 
-      <ul className="uno-hand" aria-label="Your hand">
-        {playing.myHand.map((card, index) => {
-          const spread = handCount === 1 ? 0 : index / (handCount - 1) * 2 - 1;
-          const rot = spread * Math.min(26, 5 + handCount * 2);
-          const drop = Math.abs(spread) * 12;
-          const legal = unoCanPlayCard(card, playing.topDiscard, playing.activeColor, playing.myHand);
-          const showLegal = isMyTurn && canPlay;
+      <div className="uno-hand" aria-label="Your hand">
+        {handRows.map((row, rowIndex) => {
+          const rowCount = row.length;
           return (
-            <li key={card.id}>
-              <button
-                type="button"
-                className={[
-                  "uno-hand-card",
-                  showLegal && legal ? "uno-hand-card--legal" : "",
-                  showLegal && !legal ? "uno-hand-card--dim" : "",
-                  wildPickId === card.id ? "uno-hand-card--picked" : ""
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                style={{ "--fan-rot": `${rot}deg`, "--fan-drop": `${drop}px`, zIndex: index + 1 } as CSSProperties}
-                disabled={!canPlay || !isMyTurn}
-                aria-label={cardAccessibleName(card)}
-                onClick={() => onCardClick(card)}
-                onMouseEnter={() => setHoveredId(card.id)}
-                onMouseLeave={() => setHoveredId((current) => (current === card.id ? null : current))}
-                onFocus={() => setHoveredId(card.id)}
-                onBlur={() => setHoveredId((current) => (current === card.id ? null : current))}
-              >
-                <UnoCardFace card={card} />
-              </button>
-            </li>
+            <ul
+              key={`hand-row-${rowIndex}`}
+              className="uno-hand-row"
+              aria-label={
+                handRows.length > 1
+                  ? `Hand row ${rowIndex + 1} of ${handRows.length}`
+                  : undefined
+              }
+            >
+              {row.map((card, index) => {
+                const spread = rowCount === 1 ? 0 : (index / (rowCount - 1)) * 2 - 1;
+                const rot = spread * Math.min(14, 4 + rowCount);
+                const drop = Math.abs(spread) * 8;
+                const legal = unoCanPlayCardOnTurn(
+                  card,
+                  playing.topDiscard,
+                  playing.activeColor,
+                  playing.myHand,
+                  mode,
+                  pendingDrawAmount,
+                  pendingDrawMinValue,
+                  playing.pendingDrawnCardId ?? null
+                );
+                const showLegal = isMyTurn && canPlay;
+                return (
+                  <li key={card.id}>
+                    <button
+                      type="button"
+                      className={[
+                        "uno-hand-card",
+                        showLegal && legal ? "uno-hand-card--legal" : "",
+                        showLegal && !legal ? "uno-hand-card--dim" : "",
+                        wildPickId === card.id ? "uno-hand-card--picked" : ""
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      style={
+                        {
+                          "--fan-rot": `${rot}deg`,
+                          "--fan-drop": `${drop}px`,
+                          zIndex: index + 1
+                        } as CSSProperties
+                      }
+                      disabled={!canPlay || !isMyTurn}
+                      aria-label={cardAccessibleName(card)}
+                      onClick={() => onCardClick(card)}
+                      onMouseEnter={() => setHoveredId(card.id)}
+                      onMouseLeave={() => setHoveredId((current) => (current === card.id ? null : current))}
+                      onFocus={() => setHoveredId(card.id)}
+                      onBlur={() => setHoveredId((current) => (current === card.id ? null : current))}
+                    >
+                      <UnoCardFace card={card} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           );
         })}
-      </ul>
+      </div>
 
       <div className="uno-actions">
-        {isMyTurn && !playing.currentHasDrawn && (
-          <button type="button" className="btn btn-secondary" disabled={!canPlay} onClick={onDraw}>
-            Draw a card
+        {isMyTurn && stackOpen && (
+          <button type="button" className="btn btn-secondary" disabled={!canPlay} onClick={onAcceptDrawStack}>
+            Accept +{pendingDrawAmount}
           </button>
         )}
-        {isMyTurn && playing.currentHasDrawn && (
+        {isMyTurn && !stackOpen && !pendingAction && !playing.currentHasDrawn && (
+          <button type="button" className="btn btn-secondary" disabled={!canPlay} onClick={onDraw}>
+            {mode === "noMercy" ? "Draw until playable" : "Draw a card"}
+          </button>
+        )}
+        {isMyTurn && mode === "classic" && playing.currentHasDrawn && (
           <button type="button" className="btn btn-secondary" disabled={!canPlay} onClick={onPass}>
             Pass (keep hand)
           </button>
+        )}
+        {isMyTurn && mode === "noMercy" && playing.currentHasDrawn && !stackOpen && (
+          <span className="uno-catch-wait-hint" aria-live="polite">
+            Play the drawn card.
+          </span>
         )}
         <button type="button" className="btn btn-primary" disabled={!canPlay || playing.myHand.length !== 1} onClick={onDeclareUno}>
           UNO!

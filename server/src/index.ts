@@ -1377,12 +1377,27 @@ export const buildApp = async (options: BuildAppOptions = {}): Promise<{
             context.sessionId,
             context.participantId,
             event.payload.cardId,
-            event.payload.chosenColor
+            event.payload.chosenColor,
+            event.payload.swapWithParticipantId
           );
         } else if (event.type === "uno:draw") {
           await sessionService.unoDraw(context.sessionId, context.participantId);
         } else if (event.type === "uno:passAfterDraw") {
           await sessionService.unoPassAfterDraw(context.sessionId, context.participantId);
+        } else if (event.type === "uno:acceptDrawStack") {
+          await sessionService.unoAcceptDrawStack(context.sessionId, context.participantId);
+        } else if (event.type === "uno:chooseSwapTarget") {
+          await sessionService.unoChooseSwapTarget(
+            context.sessionId,
+            context.participantId,
+            event.payload.targetParticipantId
+          );
+        } else if (event.type === "uno:colorRouletteChoose") {
+          await sessionService.unoColorRouletteChoose(
+            context.sessionId,
+            context.participantId,
+            event.payload.color
+          );
         } else if (event.type === "uno:declareUno") {
           await sessionService.unoDeclareUno(context.sessionId, context.participantId);
         } else if (event.type === "uno:catchPlayer") {

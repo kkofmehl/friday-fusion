@@ -197,7 +197,15 @@ export function GameScreen({
         }
       }
     : session.gameState?.type === "uno"
-    ? { type: "game:start", payload: { game: "uno" } }
+    ? {
+        type: "game:start",
+        payload: {
+          game: "uno",
+          options: {
+            unoMode: session.gameState.state.mode === "noMercy" ? "noMercy" : "classic"
+          }
+        }
+      }
     : session.gameState?.type === "bs"
     ? { type: "game:start", payload: { game: "bs" } }
     : session.gameState?.type === "madlibs"

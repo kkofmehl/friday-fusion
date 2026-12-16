@@ -1,4 +1,4 @@
-import type { UnoCard } from "../../../../shared/contracts";
+import type { UnoCard, UnoMode } from "../../../../shared/contracts";
 import { advanceTurnAfterPlay, peekNextParticipantId } from "../../../../shared/unoRules";
 
 /** Horizontal radius of a seat, as a percent of the table box. */
@@ -46,23 +46,30 @@ export type ActionPreview =
   | { kind: "skip"; skippedId: string; nextId: string }
   | { kind: "reverse"; nextId: string; direction: 1 | -1; youAgain: boolean };
 
-const PREVIEW_RANKS = new Set<UnoCard["rank"]>(["skip", "reverse", "drawTwo", "wildDrawFour"]);
+const CLASSIC_PREVIEW_RANKS = new Set<UnoCard["rank"]>(["skip", "reverse", "drawTwo", "wildDrawFour"]);
+const NO_MERCY_PREVIEW_RANKS = new Set<UnoCard["rank"]>(["skip", "reverse", "skipEveryone"]);
 
 /** Who a Skip, Reverse, +2, or +4 would land on, using the shared turn rules. */
 export function previewAction(
   playerOrder: string[],
   currentPlayerId: string,
   direction: 1 | -1,
-  rank: UnoCard["rank"]
+  rank: UnoCard["rank"],
+  mode: UnoMode = "classic",
+  eliminatedParticipantIds: readonly string[] = []
 ): ActionPreview | null {
-  if (!PREVIEW_RANKS.has(rank) || playerOrder.length === 0) {
+  const previewRanks = mode === "noMercy" ? NO_MERCY_PREVIEW_RANKS : CLASSIC_PREVIEW_RANKS;
+  if (!previewRanks.has(rank) || playerOrder.length === 0) {
     return null;
   }
   const currentIndex = playerOrder.indexOf(currentPlayerId);
   if (currentIndex < 0) {
     return null;
   }
-  const advanced = advanceTurnAfterPlay(playerOrder, currentIndex, direction, rank);
+  const advanced = advanceTurnAfterPlay(playerOrder, currentIndex, direction, rank, {
+    mode,
+    eliminatedParticipantIds
+  });
   const nextId = playerOrder[advanced.currentPlayerIndex]!;
   if (rank === "reverse") {
     return {
@@ -72,9 +79,17 @@ export function previewAction(
       youAgain: nextId === currentPlayerId
     };
   }
+  if (rank === "skipEveryone") {
+    return {
+      kind: "reverse",
+      nextId: currentPlayerId,
+      direction,
+      youAgain: true
+    };
+  }
   return {
     kind: "skip",
-    skippedId: peekNextParticipantId(playerOrder, currentIndex, direction, 1),
+    skippedId: peekNextParticipantId(playerOrder, currentIndex, direction, 1, eliminatedParticipantIds),
     nextId
   };
 }

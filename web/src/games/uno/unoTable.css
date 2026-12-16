@@ -228,6 +228,20 @@
   box-shadow: 0 0 10px rgba(245, 197, 24, 0.8);
 }
 
+.uno-callout--out {
+  background: #5c1f1f;
+  color: #ffe8e8;
+}
+
+.uno-seat--eliminated {
+  opacity: 0.45;
+  filter: grayscale(0.55);
+}
+
+.uno-seat--eliminated .uno-seat-fan {
+  display: none;
+}
+
 .uno-center {
   position: absolute;
   left: 50%;
@@ -507,22 +521,32 @@
 
 .uno-hand {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin: 0.65rem 0 0;
+  padding: 0.85rem 0.75rem 0.2rem;
+  min-height: 8.2rem;
+}
+
+.uno-hand-row {
+  display: flex;
   justify-content: center;
   align-items: flex-end;
   list-style: none;
-  width: 100%;
-  margin: 0.65rem 0 0;
-  padding: 1.5rem 1.2rem 0.2rem;
-  min-height: 8.2rem;
+  margin: 0;
+  padding: 0.85rem 0.4rem 0;
+  max-width: 100%;
   overflow-x: auto;
 }
 
-.uno-hand > li {
+.uno-hand-row > li {
   display: flex;
 }
 
 .uno-hand-card {
-  margin: 0 -0.72rem;
+  margin: 0 -0.55rem;
   padding: 0;
   border: none;
   background: transparent;
@@ -565,6 +589,45 @@
 
 .uno-actions .uno-catch-wait-hint {
   color: var(--text-muted);
+}
+
+.uno-card-key-modal {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(85vh, 40rem);
+  overflow: auto;
+}
+
+.uno-card-key-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.uno-card-key-item {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.uno-card-key-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.uno-card-key-name {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.uno-card-key-body {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.35;
 }
 
 @media (max-width: 720px) {
@@ -612,8 +675,12 @@
     font-size: 0.75rem;
   }
 
-  .uno-hand {
+  .uno-hand-row {
     justify-content: flex-start;
+  }
+
+  .uno-hand-card {
+    margin: 0 -0.4rem;
   }
 }
 

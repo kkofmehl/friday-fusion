@@ -1,4 +1,11 @@
-import { UNO_DECK_SIZE, type UnoCard, type UnoColor, type UnoRank } from "../../shared/contracts";
+import {
+  UNO_DECK_SIZE,
+  UNO_NO_MERCY_DECK_SIZE,
+  type UnoCard,
+  type UnoColor,
+  type UnoMode,
+  type UnoRank
+} from "../../shared/contracts";
 
 const COLORS: Exclude<UnoColor, "wild">[] = ["red", "yellow", "green", "blue"];
 
@@ -44,15 +51,54 @@ export const buildUnoDeck = (): UnoCard[] => {
   return out;
 };
 
-export const validateUnoDeckSize = (deck: UnoCard[]): void => {
-  if (deck.length !== UNO_DECK_SIZE) {
-    throw new Error(`Expected ${UNO_DECK_SIZE} UNO cards, got ${deck.length}`);
+/**
+ * Builds the official Show 'Em No Mercy 168-card deck.
+ * 2× 0–9 per color; 3× Skip / Reverse / Draw 2 / Discard All; 2× colored Draw 4 / Skip Everyone;
+ * 8× Wild Reverse Draw 4; 8× Wild Color Roulette; 4× Wild Draw 6; 4× Wild Draw 10.
+ */
+export const buildUnoNoMercyDeck = (): UnoCard[] => {
+  const out: UnoCard[] = [];
+
+  for (const color of COLORS) {
+    for (const suffix of ["a", "b"] as const) {
+      for (let n = 0; n <= 9; n += 1) {
+        out.push({ id: `${color}-${n}-${suffix}`, color, rank: numRank(n) });
+      }
+    }
+    for (const rank of ["skip", "reverse", "drawTwo", "discardAll"] as const) {
+      for (const suffix of ["a", "b", "c"] as const) {
+        out.push({ id: `${color}-${rank}-${suffix}`, color, rank });
+      }
+    }
+    for (const rank of ["drawFour", "skipEveryone"] as const) {
+      for (const suffix of ["a", "b"] as const) {
+        out.push({ id: `${color}-${rank}-${suffix}`, color, rank });
+      }
+    }
+  }
+
+  for (let i = 0; i < 8; i += 1) {
+    out.push({ id: `wild-reverse-draw-four-${i}`, color: "wild", rank: "wildReverseDrawFour" });
+    out.push({ id: `wild-color-roulette-${i}`, color: "wild", rank: "wildColorRoulette" });
+  }
+  for (let i = 0; i < 4; i += 1) {
+    out.push({ id: `wild-draw-six-${i}`, color: "wild", rank: "wildDrawSix" });
+    out.push({ id: `wild-draw-ten-${i}`, color: "wild", rank: "wildDrawTen" });
+  }
+
+  return out;
+};
+
+export const validateUnoDeckSize = (deck: UnoCard[], mode: UnoMode = "classic"): void => {
+  const expected = mode === "noMercy" ? UNO_NO_MERCY_DECK_SIZE : UNO_DECK_SIZE;
+  if (deck.length !== expected) {
+    throw new Error(`Expected ${expected} UNO cards, got ${deck.length}`);
   }
 };
 
 /** Returns a new shuffled deck (Fisher–Yates). */
-export const shuffledUnoDeck = (): UnoCard[] => {
-  const deck = buildUnoDeck();
+export const shuffledUnoDeck = (mode: UnoMode = "classic"): UnoCard[] => {
+  const deck = mode === "noMercy" ? buildUnoNoMercyDeck() : buildUnoDeck();
   shuffleInPlace(deck);
   return deck;
 };

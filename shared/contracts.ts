@@ -1269,6 +1269,11 @@ export type ApplesToApplesState = z.infer<typeof applesToApplesStateSchema>;
 
 export const UNO_HAND_SIZE = 7;
 export const UNO_DECK_SIZE = 108;
+export const UNO_NO_MERCY_DECK_SIZE = 168;
+export const UNO_MERCY_ELIMINATION_HAND_SIZE = 25;
+
+export const unoModeSchema = z.enum(["classic", "noMercy"]);
+export type UnoMode = z.infer<typeof unoModeSchema>;
 
 export const bsSuitSchema = z.enum(["clubs", "diamonds", "hearts", "spades"]);
 export type BsSuit = z.infer<typeof bsSuitSchema>;
@@ -1700,8 +1705,15 @@ export const unoRankSchema = z.union([
   z.literal("skip"),
   z.literal("reverse"),
   z.literal("drawTwo"),
+  z.literal("drawFour"),
+  z.literal("discardAll"),
+  z.literal("skipEveryone"),
   z.literal("wild"),
-  z.literal("wildDrawFour")
+  z.literal("wildDrawFour"),
+  z.literal("wildReverseDrawFour"),
+  z.literal("wildDrawSix"),
+  z.literal("wildDrawTen"),
+  z.literal("wildColorRoulette")
 ]);
 export type UnoRank = z.infer<typeof unoRankSchema>;
 
@@ -1712,9 +1724,23 @@ export const unoCardSchema = z.object({
 });
 export type UnoCard = z.infer<typeof unoCardSchema>;
 
+export const unoPendingActionSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("swapHands"),
+    actorId: z.string().min(1)
+  }),
+  z.object({
+    kind: z.literal("colorRoulette"),
+    victimId: z.string().min(1)
+  })
+]);
+export type UnoPendingAction = z.infer<typeof unoPendingActionSchema>;
+
 export const unoStateSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("playing"),
+    /** Default keeps older in-flight games broadcastable if mode was missing. */
+    mode: unoModeSchema.default("classic"),
     currentPlayerId: z.string(),
     /** Seating order around the table. Index increases clockwise; `direction` chooses which way play travels. */
     playerOrder: z.array(z.string().min(1)),
@@ -1725,16 +1751,28 @@ export const unoStateSchema = z.discriminatedUnion("status", [
     handCounts: z.record(z.string(), z.number().int().nonnegative()),
     myHand: z.array(unoCardSchema),
     drawPileCount: z.number().int().nonnegative(),
-    /** Player who played down to one card without declaring UNO yet; catch window open until next player's first action. */
+    /** Player who played down to one card without declaring UNO yet; catchable until next player's first action. */
     unoCatchOpenFor: z.string().nullable(),
     /** Epoch ms (server clock) after which other players may call missed UNO; null when no catch window. */
     unoCatchAllowedAfterMs: z.number().int().nullable(),
     /** Last player who pressed UNO; shown in UI until they win or hold more than one card. */
     unoAnnouncedParticipantId: z.string().nullable(),
-    currentHasDrawn: z.boolean()
+    currentHasDrawn: z.boolean(),
+    /**
+     * After drawing this turn, only this card id may be played (viewer’s pending draw).
+     * Null when no forced post-draw play. Mirrors server `pendingDrawnCardId`.
+     */
+    pendingDrawnCardId: z.string().nullable().default(null),
+    /** Accumulated draw-stack penalty waiting for the current player (No Mercy). */
+    pendingDrawAmount: z.number().int().nonnegative().default(0),
+    /** Minimum draw-card value required to continue the stack (No Mercy). */
+    pendingDrawMinValue: z.number().int().nonnegative().default(0),
+    eliminatedParticipantIds: z.array(z.string().min(1)).default([]),
+    pendingAction: unoPendingActionSchema.nullable().default(null)
   }),
   z.object({
     status: z.literal("finished"),
+    mode: unoModeSchema.default("classic"),
     winnerParticipantId: z.string()
   })
 ]);
@@ -2386,7 +2424,9 @@ export const gameStartOptionsSchema = z.object({
   /** Wheel of Fortune: curated bank vs host-entered puzzles. */
   wheelOfFortunePuzzleSource: wheelOfFortunePuzzleSourceSchema.optional(),
   /** Trivial Pursuit: classic HQ-only wedges vs any-correct for missing categories. */
-  trivialPursuitWedgeMode: trivialPursuitWedgeModeSchema.optional()
+  trivialPursuitWedgeMode: trivialPursuitWedgeModeSchema.optional(),
+  /** UNO: classic 108-card rules vs Show 'Em No Mercy. */
+  unoMode: unoModeSchema.optional()
 });
 export type GameStartOptions = z.infer<typeof gameStartOptionsSchema>;
 
@@ -2831,14 +2871,25 @@ export const clientEventSchema = z.discriminatedUnion("type", [
     type: z.literal("uno:playCard"),
     payload: z.object({
       cardId: z.string().min(1),
-      /** Required when playing Wild or Wild Draw Four. */
-      chosenColor: unoActiveColorSchema.optional()
+      /** Required when playing a wild that chooses color (classic Wild / WD4, or No Mercy wilds that set color). */
+      chosenColor: unoActiveColorSchema.optional(),
+      /** Required when playing a 7 in No Mercy (swap hands with this player). */
+      swapWithParticipantId: z.string().min(1).optional()
     })
   }),
   z.object({ type: z.literal("uno:draw"), payload: z.object({}) }),
   z.object({
     type: z.literal("uno:passAfterDraw"),
     payload: z.object({})
+  }),
+  z.object({ type: z.literal("uno:acceptDrawStack"), payload: z.object({}) }),
+  z.object({
+    type: z.literal("uno:chooseSwapTarget"),
+    payload: z.object({ targetParticipantId: z.string().min(1) })
+  }),
+  z.object({
+    type: z.literal("uno:colorRouletteChoose"),
+    payload: z.object({ color: unoActiveColorSchema })
   }),
   z.object({ type: z.literal("uno:declareUno"), payload: z.object({}) }),
   z.object({

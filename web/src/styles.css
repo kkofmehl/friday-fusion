@@ -5208,6 +5208,65 @@ fieldset.guess-image-field legend {
   font-weight: 700;
 }
 
+.uno-roulette-picker,
+.uno-swap-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.uno-roulette-prompt,
+.uno-swap-picker .mode-option-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.uno-roulette-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: center;
+  width: 100%;
+}
+
+.uno-roulette-draw-btn {
+  min-width: 9.5rem;
+  font-weight: 700;
+}
+
+.uno-roulette-draw-btn--red {
+  border-color: #b91c1c;
+  color: #7f1d1d;
+  background: #fee2e2;
+}
+
+.uno-roulette-draw-btn--yellow {
+  border-color: #ca8a04;
+  color: #713f12;
+  background: #fef9c3;
+}
+
+.uno-roulette-draw-btn--green {
+  border-color: #15803d;
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.uno-roulette-draw-btn--blue {
+  border-color: #1d4ed8;
+  color: #1e3a8a;
+  background: #dbeafe;
+}
+
 .uno-winner-banner {
   padding: 1rem 1.25rem;
   margin-bottom: 0.25rem;

@@ -296,3 +296,10 @@
 ## 2026-12-13
 
 157. User asked that the Block and Question swap dropdowns appear only after the player clicks that power-up.
+
+## 2026-12-15
+
+158. User asked to add the Uno No Mercy variant; confirmed full official Show ’Em No Mercy as a Classic vs No Mercy lobby mode (168-card deck, stacking, Mercy, 0/7, draw-until-playable, new action/wild cards).
+159. User reported Uno large-hand display issues; hand now lays out in rows of 10 cards.
+160. User could not play cards that looked playable (post-draw highlight bug) and asked for a Card Key modal explaining Uno cards.
+161. User found Color Roulette controls confusing (tiny chips); changed to clear "Draw until {color}" buttons for the victim.

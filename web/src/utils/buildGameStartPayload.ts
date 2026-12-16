@@ -14,6 +14,7 @@ import {
   type MemoryBoardSize,
   type StoryBuilderMode,
   type TrivialPursuitWedgeMode,
+  type UnoMode,
   type WheelOfFortunePuzzleSource,
   type YahtzeeMode
 } from "../../../shared/contracts";
@@ -40,6 +41,7 @@ export type LobbyGameOptions = {
   storyBuilderFirstTurnId: string;
   memoryBoardSize: MemoryBoardSize;
   trivialPursuitWedgeMode: TrivialPursuitWedgeMode;
+  unoMode: UnoMode;
 };
 
 export function buildGameStartPayload(
@@ -139,6 +141,12 @@ export function buildGameStartPayload(
       }
     };
   }
+  if (game === "uno") {
+    return {
+      game,
+      options: { unoMode: options.unoMode === "noMercy" ? "noMercy" : "classic" }
+    };
+  }
   return { game };
 }
 
@@ -188,6 +196,9 @@ export function describeQueuedGameOptions(
     return options.trivialPursuitWedgeMode === "classic"
       ? "Classic wedges"
       : "Fast wedges";
+  }
+  if (game === "uno" && options.unoMode) {
+    return options.unoMode === "noMercy" ? "No Mercy" : "Classic";
   }
   return null;
 }

@@ -15,6 +15,7 @@ import {
   type GameType,
   type HangmanMode,
   type TrivialPursuitWedgeMode,
+  type UnoMode,
   type WheelOfFortunePuzzleSource,
   type YahtzeeMode,
   type SessionState
@@ -287,6 +288,7 @@ export function LobbyScreen({
     useState<WheelOfFortunePuzzleSource>("bank");
   const [trivialPursuitWedgeMode, setTrivialPursuitWedgeMode] =
     useState<TrivialPursuitWedgeMode>("fast");
+  const [unoMode, setUnoMode] = useState<UnoMode>("classic");
   const [storyBuilderMode, setStoryBuilderMode] = useState<"stock" | "scratch">("stock");
   const [storyBuilderFirstTurnId, setStoryBuilderFirstTurnId] = useState(() => {
     const host = session.participants.find((p) => p.isHost);
@@ -359,6 +361,7 @@ export function LobbyScreen({
     badAdviceRounds,
     wheelOfFortunePuzzleSource,
     trivialPursuitWedgeMode,
+    unoMode,
     storyBuilderMode,
     storyBuilderFirstTurnId,
     memoryBoardSize
@@ -716,6 +719,33 @@ export function LobbyScreen({
                     <span className="mode-option-title">Classic</span>
                     <span className="mode-option-hint">
                       Wedges only from the six headquarters spots at the end of each spoke.
+                    </span>
+                  </label>
+                </fieldset>
+              )}
+              {game.id === "uno" && (
+                <fieldset className="mode-picker">
+                  <legend className="mode-picker-label">Rules</legend>
+                  <label className={`mode-option${unoMode === "classic" ? " is-active" : ""}`}>
+                    <input
+                      type="radio"
+                      name="uno-mode"
+                      checked={unoMode === "classic"}
+                      onChange={() => setUnoMode("classic")}
+                    />
+                    <span className="mode-option-title">Classic</span>
+                    <span className="mode-option-hint">Standard 108-card UNO with draw one and pass.</span>
+                  </label>
+                  <label className={`mode-option${unoMode === "noMercy" ? " is-active" : ""}`}>
+                    <input
+                      type="radio"
+                      name="uno-mode"
+                      checked={unoMode === "noMercy"}
+                      onChange={() => setUnoMode("noMercy")}
+                    />
+                    <span className="mode-option-title">No Mercy</span>
+                    <span className="mode-option-hint">
+                      Official Show &rsquo;Em No Mercy: stacking, 25-card knockout, 0/7 rules, and the 168-card deck.
                     </span>
                   </label>
                 </fieldset>

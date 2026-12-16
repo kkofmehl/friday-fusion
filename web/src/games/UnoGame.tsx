@@ -1,7 +1,9 @@
 import { useEffect, useState, type JSX } from "react";
 import type { ClientEvent, SessionState, UnoActiveColor, UnoCard } from "../../../shared/contracts";
+import { isUnoWildRank, unoCardRequiresChosenColor } from "../../../shared/unoRules";
 import { AvatarShower } from "../components/AvatarShower";
 import { PlayerName } from "../components/PlayerName";
+import { UnoCardKeyModal } from "./uno/UnoCardKeyModal";
 import { UnoTable } from "./uno/UnoTable";
 import "./uno/unoTable.css";
 
@@ -19,11 +21,14 @@ export function UnoGame({
   send: (event: ClientEvent) => void;
 }): JSX.Element | null {
   const [wildPickId, setWildPickId] = useState<string | null>(null);
+  const [swapPickId, setSwapPickId] = useState<string | null>(null);
+  const [cardKeyOpen, setCardKeyOpen] = useState(false);
   const [, setCatchGateTick] = useState(0);
 
   const uno = session.gameState?.type === "uno" ? session.gameState : null;
   const state = uno?.state;
   const playing = uno && state && state.status === "playing" ? state : null;
+  const mode = state?.mode === "noMercy" ? "noMercy" : "classic";
 
   const catchAllowedAfter = playing?.unoCatchAllowedAfterMs ?? null;
   const catchTargetId = playing?.unoCatchOpenFor ?? null;
@@ -54,6 +59,7 @@ export function UnoGame({
     const winnerParticipant = session.participants.find((p) => p.id === winnerId);
     const winnerScore = winnerParticipant?.score ?? 0;
     const youWon = winnerId === currentParticipantId;
+    const finishedMode = state.mode === "noMercy" ? "noMercy" : "classic";
 
     return (
       <section className="card game-surface" aria-label="UNO finished">
@@ -79,6 +85,7 @@ export function UnoGame({
         </div>
         <header className="card-head">
           <h2>UNO</h2>
+          <span className="pill pill-muted">{finishedMode === "noMercy" ? "No Mercy" : "Classic"}</span>
           <span className="pill pill-muted">Game over</span>
         </header>
         {isHost ? (
@@ -86,7 +93,12 @@ export function UnoGame({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => send({ type: "game:start", payload: { game: "uno" } })}
+              onClick={() =>
+                send({
+                  type: "game:start",
+                  payload: { game: "uno", options: { unoMode: finishedMode } }
+                })
+              }
             >
               Deal new hand
             </button>
@@ -119,43 +131,78 @@ export function UnoGame({
       : 0;
   const canCatchNow = canCatch && !catchDelayActive;
   const announceId = playing.unoAnnouncedParticipantId;
+  const pendingDraw = playing.pendingDrawAmount ?? 0;
+  const pendingAction = playing.pendingAction ?? null;
+  const eliminated = playing.eliminatedParticipantIds ?? [];
+  const iAmEliminated = eliminated.includes(currentParticipantId);
+  const roulettePendingForMe =
+    pendingAction?.kind === "colorRoulette" && pendingAction.victimId === currentParticipantId;
 
-  const playPlain = (card: UnoCard): void => {
-    send({ type: "uno:playCard", payload: { cardId: card.id } });
+  const playPlain = (card: UnoCard, swapWithParticipantId?: string): void => {
+    send({
+      type: "uno:playCard",
+      payload: {
+        cardId: card.id,
+        ...(swapWithParticipantId ? { swapWithParticipantId } : {})
+      }
+    });
     setWildPickId(null);
+    setSwapPickId(null);
   };
 
   const playWild = (cardId: string, color: UnoActiveColor): void => {
     send({ type: "uno:playCard", payload: { cardId, chosenColor: color } });
     setWildPickId(null);
+    setSwapPickId(null);
   };
 
   const onCardClick = (card: UnoCard): void => {
-    if (!canPlay || !isMyTurn) {
+    if (!canPlay || !isMyTurn || iAmEliminated || pendingAction) {
       return;
     }
     if (wildPickId && wildPickId !== card.id) {
       setWildPickId(null);
     }
-    if (card.rank === "wild" || card.rank === "wildDrawFour") {
+    if (swapPickId && swapPickId !== card.id) {
+      setSwapPickId(null);
+    }
+    if (unoCardRequiresChosenColor(card) || (isUnoWildRank(card.rank) && card.rank !== "wildColorRoulette")) {
       setWildPickId(card.id);
+      setSwapPickId(null);
+      return;
+    }
+    if (mode === "noMercy" && card.rank === 7) {
+      setSwapPickId(card.id);
+      setWildPickId(null);
       return;
     }
     playPlain(card);
   };
 
+  const swapTargets = playing.playerOrder.filter(
+    (id) => id !== currentParticipantId && !eliminated.includes(id)
+  );
+
   return (
     <section className="card game-surface" aria-label="UNO">
       <header className="card-head">
         <h2>UNO</h2>
+        <span className="pill pill-muted">{mode === "noMercy" ? "No Mercy" : "Classic"}</span>
         <span className="pill pill-muted">
-          {isMyTurn ? (
+          {iAmEliminated ? (
+            "Eliminated"
+          ) : isMyTurn ? (
             "Your turn"
           ) : (
             <PlayerName participantId={playing.currentPlayerId} participants={session.participants} size="md" inline />
           )}
         </span>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCardKeyOpen(true)}>
+          Card Key
+        </button>
       </header>
+
+      {cardKeyOpen ? <UnoCardKeyModal mode={mode} onClose={() => setCardKeyOpen(false)} /> : null}
 
       {announceId ? (
         <div className="uno-announce-banner" role="status">
@@ -163,12 +210,72 @@ export function UnoGame({
         </div>
       ) : null}
 
+      {pendingDraw > 0 ? (
+        <div className="uno-announce-banner" role="status">
+          Draw stack: <strong>+{pendingDraw}</strong>
+          {isMyTurn ? " — stack equal-or-higher, or accept the penalty." : null}
+        </div>
+      ) : null}
+
+      {pendingAction?.kind === "colorRoulette" ? (
+        roulettePendingForMe ? (
+          <div className="uno-roulette-picker" role="group" aria-label="Color roulette — choose a color to draw until">
+            <p className="uno-roulette-prompt">Color Roulette — choose which color to dig for:</p>
+            <div className="uno-roulette-actions">
+              {(["red", "yellow", "green", "blue"] as const).map((color) => {
+                const label = color.charAt(0).toUpperCase() + color.slice(1);
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    className={`btn btn-secondary uno-roulette-draw-btn uno-roulette-draw-btn--${color}`}
+                    disabled={!canPlay}
+                    onClick={() => send({ type: "uno:colorRouletteChoose", payload: { color } })}
+                  >
+                    Draw until {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="uno-announce-banner" role="status">
+            Waiting for <strong>{nameNode(pendingAction.victimId, "md")}</strong> to choose a Color Roulette color…
+          </div>
+        )
+      ) : null}
+
+      {swapPickId ? (
+        <div className="uno-swap-picker" role="group" aria-label="Choose a player to swap hands with">
+          <p className="mode-option-hint">7&rsquo;s Swap: choose a player.</p>
+          {swapTargets.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={!canPlay}
+              onClick={() => {
+                const card = playing.myHand.find((c) => c.id === swapPickId);
+                if (card) {
+                  playPlain(card, id);
+                }
+              }}
+            >
+              {nameNode(id, "sm")}
+            </button>
+          ))}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSwapPickId(null)}>
+            Cancel
+          </button>
+        </div>
+      ) : null}
+
       <UnoTable
         session={session}
         playing={playing}
         currentParticipantId={currentParticipantId}
-        canPlay={canPlay}
-        isMyTurn={isMyTurn}
+        canPlay={canPlay && !iAmEliminated}
+        isMyTurn={isMyTurn && !iAmEliminated}
         isHost={isHost}
         wildPickId={wildPickId}
         catchTargetId={catchTargetId}
@@ -180,6 +287,7 @@ export function UnoGame({
         onCancelWild={() => setWildPickId(null)}
         onDraw={() => send({ type: "uno:draw", payload: {} })}
         onPass={() => send({ type: "uno:passAfterDraw", payload: {} })}
+        onAcceptDrawStack={() => send({ type: "uno:acceptDrawStack", payload: {} })}
         onDeclareUno={() => send({ type: "uno:declareUno", payload: {} })}
         onCatch={() => {
           if (catchTargetId) {

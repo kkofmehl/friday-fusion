@@ -3346,6 +3346,106 @@ describe("SessionService", () => {
     await expect(setup.service.unoPlayCard(host.sessionId, otherId, card.id)).rejects.toThrow("Not your turn.");
   });
 
+  it("UNO No Mercy: deals from the 168-card deck and exposes mode", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const p2 = await setup.service.joinSession(host.joinCode, "Two");
+    await setup.service.startGame(host.sessionId, "uno", { unoMode: "noMercy" });
+    const view = setup.service.getState(host.sessionId, host.participantId);
+    if (view.gameState?.type !== "uno" || view.gameState.state.status !== "playing") {
+      throw new Error("expected uno playing");
+    }
+    expect(view.gameState.state.mode).toBe("noMercy");
+    expect(view.gameState.state.myHand.length).toBe(7);
+    expect(view.gameState.state.drawPileCount).toBe(168 - 7 * 2 - 1);
+    expect(view.gameState.state.pendingDrawAmount).toBe(0);
+    expect(view.gameState.state.eliminatedParticipantIds).toEqual([]);
+  });
+
+  it("UNO No Mercy: draw two opens a stack the next player can accept", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const p2 = await setup.service.joinSession(host.joinCode, "Two");
+    await setup.service.startGame(host.sessionId, "uno", { unoMode: "noMercy" });
+
+    const game = (
+      setup.service as unknown as { sessions: Map<string, { games: any[] }> }
+    ).sessions.get(host.sessionId)!.games[0]!;
+    expect(game.type).toBe("uno");
+    const currentId = game.playerOrder[game.currentPlayerIndex] as string;
+    const nextId = currentId === host.participantId ? p2.participantId : host.participantId;
+    game.activeColor = "red";
+    game.discardPile = [{ id: "top", color: "red", rank: 1 }];
+    game.hands[currentId] = [
+      { id: "plus2", color: "red", rank: "drawTwo" },
+      { id: "keep", color: "green", rank: 9 }
+    ];
+    game.pendingDrawnCardId = null;
+    game.pendingDrawAmount = 0;
+    game.pendingDrawMinValue = 0;
+
+    await setup.service.unoPlayCard(host.sessionId, currentId, "plus2");
+    const after = setup.service.getState(host.sessionId, nextId);
+    if (after.gameState?.type !== "uno" || after.gameState.state.status !== "playing") {
+      throw new Error(
+        `expected uno playing after +2, got ${after.gameState?.type} ${
+          after.gameState && "status" in after.gameState.state ? after.gameState.state.status : "?"
+        }`
+      );
+    }
+    expect(after.gameState.state.currentPlayerId).toBe(nextId);
+    expect(after.gameState.state.pendingDrawAmount).toBe(2);
+    expect(after.gameState.state.pendingDrawMinValue).toBe(2);
+
+    const beforeCount = after.gameState.state.myHand.length;
+    await setup.service.unoAcceptDrawStack(host.sessionId, nextId);
+    const accepted = setup.service.getState(host.sessionId, nextId);
+    if (accepted.gameState?.type !== "uno" || accepted.gameState.state.status !== "playing") {
+      throw new Error("expected uno playing after accept");
+    }
+    expect(accepted.gameState.state.pendingDrawAmount).toBe(0);
+    expect(accepted.gameState.state.myHand.length).toBe(beforeCount + 2);
+    expect(accepted.gameState.state.currentPlayerId).toBe(currentId);
+  });
+
+  it("UNO No Mercy: Mercy eliminates at 25 cards and awards the last player", async () => {
+    const setup = await createService();
+    tempDir = setup.tempDir;
+    const host = await setup.service.createSession("Host");
+    const p2 = await setup.service.joinSession(host.joinCode, "Two");
+    await setup.service.startGame(host.sessionId, "uno", { unoMode: "noMercy" });
+
+    const game = (
+      setup.service as unknown as { sessions: Map<string, { games: any[] }> }
+    ).sessions.get(host.sessionId)!.games[0]!;
+    const victim = host.participantId;
+    const survivor = p2.participantId;
+    game.currentPlayerIndex = game.playerOrder.indexOf(victim);
+    game.pendingDrawAmount = 25;
+    game.pendingDrawMinValue = 2;
+    game.hands[victim] = [];
+    game.drawPile = Array.from({ length: 40 }, (_, i) => ({
+      id: `pad-${i}`,
+      color: "blue",
+      rank: (i % 9) + 1
+    }));
+
+    await setup.service.unoAcceptDrawStack(host.sessionId, victim);
+    const view = setup.service.getState(host.sessionId, survivor);
+    expect(view.gameState?.type).toBe("uno");
+    if (view.gameState?.type !== "uno") {
+      throw new Error("expected uno");
+    }
+    expect(view.gameState.state.status).toBe("finished");
+    if (view.gameState.state.status !== "finished") {
+      throw new Error("expected finished");
+    }
+    expect(view.gameState.state.winnerParticipantId).toBe(survivor);
+    expect(view.gameState.state.mode).toBe("noMercy");
+  });
+
   it("BS: starts with dealt hands and advances when everyone believes", async () => {
     const setup = await createService();
     tempDir = setup.tempDir;
